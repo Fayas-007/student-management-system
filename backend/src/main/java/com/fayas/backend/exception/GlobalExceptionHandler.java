@@ -107,17 +107,6 @@ public class GlobalExceptionHandler {
             );
         }
 
-        // TRANSITIONAL: the old "throw new RuntimeException("...")" calls in
-        // the services. Returns 400 with their message instead of a 500.
-        // Remove this once every service uses ResponseStatusException.
-        if (ex.getClass() == RuntimeException.class) {
-
-            return build(
-                    HttpStatus.BAD_REQUEST,
-                    ex.getMessage() != null ? ex.getMessage() : "Bad request"
-            );
-        }
-
         // Anything else is a real bug: log it, hide the details from the client.
         log.error("Unhandled exception", ex);
 

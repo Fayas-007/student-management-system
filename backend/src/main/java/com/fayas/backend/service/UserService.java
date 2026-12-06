@@ -2,9 +2,11 @@ package com.fayas.backend.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fayas.backend.dto.request.UserRequest;
 import com.fayas.backend.dto.response.UserResponse;
@@ -51,7 +53,8 @@ public class UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         return toResponse(user);
     }
@@ -62,17 +65,18 @@ public class UserService {
     public UserResponse createUser(UserRequest request) {
 
         if (request.getEmail() == null || request.getEmail().isBlank()) {
-            throw new RuntimeException("Email is required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Email is required");
         }
 
         if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new RuntimeException("Password is required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Password is required");
         }
 
         if (request.getPassword().length() < 8) {
-            throw new RuntimeException(
-                    "Password must be at least 8 characters."
-            );
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
         }
 
         String email = request.getEmail()
@@ -80,7 +84,8 @@ public class UserService {
                 .toLowerCase();
 
         if (userRepository.findByEmail(email).isPresent()) {
-            throw new RuntimeException("Email already exists");
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Email already exists");
         }
 
         String role = normalizeRole(request.getRole());
@@ -112,7 +117,8 @@ public class UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         String oldEmail = user.getEmail();
         String oldRole = user.getRole();
@@ -129,22 +135,23 @@ public class UserService {
         if ("ADMIN".equals(oldRole)
                 && !"ADMIN".equals(newRole)) {
 
-            throw new RuntimeException(
-                    "Administrator accounts cannot change to another role."
-            );
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Administrator accounts cannot change to another role.");
         }
 
         // =========================
         // EMAIL
         // =========================
         if (newEmail.isBlank()) {
-            throw new RuntimeException("Email is required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Email is required");
         }
 
         if (!newEmail.equalsIgnoreCase(oldEmail)) {
 
             if (userRepository.findByEmail(newEmail).isPresent()) {
-                throw new RuntimeException("Email already exists");
+                throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Email already exists");
             }
 
             user.setEmail(newEmail);
@@ -163,9 +170,8 @@ public class UserService {
                 && !request.getPassword().isBlank()) {
 
             if (request.getPassword().length() < 8) {
-                throw new RuntimeException(
-                        "Password must be at least 8 characters."
-                );
+                throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
             }
 
             user.setPasswordHash(
@@ -236,16 +242,16 @@ public class UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         // =========================
         // ADMIN PROTECTION
         // =========================
         if ("ADMIN".equals(user.getRole())) {
 
-            throw new RuntimeException(
-                    "Administrator accounts cannot be deleted."
-            );
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Administrator accounts cannot be deleted.");
         }
 
         Student student = studentRepository
@@ -367,7 +373,8 @@ public class UserService {
                 && !normalized.equals("TEACHER")
                 && !normalized.equals("STUDENT")) {
 
-            throw new RuntimeException("Invalid role");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Invalid role");
         }
 
         return normalized;

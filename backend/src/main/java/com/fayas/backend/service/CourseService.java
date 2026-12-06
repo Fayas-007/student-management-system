@@ -2,8 +2,10 @@ package com.fayas.backend.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fayas.backend.dto.request.CourseRequest;
 import com.fayas.backend.dto.response.CourseResponse;
@@ -41,7 +43,8 @@ public class CourseService {
     public CourseResponse getCourseById(Long id) {
 
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Course not found"));
 
         return toResponse(course);
     }
@@ -49,7 +52,8 @@ public class CourseService {
     public long getEnrollmentCount(Long courseId) {
 
         if (!courseRepository.existsById(courseId)) {
-            throw new RuntimeException("Course not found");
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Course not found");
         }
 
         return enrollmentRepository.countByCourseId(courseId);
@@ -62,12 +66,14 @@ public class CourseService {
         String code = request.getCode().trim().toUpperCase();
 
         if (courseRepository.findByCode(code).isPresent()) {
-            throw new RuntimeException("Course code already exists");
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Course code already exists");
         }
 
         Department department = departmentRepository
                 .findById(request.getDepartmentId())
-                .orElseThrow(() -> new RuntimeException("Department not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Department not found"));
 
         Course course = new Course();
 
@@ -88,14 +94,16 @@ public class CourseService {
         validate(request);
 
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Course not found"));
 
         String code = request.getCode().trim().toUpperCase();
 
         if (!code.equals(course.getCode())) {
 
             if (courseRepository.findByCode(code).isPresent()) {
-                throw new RuntimeException("Course code already exists");
+                throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "Course code already exists");
             }
 
             course.setCode(code);
@@ -103,7 +111,8 @@ public class CourseService {
 
         Department department = departmentRepository
                 .findById(request.getDepartmentId())
-                .orElseThrow(() -> new RuntimeException("Department not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Department not found"));
 
         course.setDepartment(department);
         course.setName(request.getName().trim());
@@ -120,7 +129,8 @@ public class CourseService {
     public void deleteCourse(Long id) {
 
         Course course = courseRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Course not found"));
 
         // Delete all enrollments belonging to this course first
         enrollmentRepository.deleteByCourseId(id);
@@ -132,23 +142,28 @@ public class CourseService {
     private void validate(CourseRequest request) {
 
         if (request.getDepartmentId() == null) {
-            throw new RuntimeException("Department is required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Department is required");
         }
 
         if (request.getCode() == null || request.getCode().isBlank()) {
-            throw new RuntimeException("Course code is required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Course code is required");
         }
 
         if (request.getName() == null || request.getName().isBlank()) {
-            throw new RuntimeException("Course name is required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Course name is required");
         }
 
         if (request.getCredits() == null) {
-            throw new RuntimeException("Credits are required");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Credits are required");
         }
 
         if (request.getCredits() < 1 || request.getCredits() > 10) {
-            throw new RuntimeException("Credits must be between 1 and 10");
+            throw new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Credits must be between 1 and 10");
         }
     }
 

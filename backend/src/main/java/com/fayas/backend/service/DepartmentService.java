@@ -2,7 +2,9 @@ package com.fayas.backend.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fayas.backend.dto.request.DepartmentRequest;
 import com.fayas.backend.dto.response.DepartmentResponse;
@@ -41,7 +43,8 @@ public class DepartmentService {
         Department department = departmentRepository
                 .findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Department not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Department not found"));
 
         return toResponse(department);
     }
@@ -75,7 +78,8 @@ public class DepartmentService {
         Department department = departmentRepository
                 .findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Department not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Department not found"));
 
         department.setName(request.getName());
         department.setDescription(request.getDescription());
@@ -93,7 +97,8 @@ public class DepartmentService {
     public void deleteDepartment(Long id) {
 
         if (!departmentRepository.existsById(id)) {
-            throw new RuntimeException("Department not found");
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Department not found");
         }
 
         departmentRepository.deleteById(id);

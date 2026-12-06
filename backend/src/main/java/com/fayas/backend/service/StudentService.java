@@ -2,8 +2,10 @@ package com.fayas.backend.service;
 
 import java.util.List;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import com.fayas.backend.dto.request.StudentRequest;
 import com.fayas.backend.dto.response.CourseResponse;
@@ -57,12 +59,14 @@ public class StudentService {
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         Student student = studentRepository
                 .findByUserId(user.getId())
                 .orElseThrow(() ->
-                        new RuntimeException("Student profile not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student profile not found"));
 
         return toResponse(student);
     }
@@ -81,13 +85,15 @@ public class StudentService {
         User user = userRepository
                 .findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         // Find the Student connected to this User
         Student student = studentRepository
                 .findByUserId(user.getId())
                 .orElseThrow(() ->
-                        new RuntimeException("Student profile not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student profile not found"));
 
         // Find all enrollments belonging to this student
         List<Enrollment> enrollments =
@@ -100,9 +106,7 @@ public class StudentService {
             Course course = enrollment.getCourse();
 
             if (course == null) {
-                throw new RuntimeException(
-                        "Enrollment has no associated course"
-                );
+                throw new IllegalStateException("Enrollment has no associated course");
             }
 
             return course;
@@ -120,7 +124,8 @@ public class StudentService {
         Student student = studentRepository
                 .findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Student not found"));
+                        new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student not found"));
 
         return toResponse(student);
     }
@@ -154,7 +159,8 @@ public class StudentService {
     public void deleteStudent(Long id) {
 
         if (!studentRepository.existsById(id)) {
-            throw new RuntimeException("Student not found");
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student not found");
         }
 
         studentRepository.deleteById(id);

@@ -53,7 +53,8 @@ public class EnrollmentService {
 
         User user = userRepository
                 .findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         String role = user.getRole();
 
@@ -63,7 +64,8 @@ public class EnrollmentService {
 
         Student student = studentRepository
                 .findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Student profile not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student profile not found"));
 
         return enrollmentRepository
                 .findByStudentId(student.getId())
@@ -76,7 +78,8 @@ public class EnrollmentService {
 
         Enrollment enrollment = enrollmentRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Enrollment not found"));
 
         return toResponse(enrollment);
     }
@@ -87,13 +90,15 @@ public class EnrollmentService {
 
         Enrollment enrollment = enrollmentRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Enrollment not found"));
 
         String email = authentication.getName();
 
         User user = userRepository
                 .findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("User not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "User not found"));
 
         String role = user.getRole();
 
@@ -103,10 +108,12 @@ public class EnrollmentService {
 
         Student student = studentRepository
                 .findByUserId(user.getId())
-                .orElseThrow(() -> new RuntimeException("Student profile not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student profile not found"));
 
         if (!enrollment.getStudent().getId().equals(student.getId())) {
-            throw new RuntimeException("Access denied");
+            throw new ResponseStatusException(
+                HttpStatus.FORBIDDEN, "Access denied");
         }
 
         return toResponse(enrollment);
@@ -117,11 +124,13 @@ public class EnrollmentService {
 
         Student student = studentRepository
                 .findById(request.getStudentId())
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student not found"));
 
         Course course = courseRepository
                 .findById(request.getCourseId())
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Course not found"));
 
         boolean alreadyEnrolled = enrollmentRepository.existsByStudentIdAndCourseId(
                 request.getStudentId(),
@@ -150,15 +159,18 @@ public class EnrollmentService {
 
         Enrollment enrollment = enrollmentRepository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Enrollment not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Enrollment not found"));
 
         Student student = studentRepository
                 .findById(request.getStudentId())
-                .orElseThrow(() -> new RuntimeException("Student not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Student not found"));
 
         Course course = courseRepository
                 .findById(request.getCourseId())
-                .orElseThrow(() -> new RuntimeException("Course not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Course not found"));
 
         boolean alreadyEnrolled = enrollmentRepository.existsByStudentIdAndCourseId(
                 request.getStudentId(),
@@ -185,7 +197,8 @@ public class EnrollmentService {
     public void deleteEnrollment(Long id) {
 
         if (!enrollmentRepository.existsById(id)) {
-            throw new RuntimeException("Enrollment not found");
+            throw new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Enrollment not found");
         }
 
         enrollmentRepository.deleteById(id);
