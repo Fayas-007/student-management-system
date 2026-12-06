@@ -49,10 +49,12 @@ public class SecurityConfig {
                 // AUTHENTICATION
                 // ====================================================
 
-                // Only login and register are public.
+                // Public: login, register, refresh, logout.
                 .requestMatchers(
                         "/api/auth/login",
-                        "/api/auth/register"
+                        "/api/auth/register",
+                        "/api/auth/refresh",
+                        "/api/auth/logout"
                 ).permitAll()
 
                 // Requires a valid authenticated user/JWT.

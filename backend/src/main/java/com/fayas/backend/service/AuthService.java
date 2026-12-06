@@ -21,17 +21,20 @@ public class AuthService {
     private final StudentRepository studentRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final RefreshTokenService refreshTokenService;
 
     public AuthService(
             UserRepository userRepository,
             StudentRepository studentRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            RefreshTokenService refreshTokenService) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.refreshTokenService = refreshTokenService;
     }
 
     public UserResponse register(RegisterRequest request) {
@@ -105,16 +108,25 @@ public class AuthService {
             );
         }
 
-        String token =
-                jwtService.generateToken(user.getEmail());
+        return buildLoginResponse(user);
+    }
 
-        LoginResponse response = new LoginResponse();
+    public LoginResponse refresh(String rawRefreshToken) {
 
-        response.setToken(token);
-        response.setEmail(user.getEmail());
-        response.setRole(user.getRole());
+        Long userId = refreshTokenService.consume(rawRefreshToken);
 
-        return response;
+        User user = userRepository.findById(userId)
+                .orElseThrow(() ->
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Invalid refresh token")
+                );
+
+        return buildLoginResponse(user);
+    }
+
+    public void logout(String rawRefreshToken) {
+        refreshTokenService.revoke(rawRefreshToken);
     }
 
     public UserResponse getCurrentUser(
@@ -134,6 +146,18 @@ public class AuthService {
         response.setEmail(user.getEmail());
         response.setRole(user.getRole());
         response.setCreatedAt(user.getCreatedAt());
+
+        return response;
+    }
+
+    private LoginResponse buildLoginResponse(User user) {
+
+        LoginResponse response = new LoginResponse();
+
+        response.setToken(jwtService.generateToken(user.getEmail()));
+        response.setRefreshToken(refreshTokenService.issue(user.getId()));
+        response.setEmail(user.getEmail());
+        response.setRole(user.getRole());
 
         return response;
     }

@@ -5,6 +5,7 @@ public class LoginResponse {
     private String token;
     private String email;
     private String role;
+    private String refreshToken;
 
     public String getToken() {
         return token;
@@ -28,5 +29,13 @@ public class LoginResponse {
 
     public void setRole(String role) {
         this.role = role;
+    }
+
+    public String getRefreshToken() {
+        return refreshToken;
+    }
+
+    public void setRefreshToken(String refreshToken) {
+        this.refreshToken = refreshToken;
     }
 }
