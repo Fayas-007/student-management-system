@@ -60,6 +60,7 @@ public class SecurityConfig {
                                                                 "/api/auth/register",
                                                                 "/api/auth/refresh",
                                                                 "/api/auth/logout",
+                                                                "/api/auth/google",
                                                                 "/api/auth/verify-email",
                                                                 "/api/auth/resend-code",
                                                                 "/api/auth/forgot-password",

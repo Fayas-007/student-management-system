@@ -1,4 +1,5 @@
 "use client";
+import GoogleButton from "@/components/GoogleButton";
 
 import { FormEvent, useEffect, useState } from "react";
 
@@ -391,7 +392,7 @@ export default function LoginPage() {
 
                             </button>
 
-
+                                     <GoogleButton />
                             {/* Register */}
 
                             <div className="mt-6 border-t border-[#EEF1F5] pt-6 text-center">

@@ -13,6 +13,7 @@ import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import com.fayas.backend.dto.request.GoogleLoginRequest;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -36,6 +37,13 @@ public class AuthController {
             @Valid @RequestBody LoginRequest request) {
 
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<LoginResponse> google(
+            @Valid @RequestBody GoogleLoginRequest request) {
+
+        return ResponseEntity.ok(authService.googleLogin(request));
     }
 
     @PostMapping("/verify-email")

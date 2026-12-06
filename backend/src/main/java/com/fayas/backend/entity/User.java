@@ -39,6 +39,12 @@ public class User {
 		createdAt = OffsetDateTime.now();
 	}
 
+	@Column(nullable = false, length = 20)
+	private String authProvider = "LOCAL";
+
+	@Column(length = 64)
+	private String googleId;
+
 	// Getters and setters
 	public Long getId() {
 		return id;
@@ -86,5 +92,21 @@ public class User {
 
 	public void setEmailVerified(boolean emailVerified) {
 		this.emailVerified = emailVerified;
+	}
+
+	public String getAuthProvider() {
+		return authProvider;
+	}
+
+	public void setAuthProvider(String authProvider) {
+		this.authProvider = authProvider;
+	}
+
+	public String getGoogleId() {
+		return googleId;
+	}
+
+	public void setGoogleId(String googleId) {
+		this.googleId = googleId;
 	}
 }

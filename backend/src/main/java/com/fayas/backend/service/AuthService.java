@@ -16,7 +16,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.fayas.backend.dto.request.GoogleLoginRequest;
+import java.util.UUID;
 import java.util.Optional;
 
 @Service
@@ -28,6 +29,7 @@ public class AuthService {
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
     private final VerificationService verificationService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     public AuthService(
             UserRepository userRepository,
@@ -35,7 +37,8 @@ public class AuthService {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             RefreshTokenService refreshTokenService,
-            VerificationService verificationService) {
+            VerificationService verificationService,
+            GoogleTokenVerifier googleTokenVerifier) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
@@ -43,6 +46,7 @@ public class AuthService {
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
         this.verificationService = verificationService;
+        this.googleTokenVerifier = googleTokenVerifier;
     }
 
     public UserResponse register(RegisterRequest request) {
@@ -58,8 +62,7 @@ public class AuthService {
 
         user.setEmail(email);
         user.setPasswordHash(
-                passwordEncoder.encode(request.password())
-        );
+                passwordEncoder.encode(request.password()));
 
         // SECURITY: public registration always creates a STUDENT.
         user.setRole("STUDENT");
@@ -91,12 +94,9 @@ public class AuthService {
     public LoginResponse login(LoginRequest request) {
 
         User user = findUser(request.email())
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.UNAUTHORIZED,
-                                "Invalid email or password"
-                        )
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid email or password"));
 
         if (!passwordEncoder.matches(
                 request.password(),
@@ -104,8 +104,7 @@ public class AuthService {
 
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED,
-                    "Invalid email or password"
-            );
+                    "Invalid email or password");
         }
 
         // Checked after the password so we never reveal account state
@@ -171,16 +170,59 @@ public class AuthService {
         refreshTokenService.revokeAll(user.getId());
     }
 
+    public LoginResponse googleLogin(GoogleLoginRequest request) {
+
+        GoogleTokenVerifier.GoogleProfile profile = googleTokenVerifier.verify(request.idToken());
+
+        User user = userRepository.findByEmail(profile.email()).orElse(null);
+
+        if (user == null) {
+            user = new User();
+            user.setEmail(profile.email());
+            // Google accounts have no password: store an unguessable one.
+            user.setPasswordHash(
+                    passwordEncoder.encode(UUID.randomUUID().toString()));
+            user.setRole("STUDENT");
+            user.setAuthProvider("GOOGLE");
+            user.setGoogleId(profile.subject());
+            user.setEmailVerified(true);
+            user = userRepository.save(user);
+
+            Student student = new Student();
+            student.setUser(user);
+            student.setFirstName(
+                    profile.givenName() != null
+                            ? profile.givenName()
+                            : profile.email().split("@")[0]);
+            student.setLastName(
+                    profile.familyName() != null ? profile.familyName() : "");
+            student.setEmail(user.getEmail());
+            studentRepository.save(student);
+
+        } else {
+            // Existing account with the same email: link it to this Google account.
+            if (user.getGoogleId() == null) {
+                user.setGoogleId(profile.subject());
+            } else if (!profile.subject().equals(user.getGoogleId())) {
+                throw new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED, "Google sign-in failed");
+            }
+
+            user.setEmailVerified(true);
+            userRepository.save(user);
+        }
+
+        return buildLoginResponse(user);
+    }
+
     public LoginResponse refresh(String rawRefreshToken) {
 
         Long userId = refreshTokenService.consume(rawRefreshToken);
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.UNAUTHORIZED,
-                                "Invalid refresh token")
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.UNAUTHORIZED,
+                        "Invalid refresh token"));
 
         return buildLoginResponse(user);
     }
@@ -195,10 +237,8 @@ public class AuthService {
         String email = authentication.getName();
 
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                                HttpStatus.NOT_FOUND, "User not found")
-                );
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
 
         UserResponse response = new UserResponse();
 
