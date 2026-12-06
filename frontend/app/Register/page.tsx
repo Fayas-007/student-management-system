@@ -74,7 +74,7 @@ export default function RegisterPage() {
                 }
             );
 
-            router.push("/login");
+            router.push("/verify-email?email=" + encodeURIComponent(email.trim()));
         } catch (e) {
             setError(
                 e instanceof Error

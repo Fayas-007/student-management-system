@@ -71,6 +71,11 @@ public class RefreshTokenService {
         });
     }
 
+    @Transactional
+    public void revokeAll(Long userId) {
+        repository.revokeAllForUser(userId);
+    }
+
     private ResponseStatusException unauthorized() {
         return new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid refresh token");
     }

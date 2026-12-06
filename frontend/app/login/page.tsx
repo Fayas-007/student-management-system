@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 
 import { useRouter } from "next/navigation";
 
@@ -30,6 +30,16 @@ export default function LoginPage() {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState("");
 
+    const [notice, setNotice] = useState("");
+
+    useEffect(() => {
+        const params = new URLSearchParams(window.location.search);
+
+        if (params.get("reset") === "1") {
+            setNotice("Password updated. Sign in with your new password.");
+        }
+    }, []);
+
     async function handleSubmit(
         event: FormEvent<HTMLFormElement>
     ) {
@@ -57,11 +67,16 @@ export default function LoginPage() {
 
             router.push("/dashboard");
         } catch (e) {
-            setError(
-                e instanceof Error
-                    ? e.message
-                    : "Invalid email or password"
-            );
+            const message = e instanceof Error ? e.message : "";
+
+            if (message === "EMAIL_NOT_VERIFIED") {
+                router.push(
+                    "/verify-email?resend=1&email=" + encodeURIComponent(email.trim())
+                );
+                return;
+            }
+
+            setError(message || "Invalid email or password");
         } finally {
             setLoading(false);
         }
@@ -319,11 +334,28 @@ export default function LoginPage() {
                                         className="h-12 w-full rounded-xl border border-[#DCE1E8] bg-white px-4 text-sm text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10"
                                     />
 
+                                    <div className="mt-2 text-right">
+                                        <Link
+                                            href="/forgot-password"
+                                            className="text-xs font-semibold text-[#2563EB] transition hover:text-[#1D4ED8]"
+                                        >
+                                            Forgot password?
+                                        </Link>
+                                    </div>
+
                                 </div>
 
                             </div>
 
+                            {notice && (
+                                <div className="mt-5 rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-4 py-3">
 
+                                    <p className="text-sm font-medium leading-5 text-[#166534]">
+                                        {notice}
+                                    </p>
+
+                                </div>
+                            )}
                             {/* Error */}
 
                             {error && (

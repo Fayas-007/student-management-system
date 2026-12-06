@@ -1,8 +1,11 @@
 package com.fayas.backend.controller;
 
+import com.fayas.backend.dto.request.EmailRequest;
 import com.fayas.backend.dto.request.LoginRequest;
 import com.fayas.backend.dto.request.RefreshRequest;
 import com.fayas.backend.dto.request.RegisterRequest;
+import com.fayas.backend.dto.request.ResetPasswordRequest;
+import com.fayas.backend.dto.request.VerifyEmailRequest;
 import com.fayas.backend.dto.response.LoginResponse;
 import com.fayas.backend.dto.response.UserResponse;
 import com.fayas.backend.service.AuthService;
@@ -25,18 +28,48 @@ public class AuthController {
     public ResponseEntity<UserResponse> register(
             @Valid @RequestBody RegisterRequest request) {
 
-        UserResponse response = authService.register(request);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(authService.register(request));
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
             @Valid @RequestBody LoginRequest request) {
 
-        LoginResponse response = authService.login(request);
+        return ResponseEntity.ok(authService.login(request));
+    }
 
-        return ResponseEntity.ok(response);
+    @PostMapping("/verify-email")
+    public ResponseEntity<LoginResponse> verifyEmail(
+            @Valid @RequestBody VerifyEmailRequest request) {
+
+        return ResponseEntity.ok(authService.verifyEmail(request));
+    }
+
+    @PostMapping("/resend-code")
+    public ResponseEntity<Void> resendCode(
+            @Valid @RequestBody EmailRequest request) {
+
+        authService.resendCode(request);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<Void> forgotPassword(
+            @Valid @RequestBody EmailRequest request) {
+
+        authService.forgotPassword(request);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<Void> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        authService.resetPassword(request);
+
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/refresh")
@@ -60,9 +93,7 @@ public class AuthController {
     public ResponseEntity<UserResponse> getCurrentUser(
             Authentication authentication) {
 
-        UserResponse response =
-                authService.getCurrentUser(authentication);
-
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(
+                authService.getCurrentUser(authentication));
     }
 }

@@ -2,7 +2,6 @@ package com.fayas.backend.entity;
 
 import java.time.OffsetDateTime;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -11,34 +10,37 @@ import jakarta.persistence.Id;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 
-@Entity 
+@Entity
 @Table(name = "users")
 public class User {
 
-	@Id 
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column (nullable = false, unique = true , length = 150)
-    private String email;
+	@Column(nullable = false, unique = true, length = 150)
+	private String email;
 
-    // Store only the hashed password not the complete password in text!
-    @Column(nullable = false, length = 255)
-    private String passwordHash;
+	// Store only the hashed password not the complete password in text!
+	@Column(nullable = false, length = 255)
+	private String passwordHash;
 
-    @Column(nullable = false, length = 20)
-    private String role = "STUDENT";
+	@Column(nullable = false, length = 20)
+	private String role = "STUDENT";
 
-    @Column(nullable = false, updatable = false)
-    private  OffsetDateTime createdAt;
+	@Column(nullable = false)
+	private boolean emailVerified = false;
 
-	@PrePersist 
-	protected  void onCreate(){
+	@Column(nullable = false, updatable = false)
+	private OffsetDateTime createdAt;
+
+	@PrePersist
+	protected void onCreate() {
 		createdAt = OffsetDateTime.now();
 	}
 
-    //Getters and setters 
-    public Long getId() {
+	// Getters and setters
+	public Long getId() {
 		return id;
 	}
 
@@ -78,4 +80,11 @@ public class User {
 		this.createdAt = createdAt;
 	}
 
+	public boolean isEmailVerified() {
+		return emailVerified;
+	}
+
+	public void setEmailVerified(boolean emailVerified) {
+		this.emailVerified = emailVerified;
+	}
 }

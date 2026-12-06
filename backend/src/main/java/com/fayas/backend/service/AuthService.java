@@ -1,7 +1,10 @@
 package com.fayas.backend.service;
 
+import com.fayas.backend.dto.request.EmailRequest;
 import com.fayas.backend.dto.request.LoginRequest;
 import com.fayas.backend.dto.request.RegisterRequest;
+import com.fayas.backend.dto.request.ResetPasswordRequest;
+import com.fayas.backend.dto.request.VerifyEmailRequest;
 import com.fayas.backend.dto.response.LoginResponse;
 import com.fayas.backend.dto.response.UserResponse;
 import com.fayas.backend.entity.Student;
@@ -14,6 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Optional;
+
 @Service
 public class AuthService {
 
@@ -22,25 +27,25 @@ public class AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
     private final RefreshTokenService refreshTokenService;
+    private final VerificationService verificationService;
 
     public AuthService(
             UserRepository userRepository,
             StudentRepository studentRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
-            RefreshTokenService refreshTokenService) {
+            RefreshTokenService refreshTokenService,
+            VerificationService verificationService) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.refreshTokenService = refreshTokenService;
+        this.verificationService = verificationService;
     }
 
     public UserResponse register(RegisterRequest request) {
-
-        // Field rules (blank, email format, password length) are checked
-        // by @Valid in the controller before we get here.
 
         String email = request.email().trim().toLowerCase();
 
@@ -57,9 +62,8 @@ public class AuthService {
         );
 
         // SECURITY: public registration always creates a STUDENT.
-        // RegisterRequest has no role field on purpose.
-        // Admins and teachers are created via /api/users (ADMIN only).
         user.setRole("STUDENT");
+        user.setEmailVerified(false);
 
         User savedUser = userRepository.save(user);
 
@@ -71,6 +75,8 @@ public class AuthService {
         student.setEmail(savedUser.getEmail());
 
         studentRepository.save(student);
+
+        verificationService.send(savedUser, VerificationService.VERIFY_EMAIL);
 
         UserResponse response = new UserResponse();
 
@@ -84,13 +90,7 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
 
-        String rawEmail = request.email().trim();
-        String normalized = rawEmail.toLowerCase();
-
-        // Try the lowercase email first (what register stores now),
-        // then the email exactly as typed (accounts made before the fix).
-        User user = userRepository.findByEmail(normalized)
-                .or(() -> userRepository.findByEmail(rawEmail))
+        User user = findUser(request.email())
                 .orElseThrow(() ->
                         new ResponseStatusException(
                                 HttpStatus.UNAUTHORIZED,
@@ -108,7 +108,67 @@ public class AuthService {
             );
         }
 
+        // Checked after the password so we never reveal account state
+        // to someone who doesn't know the password.
+        if (!user.isEmailVerified()) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "EMAIL_NOT_VERIFIED");
+        }
+
         return buildLoginResponse(user);
+    }
+
+    public LoginResponse verifyEmail(VerifyEmailRequest request) {
+
+        User user = findUser(request.email())
+                .orElseThrow(this::invalidCode);
+
+        verificationService.verify(
+                user, VerificationService.VERIFY_EMAIL, request.code());
+
+        user.setEmailVerified(true);
+        userRepository.save(user);
+
+        // Verified: log them straight in.
+        return buildLoginResponse(user);
+    }
+
+    public void resendCode(EmailRequest request) {
+
+        findUser(request.email())
+                .filter(u -> !u.isEmailVerified())
+                .ifPresent(u -> verificationService.send(
+                        u, VerificationService.VERIFY_EMAIL));
+    }
+
+    public void forgotPassword(EmailRequest request) {
+
+        // Always succeeds from the caller's point of view,
+        // so nobody can probe which emails exist.
+        findUser(request.email()).ifPresent(u -> {
+            try {
+                verificationService.send(u, VerificationService.RESET_PASSWORD);
+            } catch (ResponseStatusException ignored) {
+                // cooldown hit: stay silent
+            }
+        });
+    }
+
+    public void resetPassword(ResetPasswordRequest request) {
+
+        User user = findUser(request.email())
+                .orElseThrow(this::invalidCode);
+
+        verificationService.verify(
+                user, VerificationService.RESET_PASSWORD, request.code());
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        // They proved they own the mailbox.
+        user.setEmailVerified(true);
+        userRepository.save(user);
+
+        // Force every device to log in again.
+        refreshTokenService.revokeAll(user.getId());
     }
 
     public LoginResponse refresh(String rawRefreshToken) {
@@ -148,6 +208,19 @@ public class AuthService {
         response.setCreatedAt(user.getCreatedAt());
 
         return response;
+    }
+
+    // Lowercase first (what register stores), then exactly as typed
+    // (accounts made before lowercase normalizing).
+    private Optional<User> findUser(String rawEmail) {
+        String raw = rawEmail.trim();
+        return userRepository.findByEmail(raw.toLowerCase())
+                .or(() -> userRepository.findByEmail(raw));
+    }
+
+    private ResponseStatusException invalidCode() {
+        return new ResponseStatusException(
+                HttpStatus.BAD_REQUEST, "Invalid or expired code");
     }
 
     private LoginResponse buildLoginResponse(User user) {
