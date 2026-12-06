@@ -8,9 +8,11 @@ import com.fayas.backend.entity.Student;
 import com.fayas.backend.entity.User;
 import com.fayas.backend.repository.StudentRepository;
 import com.fayas.backend.repository.UserRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 public class AuthService {
@@ -35,17 +37,22 @@ public class AuthService {
     public UserResponse register(UserRequest request) {
 
         if (request.getEmail() == null || request.getEmail().isBlank()) {
-            throw new RuntimeException("Email is required");
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "Email is required");
         }
 
-        if (request.getPassword() == null || request.getPassword().length() < 8) {
-            throw new RuntimeException("Password must be at least 8 characters.");
+        if (request.getPassword() == null
+                || request.getPassword().length() < 8) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Password must be at least 8 characters.");
         }
 
         String email = request.getEmail().trim().toLowerCase();
 
         if (userRepository.findByEmail(email).isPresent()) {
-            throw new RuntimeException("Email already exists");
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Email already exists");
         }
 
         User user = new User();
@@ -83,9 +90,21 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
 
-        User user = userRepository.findByEmail(request.getEmail())
+        if (request.getEmail() == null || request.getPassword() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED, "Invalid email or password");
+        }
+
+        String rawEmail = request.getEmail().trim();
+        String normalized = rawEmail.toLowerCase();
+
+        // Try the lowercase email first (what register stores now),
+        // then the email exactly as typed (accounts made before the fix).
+        User user = userRepository.findByEmail(normalized)
+                .or(() -> userRepository.findByEmail(rawEmail))
                 .orElseThrow(() ->
-                        new RuntimeException(
+                        new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
                                 "Invalid email or password"
                         )
                 );
@@ -94,7 +113,8 @@ public class AuthService {
                 request.getPassword(),
                 user.getPasswordHash())) {
 
-            throw new RuntimeException(
+            throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
                     "Invalid email or password"
             );
         }
@@ -118,7 +138,8 @@ public class AuthService {
 
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() ->
-                        new RuntimeException("User not found")
+                        new ResponseStatusException(
+                                HttpStatus.NOT_FOUND, "User not found")
                 );
 
         UserResponse response = new UserResponse();
