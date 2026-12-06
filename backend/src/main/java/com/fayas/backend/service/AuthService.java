@@ -1,7 +1,7 @@
 package com.fayas.backend.service;
 
 import com.fayas.backend.dto.request.LoginRequest;
-import com.fayas.backend.dto.request.UserRequest;
+import com.fayas.backend.dto.request.RegisterRequest;
 import com.fayas.backend.dto.response.LoginResponse;
 import com.fayas.backend.dto.response.UserResponse;
 import com.fayas.backend.entity.Student;
@@ -34,21 +34,12 @@ public class AuthService {
         this.jwtService = jwtService;
     }
 
-    public UserResponse register(UserRequest request) {
+    public UserResponse register(RegisterRequest request) {
 
-        if (request.getEmail() == null || request.getEmail().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Email is required");
-        }
+        // Field rules (blank, email format, password length) are checked
+        // by @Valid in the controller before we get here.
 
-        if (request.getPassword() == null
-                || request.getPassword().length() < 8) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Password must be at least 8 characters.");
-        }
-
-        String email = request.getEmail().trim().toLowerCase();
+        String email = request.email().trim().toLowerCase();
 
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(
@@ -59,11 +50,11 @@ public class AuthService {
 
         user.setEmail(email);
         user.setPasswordHash(
-                passwordEncoder.encode(request.getPassword())
+                passwordEncoder.encode(request.password())
         );
 
         // SECURITY: public registration always creates a STUDENT.
-        // The role in the request body is ignored on purpose.
+        // RegisterRequest has no role field on purpose.
         // Admins and teachers are created via /api/users (ADMIN only).
         user.setRole("STUDENT");
 
@@ -72,8 +63,8 @@ public class AuthService {
         Student student = new Student();
 
         student.setUser(savedUser);
-        student.setFirstName(request.getFirstName());
-        student.setLastName(request.getLastName());
+        student.setFirstName(request.firstName().trim());
+        student.setLastName(request.lastName().trim());
         student.setEmail(savedUser.getEmail());
 
         studentRepository.save(student);
@@ -90,12 +81,7 @@ public class AuthService {
 
     public LoginResponse login(LoginRequest request) {
 
-        if (request.getEmail() == null || request.getPassword() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.UNAUTHORIZED, "Invalid email or password");
-        }
-
-        String rawEmail = request.getEmail().trim();
+        String rawEmail = request.email().trim();
         String normalized = rawEmail.toLowerCase();
 
         // Try the lowercase email first (what register stores now),
@@ -110,7 +96,7 @@ public class AuthService {
                 );
 
         if (!passwordEncoder.matches(
-                request.getPassword(),
+                request.password(),
                 user.getPasswordHash())) {
 
             throw new ResponseStatusException(

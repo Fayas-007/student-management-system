@@ -1,10 +1,11 @@
 package com.fayas.backend.controller;
 
 import com.fayas.backend.dto.request.LoginRequest;
-import com.fayas.backend.dto.request.UserRequest;
+import com.fayas.backend.dto.request.RegisterRequest;
 import com.fayas.backend.dto.response.LoginResponse;
 import com.fayas.backend.dto.response.UserResponse;
 import com.fayas.backend.service.AuthService;
+import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
@@ -21,7 +22,7 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<UserResponse> register(
-            @RequestBody UserRequest request) {
+            @Valid @RequestBody RegisterRequest request) {
 
         UserResponse response = authService.register(request);
 
@@ -30,7 +31,7 @@ public class AuthController {
     // docker , cufka and migration script
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(
-            @RequestBody LoginRequest request) {
+            @Valid @RequestBody LoginRequest request) {
 
         LoginResponse response = authService.login(request);
 

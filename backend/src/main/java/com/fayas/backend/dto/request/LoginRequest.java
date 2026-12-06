@@ -1,23 +1,16 @@
 package com.fayas.backend.dto.request;
 
-public class LoginRequest {
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
-    private String email;
-    private String password;
+import jakarta.validation.constraints.NotBlank;
 
-    public String getEmail() {
-        return email;
-    }
+@JsonIgnoreProperties(ignoreUnknown = true)
+public record LoginRequest(
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
+        @NotBlank(message = "Email is required")
+        String email,
 
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
+        @NotBlank(message = "Password is required")
+        String password
+) {
 }
