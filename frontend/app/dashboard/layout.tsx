@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
-
+import { api, clearSession } from "@/lib/api";
 import {
   LayoutDashboard,
   Users,
@@ -43,11 +43,21 @@ export default function DashboardLayout({
     setMobileSidebarOpen(false);
   }, [pathname]);
 
-  function handleLogout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("email");
-    localStorage.removeItem("role");
+  async function handleLogout() {
+    const refreshToken = localStorage.getItem("refreshToken");
 
+    if (refreshToken) {
+      try {
+        await api("/api/auth/logout", {
+          method: "POST",
+          body: JSON.stringify({ refreshToken }),
+        });
+      } catch {
+        // Ignore: we log out locally either way.
+      }
+    }
+
+    clearSession();
     router.push("/login");
   }
 
@@ -55,21 +65,19 @@ export default function DashboardLayout({
     const active = pathname === path;
 
     return `group relative flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13.5px] font-medium tracking-[-0.005em] transition-colors
-      ${
-        active
-          ? "bg-gradient-to-r from-[#2563EB]/20 to-transparent text-white before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-[#3B82F6]"
-          : "text-[#A8B3C7] hover:bg-[#1A2436] hover:text-white"
+      ${active
+        ? "bg-gradient-to-r from-[#2563EB]/20 to-transparent text-white before:absolute before:bottom-2 before:left-0 before:top-2 before:w-[3px] before:rounded-full before:bg-[#3B82F6]"
+        : "text-[#A8B3C7] hover:bg-[#1A2436] hover:text-white"
       }`;
   }
 
   function iconClass(path: string) {
     const active = pathname === path;
 
-    return `h-[18px] w-[18px] shrink-0 ${
-      active
+    return `h-[18px] w-[18px] shrink-0 ${active
         ? "text-[#60A5FA]"
         : "text-[#64748B] group-hover:text-[#CBD5E1]"
-    }`;
+      }`;
   }
 
   const isStudent = role === "STUDENT";
@@ -137,11 +145,10 @@ export default function DashboardLayout({
         ========================================================= */}
 
         <aside
-          className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-[#1E293B] bg-[#0F172A] p-4 shadow-2xl transition-transform duration-200 ease-out md:hidden ${
-            mobileSidebarOpen
+          className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-[#1E293B] bg-[#0F172A] p-4 shadow-2xl transition-transform duration-200 ease-out md:hidden ${mobileSidebarOpen
               ? "translate-x-0"
               : "-translate-x-full"
-          }`}
+            }`}
         >
           {/* Mobile Brand */}
 
@@ -606,9 +613,8 @@ function SectionLabel({
 }) {
   return (
     <div
-      className={`flex items-center gap-3 px-3 pb-2 ${
-        first ? "" : "pt-6"
-      }`}
+      className={`flex items-center gap-3 px-3 pb-2 ${first ? "" : "pt-6"
+        }`}
     >
       <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#64748B]">
         {children}

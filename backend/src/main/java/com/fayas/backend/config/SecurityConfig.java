@@ -8,195 +8,191 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 
 @Configuration
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(
-            JwtAuthenticationFilter jwtAuthenticationFilter) {
+        public SecurityConfig(
+                        JwtAuthenticationFilter jwtAuthenticationFilter) {
 
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
+                this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+        }
 
-    @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
-    }
+        @Bean
+        public PasswordEncoder passwordEncoder() {
+                return new BCryptPasswordEncoder();
+        }
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(
-            HttpSecurity http) throws Exception {
+        @Bean
+        public SecurityFilterChain securityFilterChain(
+                        HttpSecurity http) throws Exception {
 
-        http
-            .csrf(csrf -> csrf.disable())
+                http
+                                .csrf(csrf -> csrf.disable())
 
-            .cors(cors -> {})
+                                .cors(cors -> {
+                                })
+                                .exceptionHandling(ex -> ex
+                                                .authenticationEntryPoint(
+                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                                .authorizeHttpRequests(auth -> auth
 
-            .authorizeHttpRequests(auth -> auth
+                                                // ====================================================
+                                                // OPTIONS / CORS
+                                                // ====================================================
 
-                // ====================================================
-                // OPTIONS / CORS
-                // ====================================================
+                                                .requestMatchers(
+                                                                HttpMethod.OPTIONS,
+                                                                "/**")
+                                                .permitAll()
 
-                .requestMatchers(
-                        HttpMethod.OPTIONS,
-                        "/**"
-                ).permitAll()
+                                                // ====================================================
+                                                // AUTHENTICATION
+                                                // ====================================================
 
-                // ====================================================
-                // AUTHENTICATION
-                // ====================================================
+                                                // Public: login, register, refresh, logout.
+                                                .requestMatchers(
+                                                                "/api/auth/login",
+                                                                "/api/auth/register",
+                                                                "/api/auth/refresh",
+                                                                "/api/auth/logout")
+                                                .permitAll()
 
-                // Public: login, register, refresh, logout.
-                .requestMatchers(
-                        "/api/auth/login",
-                        "/api/auth/register",
-                        "/api/auth/refresh",
-                        "/api/auth/logout"
-                ).permitAll()
+                                                // Requires a valid authenticated user/JWT.
+                                                .requestMatchers(
+                                                                "/api/auth/me")
+                                                .authenticated()
 
-                // Requires a valid authenticated user/JWT.
-                .requestMatchers(
-                        "/api/auth/me"
-                ).authenticated()
+                                                // ====================================================
+                                                // USERS
+                                                // ====================================================
 
-                // ====================================================
-                // USERS
-                // ====================================================
+                                                .requestMatchers(
+                                                                "/api/users/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        "/api/users/**"
-                ).hasRole("ADMIN")
+                                                // ====================================================
+                                                // DEPARTMENTS
+                                                // ====================================================
 
-                // ====================================================
-                // DEPARTMENTS
-                // ====================================================
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/departments/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER",
+                                                                "STUDENT")
 
-                .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/departments/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER",
-                        "STUDENT"
-                )
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/departments/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/departments/**"
-                ).hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/departments/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        HttpMethod.PUT,
-                        "/api/departments/**"
-                ).hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.DELETE,
+                                                                "/api/departments/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        HttpMethod.DELETE,
-                        "/api/departments/**"
-                ).hasRole("ADMIN")
+                                                // ====================================================
+                                                // COURSES
+                                                // ====================================================
 
-                // ====================================================
-                // COURSES
-                // ====================================================
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/courses/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER",
+                                                                "STUDENT")
 
-                .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/courses/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER",
-                        "STUDENT"
-                )
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/courses/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER")
 
-                .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/courses/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER"
-                )
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/courses/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER")
 
-                .requestMatchers(
-                        HttpMethod.PUT,
-                        "/api/courses/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER"
-                )
+                                                .requestMatchers(
+                                                                HttpMethod.DELETE,
+                                                                "/api/courses/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER")
 
-                .requestMatchers(
-                        HttpMethod.DELETE,
-                        "/api/courses/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER"
-                )
+                                                // ====================================================
+                                                // ENROLLMENTS
+                                                // ====================================================
 
-                // ====================================================
-                // ENROLLMENTS
-                // ====================================================
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/enrollments/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER",
+                                                                "STUDENT")
 
-                .requestMatchers(
-                        HttpMethod.GET,
-                        "/api/enrollments/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER",
-                        "STUDENT"
-                )
+                                                .requestMatchers(
+                                                                HttpMethod.POST,
+                                                                "/api/enrollments",
+                                                                "/api/enrollments/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        HttpMethod.POST,
-                        "/api/enrollments",
-                        "/api/enrollments/**"
-                ).hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/enrollments/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        HttpMethod.PUT,
-                        "/api/enrollments/**"
-                ).hasRole("ADMIN")
+                                                .requestMatchers(
+                                                                HttpMethod.DELETE,
+                                                                "/api/enrollments/**")
+                                                .hasRole("ADMIN")
 
-                .requestMatchers(
-                        HttpMethod.DELETE,
-                        "/api/enrollments/**"
-                ).hasRole("ADMIN")
+                                                // ====================================================
+                                                // STUDENT SELF-SERVICE
+                                                // ====================================================
 
-                // ====================================================
-                // STUDENT SELF-SERVICE
-                // ====================================================
+                                                .requestMatchers(
+                                                                "/api/students/me",
+                                                                "/api/students/me/courses")
+                                                .hasRole("STUDENT")
 
-                .requestMatchers(
-                        "/api/students/me",
-                        "/api/students/me/courses"
-                ).hasRole("STUDENT")
+                                                // ====================================================
+                                                // STUDENT MANAGEMENT
+                                                // ====================================================
 
-                // ====================================================
-                // STUDENT MANAGEMENT
-                // ====================================================
+                                                .requestMatchers(
+                                                                "/api/students/**")
+                                                .hasAnyRole(
+                                                                "ADMIN",
+                                                                "TEACHER",
+                                                                "STUDENT")
 
-                .requestMatchers(
-                        "/api/students/**"
-                ).hasAnyRole(
-                        "ADMIN",
-                        "TEACHER",
-                        "STUDENT"
-                )
+                                                // ====================================================
+                                                // EVERYTHING ELSE
+                                                // ====================================================
 
-                // ====================================================
-                // EVERYTHING ELSE
-                // ====================================================
+                                                .anyRequest().authenticated())
 
-                .anyRequest().authenticated()
-            )
+                                .addFilterBefore(
+                                                jwtAuthenticationFilter,
+                                                UsernamePasswordAuthenticationFilter.class);
 
-            .addFilterBefore(
-                    jwtAuthenticationFilter,
-                    UsernamePasswordAuthenticationFilter.class
-            );
-
-        return http.build();
-    }
+                return http.build();
+        }
 }

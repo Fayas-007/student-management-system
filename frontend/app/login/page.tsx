@@ -14,6 +14,7 @@ import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 
 type LoginResponse = {
     token: string;
+    refreshToken: string;
     email: string;
     role: string;
 };
@@ -50,6 +51,7 @@ export default function LoginPage() {
             );
 
             localStorage.setItem("token", result.token);
+            localStorage.setItem("refreshToken", result.refreshToken);
             localStorage.setItem("email", result.email);
             localStorage.setItem("role", result.role);
 
