@@ -37,8 +37,18 @@ public class SecurityConfig {
                                 .cors(cors -> {
                                 })
                                 .exceptionHandling(ex -> ex
+                                                // Not logged in (or bad token): 401, so the frontend refreshes the token.
                                                 .authenticationEntryPoint(
-                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
+                                                                new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
+                                                // Logged in but not allowed: 403. We write it ourselves instead of
+                                                // response.sendError(), because sendError forwards to /error, which is
+                                                // protected, and that turned every 403 into a 401.
+                                                .accessDeniedHandler((request, response, accessDeniedException) -> {
+                                                        response.setStatus(HttpStatus.FORBIDDEN.value());
+                                                        response.setContentType("application/json");
+                                                        response.getWriter().write(
+                                                                        "{\"status\":403,\"error\":\"Forbidden\",\"message\":\"Access denied\"}");
+                                                }))
                                 .authorizeHttpRequests(auth -> auth
 
                                                 // ====================================================
@@ -181,12 +191,19 @@ public class SecurityConfig {
                                                 // STUDENT MANAGEMENT
                                                 // ====================================================
 
+                                                // Reading the student list / one student: staff only.
+                                                // Students use /api/students/me instead (rule above).
                                                 .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/students",
                                                                 "/api/students/**")
-                                                .hasAnyRole(
-                                                                "ADMIN",
-                                                                "TEACHER",
-                                                                "STUDENT")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                // Creating, changing or deleting students: ADMIN only.
+                                                .requestMatchers(
+                                                                "/api/students",
+                                                                "/api/students/**")
+                                                .hasRole("ADMIN")
 
                                                 // ====================================================
                                                 // EVERYTHING ELSE
