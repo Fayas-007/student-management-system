@@ -34,34 +34,42 @@ public class AuthService {
 
     public UserResponse register(UserRequest request) {
 
+        if (request.getEmail() == null || request.getEmail().isBlank()) {
+            throw new RuntimeException("Email is required");
+        }
+
+        if (request.getPassword() == null || request.getPassword().length() < 8) {
+            throw new RuntimeException("Password must be at least 8 characters.");
+        }
+
+        String email = request.getEmail().trim().toLowerCase();
+
+        if (userRepository.findByEmail(email).isPresent()) {
+            throw new RuntimeException("Email already exists");
+        }
+
         User user = new User();
 
-        user.setEmail(request.getEmail());
-
+        user.setEmail(email);
         user.setPasswordHash(
                 passwordEncoder.encode(request.getPassword())
         );
 
-        user.setRole(
-                request.getRole() != null
-                        ? request.getRole()
-                        : "STUDENT"
-        );
+        // SECURITY: public registration always creates a STUDENT.
+        // The role in the request body is ignored on purpose.
+        // Admins and teachers are created via /api/users (ADMIN only).
+        user.setRole("STUDENT");
 
         User savedUser = userRepository.save(user);
 
-        // Create student profile for STUDENT users
-        if ("STUDENT".equals(savedUser.getRole())) {
+        Student student = new Student();
 
-            Student student = new Student();
+        student.setUser(savedUser);
+        student.setFirstName(request.getFirstName());
+        student.setLastName(request.getLastName());
+        student.setEmail(savedUser.getEmail());
 
-            student.setUser(savedUser);
-            student.setFirstName(request.getFirstName());
-            student.setLastName(request.getLastName());
-            student.setEmail(savedUser.getEmail());
-
-            studentRepository.save(student);
-        }
+        studentRepository.save(student);
 
         UserResponse response = new UserResponse();
 
