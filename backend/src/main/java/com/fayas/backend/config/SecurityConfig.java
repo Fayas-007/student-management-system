@@ -37,7 +37,8 @@ public class SecurityConfig {
                                 .cors(cors -> {
                                 })
                                 .exceptionHandling(ex -> ex
-                                                // Not logged in (or bad token): 401, so the frontend refreshes the token.
+                                                // Not logged in (or bad token): 401, so the frontend refreshes the
+                                                // token.
                                                 .authenticationEntryPoint(
                                                                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED))
                                                 // Logged in but not allowed: 403. We write it ourselves instead of
@@ -177,7 +178,21 @@ public class SecurityConfig {
                                                                 HttpMethod.DELETE,
                                                                 "/api/enrollments/**")
                                                 .hasRole("ADMIN")
+                                                // TEACHERS (admin only)
+                                                .requestMatchers("/api/teachers/**")
+                                                .hasRole("ADMIN")
 
+                                                // BATCHES AND TERMS: everyone reads, admin changes
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/batches/**",
+                                                                "/api/terms/**")
+                                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+
+                                                .requestMatchers(
+                                                                "/api/batches/**",
+                                                                "/api/terms/**")
+                                                .hasRole("ADMIN")
                                                 // ====================================================
                                                 // STUDENT SELF-SERVICE
                                                 // ====================================================
