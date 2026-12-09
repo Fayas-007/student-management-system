@@ -12,6 +12,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
+import jakarta.persistence.ManyToOne;
 
 @Entity
 @Table(name = "students")
@@ -41,7 +42,6 @@ public class Student {
 
     private String address;
 
-
     @Column(nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
@@ -69,6 +69,10 @@ public class Student {
     public String getFirstName() {
         return firstName;
     }
+
+    @ManyToOne
+    @JoinColumn(name = "batch_id")
+    private Batch batch;
 
     public void setFirstName(String firstName) {
         this.firstName = firstName;
@@ -121,4 +125,7 @@ public class Student {
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
     }
+
+    public Batch getBatch() { return batch; }
+    public void setBatch(Batch batch) { this.batch = batch; }
 }

@@ -4,7 +4,7 @@ import java.util.List;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-
+import com.fayas.backend.dto.request.StructureRequests.StudentBatchRequest;
 import com.fayas.backend.dto.request.StudentRequest;
 import com.fayas.backend.dto.response.CourseResponse;
 import com.fayas.backend.dto.response.StudentResponse;
@@ -56,6 +56,16 @@ public class StudentController {
             @RequestBody StudentRequest request) {
 
         return studentService.createStudent(request);
+    }
+
+    // Set or clear a student's batch (admin only, covered by the /api/students/**
+    // rule)
+    @PutMapping("/{id}/batch")
+    public StudentResponse setBatch(
+            @PathVariable Long id,
+            @RequestBody StudentBatchRequest request) {
+
+        return studentService.setBatch(id, request.batchId());
     }
 
     // Delete student

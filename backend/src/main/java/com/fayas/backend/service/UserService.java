@@ -7,7 +7,8 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
-
+import com.fayas.backend.entity.Teacher;
+import com.fayas.backend.repository.TeacherRepository;
 import com.fayas.backend.dto.request.UserRequest;
 import com.fayas.backend.dto.response.UserResponse;
 import com.fayas.backend.entity.Student;
@@ -22,17 +23,20 @@ public class UserService {
     private final StudentRepository studentRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final TeacherRepository teacherRepository;
 
     public UserService(
             UserRepository userRepository,
             StudentRepository studentRepository,
             PasswordEncoder passwordEncoder,
-            JwtService jwtService) {
+            JwtService jwtService,
+            TeacherRepository teacherRepository) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.teacherRepository = teacherRepository;
     }
 
     // =========================
@@ -52,9 +56,8 @@ public class UserService {
     public UserResponse getUserById(Long id) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
 
         return toResponse(user);
     }
@@ -66,17 +69,17 @@ public class UserService {
 
         if (request.getEmail() == null || request.getEmail().isBlank()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Email is required");
+                    HttpStatus.BAD_REQUEST, "Email is required");
         }
 
         if (request.getPassword() == null || request.getPassword().isBlank()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Password is required");
+                    HttpStatus.BAD_REQUEST, "Password is required");
         }
 
         if (request.getPassword().length() < 8) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
+                    HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
         }
 
         String email = request.getEmail()
@@ -85,7 +88,7 @@ public class UserService {
 
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Email already exists");
+                    HttpStatus.CONFLICT, "Email already exists");
         }
 
         String role = normalizeRole(request.getRole());
@@ -94,8 +97,7 @@ public class UserService {
 
         user.setEmail(email);
         user.setPasswordHash(
-                passwordEncoder.encode(request.getPassword())
-        );
+                passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
 
         User savedUser = userRepository.save(user);
@@ -103,7 +105,9 @@ public class UserService {
         if ("STUDENT".equals(role)) {
             createStudentProfile(savedUser, request);
         }
-
+        if ("TEACHER".equals(role)) {
+            createTeacherProfile(savedUser, request);
+        }
         return toResponse(savedUser);
     }
 
@@ -116,9 +120,8 @@ public class UserService {
             Authentication authentication) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
 
         String oldEmail = user.getEmail();
         String oldRole = user.getRole();
@@ -136,7 +139,7 @@ public class UserService {
                 && !"ADMIN".equals(newRole)) {
 
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Administrator accounts cannot change to another role.");
+                    HttpStatus.CONFLICT, "Administrator accounts cannot change to another role.");
         }
 
         // =========================
@@ -144,14 +147,14 @@ public class UserService {
         // =========================
         if (newEmail.isBlank()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Email is required");
+                    HttpStatus.BAD_REQUEST, "Email is required");
         }
 
         if (!newEmail.equalsIgnoreCase(oldEmail)) {
 
             if (userRepository.findByEmail(newEmail).isPresent()) {
                 throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Email already exists");
+                        HttpStatus.CONFLICT, "Email already exists");
             }
 
             user.setEmail(newEmail);
@@ -171,14 +174,12 @@ public class UserService {
 
             if (request.getPassword().length() < 8) {
                 throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
+                        HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
             }
 
             user.setPasswordHash(
                     passwordEncoder.encode(
-                            request.getPassword()
-                    )
-            );
+                            request.getPassword()));
         }
 
         User savedUser = userRepository.save(user);
@@ -196,15 +197,13 @@ public class UserService {
 
                 createStudentProfile(
                         savedUser,
-                        request
-                );
+                        request);
 
             } else {
 
                 updateStudentProfile(
                         student,
-                        request
-                );
+                        request);
             }
 
         } else if ("STUDENT".equals(oldRole)
@@ -212,7 +211,23 @@ public class UserService {
 
             studentRepository.delete(student);
         }
+        Teacher teacher = teacherRepository
+                .findByUserId(savedUser.getId())
+                .orElse(null);
 
+        if ("TEACHER".equals(newRole)) {
+
+            if (teacher == null) {
+                createTeacherProfile(savedUser, request);
+            } else {
+                teacher.setEmail(savedUser.getEmail());
+                teacherRepository.save(teacher);
+            }
+
+        } else if ("TEACHER".equals(oldRole) && teacher != null) {
+
+            teacherRepository.delete(teacher);
+        }
         // =========================
         // REFRESH JWT IF CURRENT
         // USER CHANGED EMAIL
@@ -227,9 +242,7 @@ public class UserService {
 
             response.setToken(
                     jwtService.generateToken(
-                            savedUser.getEmail()
-                    )
-            );
+                            savedUser.getEmail()));
         }
 
         return response;
@@ -241,9 +254,8 @@ public class UserService {
     public void deleteUser(Long id) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() ->
-                        new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
 
         // =========================
         // ADMIN PROTECTION
@@ -251,7 +263,7 @@ public class UserService {
         if ("ADMIN".equals(user.getRole())) {
 
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Administrator accounts cannot be deleted.");
+                    HttpStatus.CONFLICT, "Administrator accounts cannot be deleted.");
         }
 
         Student student = studentRepository
@@ -279,14 +291,12 @@ public class UserService {
         student.setFirstName(
                 request.getFirstName() != null
                         ? request.getFirstName()
-                        : ""
-        );
+                        : "");
 
         student.setLastName(
                 request.getLastName() != null
                         ? request.getLastName()
-                        : ""
-        );
+                        : "");
 
         student.setEmail(user.getEmail());
 
@@ -327,6 +337,27 @@ public class UserService {
         student.setEmail(student.getUser().getEmail());
 
         studentRepository.save(student);
+    }
+
+    // =========================
+    // CREATE TEACHER PROFILE
+    // =========================
+    private void createTeacherProfile(User user, UserRequest request) {
+
+        Teacher teacher = new Teacher();
+
+        String first = request.getFirstName();
+        if (first == null || first.isBlank()) {
+            first = user.getEmail().split("@")[0];
+        }
+
+        teacher.setUser(user);
+        teacher.setFirstName(first);
+        teacher.setLastName(request.getLastName() != null ? request.getLastName() : "");
+        teacher.setEmail(user.getEmail());
+        teacher.setPhone(request.getPhone());
+
+        teacherRepository.save(teacher);
     }
 
     // =========================
@@ -374,7 +405,7 @@ public class UserService {
                 && !normalized.equals("STUDENT")) {
 
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Invalid role");
+                    HttpStatus.BAD_REQUEST, "Invalid role");
         }
 
         return normalized;
