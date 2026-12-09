@@ -4,4 +4,4 @@ node_modules/
 .env.local
 target/
 .idea/
-.vscode/
+.vscode/sms-review.zip
