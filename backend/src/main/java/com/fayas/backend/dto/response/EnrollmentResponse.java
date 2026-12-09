@@ -9,6 +9,7 @@ public class EnrollmentResponse {
     private Long courseId;
     private OffsetDateTime enrolledAt;
     private String grade;
+    private Long offeringId;
 
     public Long getId() {
         return id;
@@ -48,5 +49,13 @@ public class EnrollmentResponse {
 
     public void setGrade(String grade) {
         this.grade = grade;
+    }
+
+    public Long getOfferingId() {
+        return offeringId;
+    }
+
+    public void setOfferingId(Long offeringId) {
+        this.offeringId = offeringId;
     }
 }

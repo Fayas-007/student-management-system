@@ -193,6 +193,22 @@ public class SecurityConfig {
                                                                 "/api/batches/**",
                                                                 "/api/terms/**")
                                                 .hasRole("ADMIN")
+
+                                                // OFFERINGS: students see their own, staff list, admin changes
+                                                .requestMatchers("/api/offerings/mine")
+                                                .hasRole("STUDENT")
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/offerings",
+                                                                "/api/offerings/**")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                .requestMatchers(
+                                                                "/api/offerings",
+                                                                "/api/offerings/**")
+                                                .hasRole("ADMIN")
+
                                                 // ====================================================
                                                 // STUDENT SELF-SERVICE
                                                 // ====================================================

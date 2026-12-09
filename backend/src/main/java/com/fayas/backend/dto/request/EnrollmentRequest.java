@@ -5,6 +5,7 @@ public class EnrollmentRequest {
     private Long studentId;
     private Long courseId;
     private String grade;
+    private Long offeringId;
 
     public Long getStudentId() {
         return studentId;
@@ -28,5 +29,13 @@ public class EnrollmentRequest {
 
     public void setGrade(String grade) {
         this.grade = grade;
+    }
+
+    public Long getOfferingId() {
+        return offeringId;
+    }
+
+    public void setOfferingId(Long offeringId) {
+        this.offeringId = offeringId;
     }
 }

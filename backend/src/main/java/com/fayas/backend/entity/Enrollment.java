@@ -2,7 +2,6 @@ package com.fayas.backend.entity;
 
 import java.time.OffsetDateTime;
 
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -15,12 +14,9 @@ import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 
 @Entity
-@Table(
-    name = "enrollments",
-    uniqueConstraints = {
-        @UniqueConstraint(columnNames = {"student_id", "course_id"})
-    }
-)
+@Table(name = "enrollments", uniqueConstraints = {
+        @UniqueConstraint(columnNames = { "student_id", "course_id" })
+})
 public class Enrollment {
 
     @Id
@@ -35,7 +31,10 @@ public class Enrollment {
     @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
-    
+    @ManyToOne
+    @JoinColumn(name = "offering_id", nullable = false)
+    private CourseOffering offering;
+
     @Column(nullable = false, updatable = false)
     private OffsetDateTime enrolledAt;
 
@@ -85,5 +84,13 @@ public class Enrollment {
 
     public void setGrade(String grade) {
         this.grade = grade;
+    }
+
+    public CourseOffering getOffering() {
+        return offering;
+    }
+
+    public void setOffering(CourseOffering offering) {
+        this.offering = offering;
     }
 }

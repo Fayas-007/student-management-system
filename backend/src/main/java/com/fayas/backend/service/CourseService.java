@@ -11,6 +11,7 @@ import com.fayas.backend.dto.request.CourseRequest;
 import com.fayas.backend.dto.response.CourseResponse;
 import com.fayas.backend.entity.Course;
 import com.fayas.backend.entity.Department;
+import com.fayas.backend.repository.CourseOfferingRepository;
 import com.fayas.backend.repository.CourseRepository;
 import com.fayas.backend.repository.DepartmentRepository;
 import com.fayas.backend.repository.EnrollmentRepository;
@@ -21,15 +22,18 @@ public class CourseService {
     private final CourseRepository courseRepository;
     private final DepartmentRepository departmentRepository;
     private final EnrollmentRepository enrollmentRepository;
+    private final CourseOfferingRepository offeringRepository;
 
     public CourseService(
             CourseRepository courseRepository,
             DepartmentRepository departmentRepository,
-            EnrollmentRepository enrollmentRepository) {
+            EnrollmentRepository enrollmentRepository,
+            CourseOfferingRepository offeringRepository) {
 
         this.courseRepository = courseRepository;
         this.departmentRepository = departmentRepository;
         this.enrollmentRepository = enrollmentRepository;
+        this.offeringRepository = offeringRepository;
     }
 
     public List<CourseResponse> getAllCourses() {
@@ -44,7 +48,7 @@ public class CourseService {
 
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Course not found"));
+                        HttpStatus.NOT_FOUND, "Course not found"));
 
         return toResponse(course);
     }
@@ -53,7 +57,7 @@ public class CourseService {
 
         if (!courseRepository.existsById(courseId)) {
             throw new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Course not found");
+                    HttpStatus.NOT_FOUND, "Course not found");
         }
 
         return enrollmentRepository.countByCourseId(courseId);
@@ -67,13 +71,13 @@ public class CourseService {
 
         if (courseRepository.findByCode(code).isPresent()) {
             throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Course code already exists");
+                    HttpStatus.CONFLICT, "Course code already exists");
         }
 
         Department department = departmentRepository
                 .findById(request.getDepartmentId())
                 .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Department not found"));
+                        HttpStatus.NOT_FOUND, "Department not found"));
 
         Course course = new Course();
 
@@ -95,7 +99,7 @@ public class CourseService {
 
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Course not found"));
+                        HttpStatus.NOT_FOUND, "Course not found"));
 
         String code = request.getCode().trim().toUpperCase();
 
@@ -103,7 +107,7 @@ public class CourseService {
 
             if (courseRepository.findByCode(code).isPresent()) {
                 throw new ResponseStatusException(
-                HttpStatus.CONFLICT, "Course code already exists");
+                        HttpStatus.CONFLICT, "Course code already exists");
             }
 
             course.setCode(code);
@@ -112,7 +116,7 @@ public class CourseService {
         Department department = departmentRepository
                 .findById(request.getDepartmentId())
                 .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Department not found"));
+                        HttpStatus.NOT_FOUND, "Department not found"));
 
         course.setDepartment(department);
         course.setName(request.getName().trim());
@@ -130,10 +134,13 @@ public class CourseService {
 
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                HttpStatus.NOT_FOUND, "Course not found"));
+                        HttpStatus.NOT_FOUND, "Course not found"));
 
         // Delete all enrollments belonging to this course first
         enrollmentRepository.deleteByCourseId(id);
+
+        // Then its offerings
+        offeringRepository.deleteByCourseId(id);
 
         // Then delete the course
         courseRepository.delete(course);
@@ -143,27 +150,27 @@ public class CourseService {
 
         if (request.getDepartmentId() == null) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Department is required");
+                    HttpStatus.BAD_REQUEST, "Department is required");
         }
 
         if (request.getCode() == null || request.getCode().isBlank()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Course code is required");
+                    HttpStatus.BAD_REQUEST, "Course code is required");
         }
 
         if (request.getName() == null || request.getName().isBlank()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Course name is required");
+                    HttpStatus.BAD_REQUEST, "Course name is required");
         }
 
         if (request.getCredits() == null) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Credits are required");
+                    HttpStatus.BAD_REQUEST, "Credits are required");
         }
 
         if (request.getCredits() < 1 || request.getCredits() > 10) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Credits must be between 1 and 10");
+                    HttpStatus.BAD_REQUEST, "Credits must be between 1 and 10");
         }
     }
 
@@ -181,4 +188,6 @@ public class CourseService {
 
         return response;
     }
+
+    
 }

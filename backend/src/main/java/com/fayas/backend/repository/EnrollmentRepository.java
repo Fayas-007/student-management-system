@@ -19,4 +19,6 @@ public interface EnrollmentRepository
     void deleteByCourseId(Long courseId);
 
     long countByCourseId(Long courseId);
+
+    long countByOfferingId(Long offeringId);
 }
