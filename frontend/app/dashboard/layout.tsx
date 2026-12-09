@@ -14,6 +14,7 @@ import {
   LogOut,
   Building2,
   Menu,
+  CalendarDays,
   X,
 } from "lucide-react";
 
@@ -75,8 +76,8 @@ export default function DashboardLayout({
     const active = pathname === path;
 
     return `h-[18px] w-[18px] shrink-0 ${active
-        ? "text-[#60A5FA]"
-        : "text-[#64748B] group-hover:text-[#CBD5E1]"
+      ? "text-[#60A5FA]"
+      : "text-[#64748B] group-hover:text-[#CBD5E1]"
       }`;
   }
 
@@ -146,8 +147,8 @@ export default function DashboardLayout({
 
         <aside
           className={`fixed inset-y-0 left-0 z-50 flex w-[280px] flex-col border-r border-[#1E293B] bg-[#0F172A] p-4 shadow-2xl transition-transform duration-200 ease-out md:hidden ${mobileSidebarOpen
-              ? "translate-x-0"
-              : "-translate-x-full"
+            ? "translate-x-0"
+            : "-translate-x-full"
             }`}
         >
           {/* Mobile Brand */}
@@ -255,7 +256,19 @@ export default function DashboardLayout({
                 )}
 
                 {/* STUDENTS — TEACHER ONLY */}
+                {/* ACADEMIC SETUP — ADMIN ONLY */}
 
+                {isAdmin && (
+                  <Link
+                    href="/dashboard/academics"
+                    className={navClass("/dashboard/academics")}
+                  >
+                    <CalendarDays
+                      className={iconClass("/dashboard/academics")}
+                    />
+                    Academic setup
+                  </Link>
+                )}
                 {isTeacher && (
                   <Link
                     href="/dashboard/students"
@@ -473,7 +486,19 @@ export default function DashboardLayout({
                 )}
 
                 {/* STUDENTS — TEACHER ONLY */}
+                {/* ACADEMIC SETUP — ADMIN ONLY */}
 
+                {isAdmin && (
+                  <Link
+                    href="/dashboard/academics"
+                    className={navClass("/dashboard/academics")}
+                  >
+                    <CalendarDays
+                      className={iconClass("/dashboard/academics")}
+                    />
+                    Academic setup
+                  </Link>
+                )}
                 {isTeacher && (
                   <Link
                     href="/dashboard/students"
