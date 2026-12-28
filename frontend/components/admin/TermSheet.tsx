@@ -1,15 +1,19 @@
 "use client";
 
-import { DatePicker, parseDay } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Input } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { save } from "@/lib/save";
 import type { Term } from "@/lib/types";
-import { required } from "@/lib/validate";
+import { titleProblem } from "@/lib/validate";
+import { dayProblem, yearsLater } from "@/lib/validateDates";
 
-const dateProblem = "Enter a date like 9 Jan 2026.";
+function lengthProblem(start: string, end: string) {
+  if (end <= start) return "The end must be after the start.";
+  return end > yearsLater(start, 1) ? "A term can be at most one year long. Check the years." : undefined;
+}
 
 export function TermSheet({
   open,
@@ -25,13 +29,9 @@ export function TermSheet({
   const form = useForm(
     { name: term?.name ?? "", startDate: term?.startDate ?? "", endDate: term?.endDate ?? "" },
     (v) => ({
-      name: required(v.name, "Enter a name."),
-      startDate: parseDay(v.startDate) ? undefined : dateProblem,
-      endDate: !parseDay(v.endDate)
-        ? dateProblem
-        : parseDay(v.startDate) && v.endDate <= v.startDate
-          ? "The end must be after the start."
-          : undefined,
+      name: titleProblem(v.name, "Enter a name."),
+      startDate: dayProblem(v.startDate),
+      endDate: dayProblem(v.endDate) ?? (dayProblem(v.startDate) ? undefined : lengthProblem(v.startDate, v.endDate)),
     })
   );
 
@@ -41,8 +41,9 @@ export function TermSheet({
       onClose={onClose}
       title={term ? `Edit ${term.name}` : "Add term"}
       submitLabel={term ? "Save" : "Add term"}
-      saved={term ? "Changes saved" : "Term added"}
+      saved={`${form.values.name.trim()} was ${term ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         await save("/api/terms", term?.id, { ...form.values, name: form.values.name.trim() });
         onSaved();
@@ -61,7 +62,7 @@ export function TermSheet({
       <Field label="Ends" error={form.errors.endDate}>
         <DatePicker
           value={form.values.endDate}
-          min={parseDay(form.values.startDate) ?? undefined}
+          min={dayProblem(form.values.startDate) ? undefined : form.values.startDate}
           onChange={(day) => form.set("endDate", day)}
           onBlur={() => form.visit("endDate")}
         />

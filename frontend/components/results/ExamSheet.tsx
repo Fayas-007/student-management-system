@@ -1,7 +1,7 @@
 "use client";
 
 import { Checkbox } from "@/components/ui/Checkbox";
-import { DatePicker, parseDay } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select } from "@/components/ui/Input";
@@ -9,7 +9,8 @@ import { useForm } from "@/hooks/useForm";
 import { api } from "@/lib/api";
 import { examKinds } from "@/lib/labels";
 import type { Assessment, AssessmentKind } from "@/lib/types";
-import { decimal, required } from "@/lib/validate";
+import { decimal, titleProblem } from "@/lib/validate";
+import { dayProblem } from "@/lib/validateDates";
 
 export function ExamSheet({
   open,
@@ -35,8 +36,8 @@ export function ExamSheet({
       published: exam?.published ?? false,
     },
     (v) => ({
-      title: required(v.title, "Enter a title."),
-      heldOn: v.heldOn && !parseDay(v.heldOn) ? "Enter a date like 9 Jan 2026." : undefined,
+      title: titleProblem(v.title, "Enter a title."),
+      heldOn: v.heldOn ? dayProblem(v.heldOn) : undefined,
       maxMarks: decimal(v.maxMarks, 1, 9999),
       weightPercent: decimal(v.weightPercent, 0, 100),
     })
@@ -48,8 +49,9 @@ export function ExamSheet({
       onClose={onClose}
       title={exam ? `Edit ${exam.title}` : "Add exam"}
       submitLabel={exam ? "Save" : "Add exam"}
-      saved={exam ? "Changes saved" : "Exam added"}
+      saved={`${form.values.title.trim()} was ${exam ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const v = form.values;
         const details = {

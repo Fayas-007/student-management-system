@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
-import { toneOf, tile } from "@/lib/tones";
 import { Avatar } from "./Avatar";
 import { Progress } from "./Progress";
 import { RowLink } from "./TextLink";
@@ -62,15 +61,9 @@ export function CourseCell({
   );
 }
 
-// The code in the colour of the course
 export function CourseCode({ code }: { code: string }) {
   return (
-    <span
-      className={cx(
-        "inline-flex h-9 min-w-16 shrink-0 items-center justify-center rounded-control px-2 text-xs font-semibold",
-        tile[toneOf(code)]
-      )}
-    >
+    <span className="inline-flex h-8 min-w-16 shrink-0 items-center justify-center rounded-control border border-line-strong px-2 text-xs font-semibold text-accent transition-colors duration-200 group-hover:border-accent group-hover:bg-accent group-hover:text-on-accent">
       {code}
     </span>
   );

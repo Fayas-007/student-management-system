@@ -3,53 +3,35 @@
 import {
   CalendarClock,
   CircleCheck,
-  ClipboardList,
-  GraduationCap,
   Layers,
-  Megaphone,
-  Presentation,
   UserPlus,
   Users,
   UserX,
 } from "lucide-react";
 import { useMemo } from "react";
 import LatestAnnouncements from "@/components/announcements/LatestAnnouncements";
-import { Avatar } from "@/components/ui/Avatar";
 import { CourseCode, PartCell } from "@/components/ui/Cells";
-import { Panel } from "@/components/ui/PageHeader";
-import { Ring } from "@/components/ui/Ring";
-import { ErrorState, Skeleton } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
+import { Figures } from "@/components/ui/Figures";
 import { MoreLink } from "@/components/ui/TextLink";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
 import { batchEvents, dueEvents, termEvents } from "@/lib/calendar";
-import { cx } from "@/lib/cx";
 import { formatDate, formatRelative, today } from "@/lib/format";
-import { batchLabel, count, fullName, offeringLabel, roleLabels } from "@/lib/labels";
+import { batchLabel, count, offeringLabel } from "@/lib/labels";
 import { isSoon, loadStats, offeringNumbers } from "@/lib/stats";
-import { type AreaTone, dot } from "@/lib/tones";
-import type { Assignment, Batch, Offering, Term, User } from "@/lib/types";
+import type { Assignment, Batch, Offering, Term } from "@/lib/types";
 import { HomeCalendar } from "./HomeCalendar";
-import { HomeHero, type QuickAction } from "./HomeHero";
+import { HomeHero } from "./HomeHero";
 import { HomeLayout } from "./HomeLayout";
 import { HomePanel, HomeRow, RowIcon } from "./HomePanel";
 import { type Step, Steps } from "./Steps";
 
 const ENDING_DAYS = 60;
 
-const actions: QuickAction[] = [
-  { href: "/dashboard/people", label: "Add a person", icon: UserPlus, tone: "blue" },
-  { href: "/dashboard/offerings", label: "Offer a course", icon: Presentation, tone: "teal" },
-  { href: "/dashboard/enrollments", label: "Enroll", icon: ClipboardList, tone: "violet" },
-  { href: "/dashboard/announcements", label: "Post news", icon: Megaphone, tone: "rose" },
-];
-
 async function loadHome() {
-  const [stats, newest, terms, batches, offerings, assignments] =
+  const [stats, terms, batches, offerings, assignments] =
     await Promise.all([
       loadStats(),
-      read<{ items: User[] }>("/api/users?page=0&size=3&sort=createdAt&dir=desc"),
       read<Term[]>("/api/terms"),
       read<Batch[]>("/api/batches"),
       read<Offering[]>("/api/offerings"),
@@ -61,7 +43,6 @@ async function loadHome() {
     students: stats.approvedStudents,
     waiting: stats.waitingAccounts,
     noBatch: stats.studentsWithoutBatch,
-    newest: newest.items,
     terms,
     batches,
     offerings,
@@ -158,7 +139,7 @@ export function AdminHome() {
 
   return (
     <>
-      <HomeHero photo="readingRoom" actions={actions}>
+      <HomeHero photo="readingRoom" name="Admin">
         {!list
           ? "What needs your attention today, and the numbers of the institute."
           : list.length === 0
@@ -168,14 +149,14 @@ export function AdminHome() {
 
       <HomeLayout
         stats={
-          <Stats
+          <Figures
             label="The institute in numbers"
             failed={Boolean(error)}
             items={[
-              { icon: GraduationCap, tone: "blue", label: "Students", value: data?.students, href: "/dashboard/students" },
-              { icon: Users, tone: "violet", label: "Teachers", value: data?.teachers, href: "/dashboard/people?role=TEACHER" },
-              { icon: Presentation, tone: "teal", label: "Open courses", value: numbers?.open, href: "/dashboard/offerings?status=OPEN" },
-              { icon: ClipboardList, tone: "orange", label: "Enrollments", value: data?.enrollments, href: "/dashboard/enrollments" },
+              { label: "Students", value: data?.students, href: "/dashboard/students" },
+              { label: "Teachers", value: data?.teachers, href: "/dashboard/people?role=TEACHER" },
+              { label: "Open courses", value: numbers?.open, href: "/dashboard/offerings?status=OPEN" },
+              { label: "Enrollments", value: data?.enrollments, href: "/dashboard/enrollments" },
             ]}
           />
         }
@@ -185,8 +166,6 @@ export function AdminHome() {
 
             <HomePanel
               title="Needs attention"
-              icon={CalendarClock}
-              tone="orange"
               state={{ ...state, data: list }}
               limit={5}
               rowKey={(t) => t.key}
@@ -207,38 +186,8 @@ export function AdminHome() {
               )}
             </HomePanel>
 
-            <div className="grid items-start gap-6 @2xl:grid-cols-2">
-              <Panel title="People" icon={Users} tone="blue" action={<MoreLink href="/dashboard/people">See all</MoreLink>}>
-                {!data ? <Loading error={error} reload={reload} /> : <PeopleRing data={data} />}
-              </Panel>
-
-              <HomePanel
-                title="New accounts"
-                icon={UserPlus}
-                tone="violet"
-                state={{ ...state, data: data?.newest ?? null }}
-                rowKey={(u) => u.id}
-                empty="Nobody yet."
-              >
-                {(u) => {
-                  const name = fullName(u) || u.email;
-                  return (
-                    <HomeRow
-                      href={`/dashboard/people?search=${encodeURIComponent(u.email)}`}
-                      start={<Avatar name={name} />}
-                      title={name}
-                      detail={roleLabels[u.role]}
-                      end={<span className="text-muted">{formatDate(u.createdAt)}</span>}
-                    />
-                  );
-                }}
-              </HomePanel>
-            </div>
-
             <HomePanel
               title="Open courses"
-              icon={Presentation}
-              tone="teal"
               action={<MoreLink href="/dashboard/offerings?status=OPEN">See all</MoreLink>}
               state={{ ...state, data: data?.offerings.filter((o) => o.status === "OPEN") ?? null }}
               limit={5}
@@ -259,52 +208,11 @@ export function AdminHome() {
         }
         side={
           <>
-            <HomeCalendar events={events} />
+            <HomeCalendar events={events} loading={!data && !error} />
             <LatestAnnouncements />
           </>
         }
       />
     </>
-  );
-}
-
-function Loading({ error, reload }: { error: string; reload: () => void }) {
-  if (error) return <ErrorState title="This could not be loaded" message={error} onRetry={reload} />;
-  return (
-    <div className="p-4">
-      <Skeleton className="h-28 w-full" />
-    </div>
-  );
-}
-
-function PeopleRing({ data }: { data: Data }) {
-  const parts: { label: string; value: number; tone: AreaTone; href: string }[] = [
-    { label: "Students", value: data.students, tone: "blue", href: "STUDENT" },
-    { label: "Teachers", value: data.teachers, tone: "violet", href: "TEACHER" },
-    { label: "Administrators", value: data.admins, tone: "orange", href: "ADMIN" },
-  ];
-  const all = data.students + data.teachers + data.admins;
-
-  return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-4 p-4">
-      <Ring size={128} max={all} parts={parts}>
-        <span className="text-2xl leading-7 font-semibold tabular-nums">{all}</span>
-        <span className="text-xs text-muted">{all === 1 ? "account" : "accounts"}</span>
-      </Ring>
-      <ul className="min-w-40 flex-1 text-sm">
-        {parts.map((p) => (
-          <li key={p.label}>
-            <MoreLink
-              href={`/dashboard/people?role=${p.href}`}
-              className="min-h-10 w-full gap-2.5 font-normal text-ink hover:text-ink"
-            >
-              <span aria-hidden className={cx("size-2.5 rounded-full", dot[p.tone])} />
-              <span className="flex-1">{p.label}</span>
-              <span className="font-semibold tabular-nums">{p.value}</span>
-            </MoreLink>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

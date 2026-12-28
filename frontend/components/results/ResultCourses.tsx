@@ -1,6 +1,5 @@
 "use client";
 
-import { Award, GraduationCap, Layers, Presentation } from "lucide-react";
 import { useState } from "react";
 import { matches } from "@/components/ui/Combobox";
 import { CourseCell, PersonCell } from "@/components/ui/Cells";
@@ -9,12 +8,10 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { Toolbar } from "@/components/ui/Toolbar";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
 import { offeringLabel } from "@/lib/labels";
-import { offeringNumbers, sum } from "@/lib/stats";
 import type { Offering } from "@/lib/types";
 
 const loadOfferings = () => read<Offering[]>("/api/offerings");
@@ -30,28 +27,11 @@ export function ResultCourses() {
     data?.filter((o) => (!term || o.termName === term) && matches(`${offeringLabel(o)} ${o.teacherName ?? ""}`, search.trim())) ??
     null;
 
-  const numbers = data && offeringNumbers(data);
-
   return (
     <>
       <PageHeader
         title="Exams and results"
         description="Open a course to add exams, enter marks and publish the final results."
-      />
-      <Stats
-        failed={Boolean(error)}
-        items={[
-          { icon: Presentation, tone: "teal", label: "Open courses", value: numbers?.open },
-          { icon: Award, tone: "violet", label: "Closed courses", value: numbers?.closed },
-          {
-            icon: GraduationCap,
-            tone: "blue",
-            label: "Enrollments",
-            value: data && sum(data, (o) => o.enrolledCount),
-            detail: "each one gets a final result",
-          },
-          { icon: Layers, tone: "violet", label: "Batches", value: numbers?.batches, detail: "with an open course" },
-        ]}
       />
       <Toolbar>
         <SearchField label="Search course or teacher" value={search} onChange={setSearch} />

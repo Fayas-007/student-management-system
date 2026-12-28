@@ -1,6 +1,5 @@
 "use client";
 
-import { Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -30,8 +29,6 @@ export function HandIn({
   return (
     <Panel
       title="Your work"
-      icon={Upload}
-      tone="orange"
       action={
         mine && canHandIn(assignment) && !changing ? (
           <Button onClick={() => setChanging(true)}>Change my work</Button>

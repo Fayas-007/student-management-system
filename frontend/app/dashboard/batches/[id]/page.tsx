@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, Pencil, Plus, UserMinus } from "lucide-react";
+import { Pencil, Plus, UserMinus } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { AddStudentsSheet } from "@/components/admin/AddStudentsSheet";
@@ -79,7 +79,7 @@ export default function BatchPage() {
 
           <WithSide
             side={
-              <Panel title="Details" icon={Info} tone="slate">
+              <Panel title="Details">
                 <Details
                   items={[
                     [

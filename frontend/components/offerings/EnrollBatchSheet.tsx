@@ -37,7 +37,7 @@ export function EnrollBatchSheet({
 
     const already = result.alreadyEnrolled ? ` ${result.alreadyEnrolled} took this course already.` : "";
     const full = result.skippedFull ? ` ${result.skippedFull} did not fit: the course is full.` : "";
-    toast(`${count(result.enrolled, "student")} enrolled.${already}${full}`, result.skippedFull ? "danger" : undefined);
+    toast(`${count(result.enrolled, "student")} enrolled.${already}${full}`, result.skippedFull ? "warn" : undefined);
     onSaved();
   }
 

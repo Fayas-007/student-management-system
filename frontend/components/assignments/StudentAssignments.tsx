@@ -1,19 +1,18 @@
 "use client";
 
-import { CalendarClock, CircleCheck, FileText, Hourglass } from "lucide-react";
 import { useState } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { CourseCell } from "@/components/ui/Cells";
 import { DataTable } from "@/components/ui/DataTable";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { Tabs } from "@/components/ui/Tabs";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
-import { isDueWithin, isPastDue, isToDo, workState } from "@/lib/assignments";
+import { isPastDue, isToDo, workState } from "@/lib/assignments";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import type { Assignment } from "@/lib/types";
+import { NextDays } from "./NextDays";
 
 const loadAssignments = () => read<Assignment[]>("/api/assignments");
 
@@ -31,31 +30,7 @@ export function StudentAssignments() {
         count={data?.length}
         description="Open an assignment to read it, hand in your work and see your marks."
       />
-      <Stats
-        failed={Boolean(error)}
-        items={[
-          { icon: FileText, tone: "orange", label: "To hand in", value: todo?.length },
-          {
-            icon: CalendarClock,
-            tone: "rose",
-            label: "Due within 7 days",
-            value: todo?.filter((a) => isDueWithin(a, 7)).length,
-            warn: true,
-          },
-          {
-            icon: Hourglass,
-            tone: "blue",
-            label: "Waiting for marks",
-            value: data?.filter((a) => a.mySubmission && a.mySubmission.status !== "GRADED").length,
-          },
-          {
-            icon: CircleCheck,
-            tone: "teal",
-            label: "Marked",
-            value: data?.filter((a) => a.mySubmission?.status === "GRADED").length,
-          },
-        ]}
-      />
+      {todo && <NextDays assignments={todo} />}
       <Tabs
         label="Assignments"
         value={tab}

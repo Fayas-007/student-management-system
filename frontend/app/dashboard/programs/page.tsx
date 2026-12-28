@@ -1,15 +1,14 @@
 "use client";
 
-import { Building2, GraduationCap, Layers, Library, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ProgramSheet } from "@/components/admin/ProgramSheet";
 import { Button } from "@/components/ui/Button";
-import { Cards, InfoCard } from "@/components/ui/Cards";
+import { Cards, PhotoCard } from "@/components/ui/Cards";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/Toast";
 import { Toolbar } from "@/components/ui/Toolbar";
@@ -17,10 +16,10 @@ import { useLoad } from "@/hooks/useLoad";
 import { useSheet } from "@/hooks/useSheet";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { read } from "@/lib/api";
-import { duration } from "@/lib/labels";
+import { count, duration } from "@/lib/labels";
+import { subjectPhoto } from "@/lib/photos";
 import { remove } from "@/lib/save";
 import { sum } from "@/lib/stats";
-import { toneOf } from "@/lib/tones";
 import type { Batch, Department, Program } from "@/lib/types";
 
 const loadPrograms = () => read<Program[]>("/api/programs");
@@ -45,42 +44,18 @@ export default function ProgramsPage() {
         (!filters.status || p.status === filters.status)
     ) ?? null;
 
-  const active = batches.data?.filter((b) => b.status === "ACTIVE");
-
   return (
     <>
       <PageHeader
         title="Programs"
         count={shown?.length}
-        description="What students study for, such as an HND or a degree. A program has courses in semesters, and batches of students."
+        description="What students study for, such as an HND or a degree."
         actions={
           <Button variant="primary" onClick={() => editor.show()}>
             <Plus aria-hidden className="size-4" />
             Add program
           </Button>
         }
-      />
-
-      <Stats
-        failed={Boolean(programs.error || batches.error || departments.error)}
-        items={[
-          {
-            icon: Library,
-            tone: "violet",
-            label: "Active programs",
-            value: programs.data?.filter((p) => p.status === "ACTIVE").length,
-            href: "/dashboard/programs?status=ACTIVE",
-          },
-          { icon: Layers, tone: "violet", label: "Active batches", value: active?.length, href: "/dashboard/batches?status=ACTIVE" },
-          {
-            icon: GraduationCap,
-            tone: "blue",
-            label: "Students in them",
-            value: active && sum(active, (b) => b.studentCount),
-            href: "/dashboard/students",
-          },
-          { icon: Building2, tone: "slate", label: "Departments", value: departments.data?.length, href: "/dashboard/departments" },
-        ]}
       />
 
       <Toolbar>
@@ -117,29 +92,30 @@ export default function ProgramsPage() {
       >
         {(p) => {
           const own = batches.data?.filter((b) => b.programId === p.id);
-          const missing = batches.error ? "?" : undefined;
 
           return (
-            <InfoCard
-              icon={Library}
-              tone={toneOf(p.departmentName ?? p.name)}
+            <PhotoCard
+              photo={subjectPhoto(p.name)}
               title={p.name}
               href={`/dashboard/programs/${p.id}`}
               badge={p.status !== "ACTIVE" && <StatusBadge status={p.status} />}
               detail={[p.code, p.level, p.departmentName].filter(Boolean).join(", ")}
-              facts={[
-                { label: "Length", value: duration(p.durationMonths) },
-                { label: "Batches", value: own?.length ?? missing },
-                { label: "Students", value: own ? sum(own, (b) => b.studentCount) : missing },
-              ]}
+              facts={
+                own || batches.error
+                  ? [
+                      ...(p.durationMonths ? [duration(p.durationMonths)] : []),
+                      ...(own ? [count(own.length, "batch", "batches"), count(sum(own, (b) => b.studentCount), "student")] : []),
+                    ]
+                  : undefined
+              }
               menu={[
                 { label: "Edit", icon: Pencil, onSelect: () => editor.show(p) },
                 "separator",
                 { label: "Delete", icon: Trash2, danger: true, onSelect: () => deleter.show(p) },
               ]}
             >
-              {p.description && <p className="mt-2 line-clamp-2">{p.description}</p>}
-            </InfoCard>
+              {p.description && <p className="mt-2 line-clamp-2 text-sm">{p.description}</p>}
+            </PhotoCard>
           );
         }}
       </Cards>

@@ -33,7 +33,7 @@ const finders: Record<Role, ((search: string) => Promise<Found[]>)[]> = {
         href: `/dashboard/people?search=${encodeURIComponent(u.email)}`,
         label: fullName(u) || u.email,
         detail: fullName(u) ? u.email : undefined,
-        group: "People",
+        group: "Users",
         icon: Users,
       })),
     findOfferings,

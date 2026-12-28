@@ -102,8 +102,9 @@ function EnrollForm({
           : fixed && `In ${offeringLabel(fixed)}, ${fixed.termName}`
       }
       submitLabel={enrollment ? "Save" : "Enroll student"}
-      saved={enrollment ? "Changes saved" : "Student enrolled"}
+      saved={enrollment ? "The enrollment was saved" : `${student ? fullName(student) : "The student"} was enrolled`}
       check={(element) => choices !== null && form.check(element)}
+      changed={form.changed}
       save={async () => {
         await save("/api/enrollments", enrollment?.id, {
           studentId: Number(values.studentId),
@@ -175,7 +176,7 @@ function EnrollForm({
           )}
 
           {enrollment && (
-            <Field label="Grade" optional hint="Publishing the results of the course replaces this grade.">
+            <Field label="Grade" optional hint="A grade of the grade scale, like A or B+. Publishing the results of the course replaces it.">
               <Input maxLength={5} {...form.text("grade")} className="w-24" />
             </Field>
           )}

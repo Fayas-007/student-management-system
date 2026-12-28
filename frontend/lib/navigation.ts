@@ -15,6 +15,7 @@ import {
   Users,
   type LucideIcon,
 } from "lucide-react";
+import type { PhotoName } from "./photos";
 import type { AreaTone } from "./tones";
 
 export type Role = "ADMIN" | "TEACHER" | "STUDENT";
@@ -24,6 +25,8 @@ export type NavItem = {
   label: string;
   icon: LucideIcon;
   tone: AreaTone;
+  // At the top of the page
+  photo: PhotoName;
   roles: Role[];
   // Shorter label for the bottom bar on a student's phone. Without it, the item is
   // only in the menu. Keep the bar at four: Home, Courses, Assignments, Results.
@@ -38,60 +41,60 @@ export type NavItem = {
 export const navigation: { label?: string; items: NavItem[] }[] = [
   {
     items: [
-      { href: "/dashboard", label: "Home", icon: House, tone: "teal", roles: ["ADMIN", "TEACHER", "STUDENT"], tab: "Home", keywords: "dashboard" },
-      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, tone: "rose", roles: ["ADMIN", "TEACHER", "STUDENT"], keywords: "news" },
+      { href: "/dashboard", label: "Home", icon: House, tone: "teal", photo: "windows", roles: ["ADMIN", "TEACHER", "STUDENT"], tab: "Home", keywords: "dashboard" },
+      { href: "/dashboard/announcements", label: "Announcements", icon: Megaphone, tone: "rose", photo: "windows", roles: ["ADMIN", "TEACHER", "STUDENT"], keywords: "news" },
     ],
   },
   {
     label: "Teaching",
     items: [
-      { href: "/dashboard/offerings", label: "Course offerings", icon: Presentation, tone: "teal", roles: ["TEACHER"], keywords: "classes" },
-      { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", roles: ["TEACHER"], keywords: "submissions marking" },
-      { href: "/dashboard/results", label: "Exams and results", icon: Award, tone: "violet", roles: ["TEACHER"], keywords: "quizzes marks grades publish" },
-      { href: "/dashboard/students", label: "Students", icon: GraduationCap, tone: "blue", roles: ["TEACHER"] },
-      { href: "/dashboard/enrollments", label: "Enrollments", icon: ClipboardList, tone: "blue", roles: ["TEACHER"] },
-      { href: "/dashboard/courses", label: "Courses", icon: BookOpen, tone: "teal", roles: ["TEACHER"], keywords: "subjects" },
+      { href: "/dashboard/offerings", label: "Course offerings", icon: Presentation, tone: "teal", photo: "hall", roles: ["TEACHER"], keywords: "classes" },
+      { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", photo: "writing", roles: ["TEACHER"], keywords: "submissions marking" },
+      { href: "/dashboard/results", label: "Exams and results", icon: Award, tone: "violet", photo: "cap", roles: ["TEACHER"], keywords: "quizzes marks grades publish" },
+      { href: "/dashboard/students", label: "Students", icon: GraduationCap, tone: "blue", photo: "teamwork", roles: ["TEACHER"] },
+      { href: "/dashboard/enrollments", label: "Enrollments", icon: ClipboardList, tone: "blue", photo: "meeting", roles: ["TEACHER"] },
+      { href: "/dashboard/courses", label: "Courses", icon: BookOpen, tone: "teal", photo: "books", roles: ["TEACHER"], keywords: "subjects" },
     ],
   },
   {
     label: "Learning",
     items: [
-      { href: "/dashboard/my-courses", label: "My courses", icon: BookOpen, tone: "teal", roles: ["STUDENT"], tab: "Courses" },
-      { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", roles: ["STUDENT"], tab: "Assignments", keywords: "submissions homework" },
-      { href: "/dashboard/results", label: "Results", icon: Award, tone: "violet", roles: ["STUDENT"], tab: "Results", keywords: "grades gpa exams marks" },
-      { href: "/dashboard/course-catalog", label: "Course catalog", icon: Library, tone: "teal", roles: ["STUDENT"], keywords: "subjects" },
+      { href: "/dashboard/my-courses", label: "My courses", icon: BookOpen, tone: "teal", photo: "books", roles: ["STUDENT"], tab: "Courses" },
+      { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", photo: "writing", roles: ["STUDENT"], tab: "Assignments", keywords: "submissions homework" },
+      { href: "/dashboard/results", label: "Results", icon: Award, tone: "violet", photo: "cap", roles: ["STUDENT"], tab: "Results", keywords: "grades gpa exams marks" },
+      { href: "/dashboard/course-catalog", label: "Course catalog", icon: Library, tone: "teal", photo: "shelves", roles: ["STUDENT"], keywords: "subjects" },
     ],
   },
   {
-    label: "People",
+    label: "Management",
     items: [
-      { href: "/dashboard/people", label: "People", icon: Users, tone: "blue", roles: ["ADMIN"], keywords: "people users students teachers admins" },
-      { href: "/dashboard/students", label: "Students", icon: GraduationCap, tone: "blue", roles: ["ADMIN"] },
-      { href: "/dashboard/enrollments", label: "Enrollments", icon: ClipboardList, tone: "blue", roles: ["ADMIN"] },
+      { href: "/dashboard/people", label: "Users", icon: Users, tone: "blue", photo: "communication", roles: ["ADMIN"], keywords: "people accounts students teachers admins" },
+      { href: "/dashboard/students", label: "Students", icon: GraduationCap, tone: "blue", photo: "teamwork", roles: ["ADMIN"] },
+      { href: "/dashboard/enrollments", label: "Enrollments", icon: ClipboardList, tone: "blue", photo: "meeting", roles: ["ADMIN"] },
     ],
   },
   {
     label: "Courses",
     items: [
-      { href: "/dashboard/courses", label: "Courses", icon: BookOpen, tone: "teal", roles: ["ADMIN"], keywords: "subjects" },
-      { href: "/dashboard/offerings", label: "Course offerings", icon: Presentation, tone: "teal", roles: ["ADMIN"], keywords: "classes" },
-      { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", roles: ["ADMIN"], keywords: "submissions" },
-      { href: "/dashboard/results", label: "Exams and results", icon: Award, tone: "violet", roles: ["ADMIN"], keywords: "quizzes marks grades publish" },
+      { href: "/dashboard/courses", label: "Courses", icon: BookOpen, tone: "teal", photo: "books", roles: ["ADMIN"], keywords: "subjects" },
+      { href: "/dashboard/offerings", label: "Course offerings", icon: Presentation, tone: "teal", photo: "hall", roles: ["ADMIN"], keywords: "classes" },
+      { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", photo: "writing", roles: ["ADMIN"], keywords: "submissions" },
+      { href: "/dashboard/results", label: "Exams and results", icon: Award, tone: "violet", photo: "cap", roles: ["ADMIN"], keywords: "quizzes marks grades publish" },
     ],
   },
   {
     label: "Institute",
     items: [
-      { href: "/dashboard/departments", label: "Departments", icon: Building2, tone: "slate", roles: ["ADMIN"] },
-      { href: "/dashboard/programs", label: "Programs", icon: Library, tone: "slate", roles: ["ADMIN"], keywords: "curriculum semesters" },
-      { href: "/dashboard/batches", label: "Batches", icon: Layers, tone: "slate", roles: ["ADMIN"] },
-      { href: "/dashboard/terms", label: "Terms", icon: CalendarDays, tone: "slate", roles: ["ADMIN"], keywords: "semesters" },
+      { href: "/dashboard/departments", label: "Departments", icon: Building2, tone: "slate", photo: "readingRoom", roles: ["ADMIN"] },
+      { href: "/dashboard/programs", label: "Programs", icon: Library, tone: "slate", photo: "ideas", roles: ["ADMIN"], keywords: "curriculum semesters" },
+      { href: "/dashboard/batches", label: "Batches", icon: Layers, tone: "slate", photo: "management", roles: ["ADMIN"] },
+      { href: "/dashboard/terms", label: "Terms", icon: CalendarDays, tone: "slate", photo: "planning", roles: ["ADMIN"], keywords: "semesters" },
     ],
   },
   {
     label: "Account",
     items: [
-      { href: "/dashboard/profile", label: "My profile", icon: User, tone: "blue", roles: ["TEACHER", "STUDENT"], keywords: "account" },
+      { href: "/dashboard/profile", label: "My profile", icon: User, tone: "blue", photo: "readingRoom", roles: ["TEACHER", "STUDENT"], keywords: "account" },
     ],
   },
 ];

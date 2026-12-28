@@ -1,6 +1,6 @@
 "use client";
 
-import { Info, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback, useState } from "react";
 import { BatchSheet } from "@/components/admin/BatchSheet";
@@ -24,7 +24,7 @@ import { errorMessage } from "@/lib/errors";
 import { formatDate } from "@/lib/format";
 import { duration } from "@/lib/labels";
 import { remove } from "@/lib/save";
-import { toneOf } from "@/lib/tones";
+import { subjectPhoto } from "@/lib/photos";
 import type { Batch, Course, Department, Program, ProgramCourse } from "@/lib/types";
 
 export default function ProgramPage() {
@@ -63,7 +63,7 @@ export default function ProgramPage() {
       {({ program, items, batches, courses, departments }) => (
         <>
           <PageHeader
-            tone={toneOf(program.departmentName ?? program.name)}
+            photo={subjectPhoto(program.name)}
             title={program.name}
             badge={<StatusBadge status={program.status} />}
             description={program.description}
@@ -77,7 +77,7 @@ export default function ProgramPage() {
 
           <WithSide
             side={
-              <Panel title="Details" icon={Info} tone="slate">
+              <Panel title="Details">
                 <Details
                   items={[
                     ["Code", program.code],
@@ -115,7 +115,6 @@ export default function ProgramPage() {
                     rows={items}
                     rowKey={(i) => i.courseId}
                     rowName={(i) => i.courseName}
-                    pageSize={100}
                     columns={[
                       { key: "name", header: "Course", sort: (i) => i.courseCode, cell: (i) => <CourseCell code={i.courseCode} name={i.courseName} /> },
                       { key: "semester", header: "Semester", number: true, sort: (i) => i.semester, cell: (i) => i.semester },

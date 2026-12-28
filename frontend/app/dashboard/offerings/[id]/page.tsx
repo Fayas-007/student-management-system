@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, FileText, Info, Pencil, Plus, UserMinus, Users } from "lucide-react";
+import { Award, FileText, Pencil, Plus, UserMinus, Users } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useState } from "react";
 import { AssignmentSheet } from "@/components/assignments/AssignmentSheet";
@@ -31,6 +31,7 @@ import { read } from "@/lib/api";
 import { loadOfferingChoices } from "@/lib/choices";
 import { formatDate } from "@/lib/format";
 import { offeringLabel } from "@/lib/labels";
+import { subjectPhoto } from "@/lib/photos";
 import type { Assignment, Enrollment, Offering } from "@/lib/types";
 
 export default function OfferingPage() {
@@ -69,7 +70,7 @@ export default function OfferingPage() {
       {({ offering: o, assignments }) => (
         <>
           <PageHeader
-            code={o.courseCode}
+            photo={subjectPhoto(o.courseName)}
             title={offeringLabel(o)}
             badge={<StatusBadge status={o.status} />}
             description={[o.termName, o.batchName ? `batch ${o.batchName}` : "all batches"].join(", ")}
@@ -91,7 +92,7 @@ export default function OfferingPage() {
 
           <WithSide
             side={
-              <Panel title="Details" icon={Info} tone="slate">
+              <Panel title="Details">
                 <Details
                   items={[
                     [

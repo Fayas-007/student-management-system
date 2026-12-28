@@ -2,7 +2,7 @@ package com.fayas.backend.service;
 
 import com.fayas.backend.dto.request.EmailRequest;
 import com.fayas.backend.dto.request.LoginRequest;
-import com.fayas.backend.dto.request.RegisterRequest;
+import com.fayas.backend.dto.request.ChangePasswordRequest;
 import com.fayas.backend.dto.request.ResetPasswordRequest;
 import com.fayas.backend.dto.request.VerifyEmailRequest;
 import com.fayas.backend.dto.response.LoginResponse;
@@ -21,6 +21,7 @@ import org.springframework.web.server.ResponseStatusException;
 import com.fayas.backend.dto.request.GoogleLoginRequest;
 import java.util.UUID;
 import java.util.Optional;
+import com.fayas.backend.validation.PasswordRules;
 
 @Service
 public class AuthService {
@@ -52,58 +53,6 @@ public class AuthService {
         this.verificationService = verificationService;
         this.googleTokenVerifier = googleTokenVerifier;
         this.notificationService = notificationService;
-    }
-
-    // The account, the profile and the code are saved together or not at all.
-    @Transactional
-    public UserResponse register(RegisterRequest request) {
-
-        String email = request.email().trim().toLowerCase();
-
-        if (userRepository.findByEmail(email).isPresent()) {
-            throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already exists");
-        }
-
-        // An admin or an old import can have made a student without an account.
-        if (studentRepository.existsByEmail(email)) {
-            throw alreadyInStudentList();
-        }
-
-        User user = new User();
-
-        user.setEmail(email);
-        user.setPasswordHash(
-                passwordEncoder.encode(request.password()));
-
-        // SECURITY: public registration always creates a STUDENT.
-        user.setRole("STUDENT");
-        user.setEmailVerified(false);
-        user.setApproved(false);
-
-        User savedUser = userRepository.save(user);
-
-        Student student = new Student();
-
-        student.setUser(savedUser);
-        student.setFirstName(request.firstName().trim());
-        student.setLastName(request.lastName().trim());
-        student.setEmail(savedUser.getEmail());
-
-        studentRepository.save(student);
-
-        verificationService.send(savedUser, VerificationService.VERIFY_EMAIL);
-
-        UserResponse response = new UserResponse();
-
-        response.setId(savedUser.getId());
-        response.setEmail(savedUser.getEmail());
-        response.setRole(savedUser.getRole());
-        response.setCreatedAt(savedUser.getCreatedAt());
-        response.setApproved(savedUser.isApproved());
-        response.setEmailVerified(savedUser.isEmailVerified());
-
-        return response;
     }
 
     public LoginResponse login(LoginRequest request) {
@@ -172,6 +121,9 @@ public class AuthService {
         User user = findUser(request.email())
                 .orElseThrow(this::invalidCode);
 
+        // First, so that a refused password does not use up the code.
+        PasswordRules.check(request.newPassword(), user.getEmail());
+
         verificationService.verify(
                 user, VerificationService.RESET_PASSWORD, request.code());
 
@@ -183,7 +135,37 @@ public class AuthService {
         refreshTokenService.revokeAll(user.getId());
     }
 
-    // noRollbackFor so a new account is saved although it has to wait.
+    // The person is signed in. Every other device has to sign in again.
+    @Transactional
+    public LoginResponse changePassword(
+            ChangePasswordRequest request, Authentication authentication) {
+
+        User user = userRepository.findById(
+                        SignedInUser.of(authentication, userRepository).getId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User not found"));
+
+        // 400, not 401: the frontend would take a 401 for an old login token.
+        if (!passwordEncoder.matches(request.currentPassword(), user.getPasswordHash())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "The current password is not right.");
+        }
+
+        if (request.newPassword().equals(request.currentPassword())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "The new password is the same as the current one.");
+        }
+
+        PasswordRules.check(request.newPassword(), user.getEmail());
+
+        user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
+        userRepository.save(user);
+        refreshTokenService.revokeAll(user.getId());
+
+        return buildLoginResponse(user);
+    }
+
+    // noRollbackFor so the link to Google is saved although the account has to wait.
     @Transactional(noRollbackFor = AccountNotApprovedException.class)
     public LoginResponse googleLogin(GoogleLoginRequest request) {
 
@@ -192,6 +174,13 @@ public class AuthService {
         User user = userRepository.findByEmail(profile.email()).orElse(null);
 
         if (user == null) {
+            // SECURITY: only people whom the office has added get in. A student can be in
+            // the list without an account; the first sign-in makes it.
+            Student student = studentRepository.findByEmail(profile.email())
+                    .filter(s -> s.getUser() == null)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.FORBIDDEN,
+                            "This email is not registered at the institute. Please contact the office."));
+
             user = new User();
             user.setEmail(profile.email());
             // Google accounts have no password: store an unguessable one.
@@ -200,27 +189,6 @@ public class AuthService {
             user.setRole("STUDENT");
             user.setAuthProvider("GOOGLE");
             user.setGoogleId(profile.subject());
-
-            // The office can have added this student without an account.
-            Student student = studentRepository.findByEmail(profile.email()).orElse(null);
-
-            if (student != null && student.getUser() != null) {
-                throw alreadyInStudentList();
-            }
-
-            // SECURITY: someone the office does not know has to wait.
-            user.setApproved(student != null);
-
-            if (student == null) {
-                student = new Student();
-                student.setFirstName(
-                        profile.givenName() != null
-                                ? profile.givenName()
-                                : profile.email().split("@")[0]);
-                student.setLastName(
-                        profile.familyName() != null ? profile.familyName() : "");
-                student.setEmail(profile.email());
-            }
 
             userRepository.save(user);
             student.setUser(user);
@@ -285,7 +253,7 @@ public class AuthService {
         return response;
     }
 
-    // Lowercase first (what register stores), then exactly as typed
+    // Lowercase first (what new accounts store), then exactly as typed
     // (accounts made before lowercase normalizing).
     private Optional<User> findUser(String rawEmail) {
         String raw = rawEmail.trim();
@@ -308,11 +276,6 @@ public class AuthService {
                             .map(s -> (s.getFirstName() + " " + s.getLastName()).trim())
                             .orElse(user.getEmail()));
         }
-    }
-
-    private ResponseStatusException alreadyInStudentList() {
-        return new ResponseStatusException(HttpStatus.CONFLICT,
-                "This email is already in the student list. Please contact the administrator.");
     }
 
     private ResponseStatusException invalidCode() {

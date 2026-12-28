@@ -230,6 +230,12 @@ public class StructureService {
                     "End date must be after the start date");
         }
 
+        // Longer is almost always a wrong year.
+        if (r.endDate().isAfter(r.startDate().plusYears(1))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A term can be at most one year long. Check the years.");
+        }
+
         String name = r.name().trim();
 
         termRepository.findByNameIgnoreCase(name)

@@ -1,13 +1,14 @@
 "use client";
 
-import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowDown, ArrowUp } from "lucide-react";
 import { ReactNode, useRef, useState } from "react";
 import { useIsPhone } from "@/hooks/useMediaQuery";
+import { useEntrance } from "@/hooks/useEntrance";
 import { useTooNarrow } from "@/hooks/useTooNarrow";
 import { cx } from "@/lib/cx";
-import { IconButton } from "./Button";
 import { Checkbox } from "./Checkbox";
 import { type MenuItem, RowMenu } from "./Menu";
+import { FIRST_ROWS, ShowMore } from "./ShowMore";
 import { ErrorState, Skeleton } from "./States";
 
 export type Column<T> = {
@@ -22,18 +23,17 @@ export type Column<T> = {
 
 type Key = string | number;
 export type Sort = { key: string; down?: boolean };
-// From usePagedList: the server sorts and cuts the list into pages.
+// From usePagedList: the server sorts the list and sends only the rows that are shown.
 export type ServerList = {
-  page: number;
-  pageSize: number;
   total: number;
+  loadingMore: boolean;
+  onLimit: (limit: number) => void;
   sort: Sort | undefined;
-  onPage: (page: number) => void;
   onSort: (sort: Sort) => void;
 };
 
 // The first column names the row: on phones, and where the table does not fit, it becomes the heading of a stacked row,
-// with the other columns under it as "label: value".
+// with the other columns under it as "label: value". It starts with ten rows and a "Show more" button.
 export function DataTable<T>({
   label,
   columns,
@@ -45,7 +45,6 @@ export function DataTable<T>({
   empty,
   actions,
   selection,
-  pageSize = 25,
   defaultSort,
   server,
   wide,
@@ -64,7 +63,6 @@ export function DataTable<T>({
   empty: ReactNode;
   actions?: (row: T) => MenuItem[];
   selection?: { selected: Set<Key>; onChange: (selected: Set<Key>) => void; actions: ReactNode };
-  pageSize?: number;
   defaultSort?: Sort;
   server?: ServerList;
   // For many columns: scrolls sideways on every screen, and the header does not stick.
@@ -72,9 +70,10 @@ export function DataTable<T>({
 }) {
   const box = useRef<HTMLDivElement>(null);
   const tooNarrow = useTooNarrow(box, rows);
+  const entrance = useEntrance(Boolean(rows));
   const stacked = useIsPhone() || (tooNarrow && !wide);
   const [localSort, setLocalSort] = useState(defaultSort);
-  const [localPage, setLocalPage] = useState(0);
+  const [localLimit, setLocalLimit] = useState(FIRST_ROWS);
   const sort = server ? server.sort : localSort;
   const setSort = server?.onSort ?? setLocalSort;
 
@@ -94,10 +93,7 @@ export function DataTable<T>({
       ? [...rows].sort((a, b) => compare(sorter(a), sorter(b), sort?.down))
       : rows;
   const total = server?.total ?? sorted?.length ?? 0;
-  const size = server?.pageSize ?? pageSize;
-  // A filter can leave fewer pages than the one that was open.
-  const page = server?.page ?? Math.min(localPage, Math.max(0, Math.ceil(total / size) - 1));
-  const visible = (server ? sorted : sorted?.slice(page * size, (page + 1) * size)) ?? null;
+  const visible = (server ? sorted : sorted?.slice(0, localLimit)) ?? null;
 
   const picked = selection?.selected;
   const pickedHere = visible?.filter((row) => picked?.has(rowKey(row))).length ?? 0;
@@ -114,7 +110,7 @@ export function DataTable<T>({
 
   const selectAll = selection && (
     <Checkbox
-      label="Select all rows on this page"
+      label="Select all rows shown"
       checked={allPicked}
       mixed={pickedHere > 0 && !allPicked}
       onChange={(on) => toggle(visible ?? [], on)}
@@ -150,6 +146,7 @@ export function DataTable<T>({
           actions={actions}
           picked={picked}
           onToggle={selection && ((row, on) => toggle([row], on))}
+          entrance={entrance}
         />
       ) : (
         // Sideways scrolling and a sticky header can't work together.
@@ -198,7 +195,7 @@ export function DataTable<T>({
                 )}
               </tr>
             </thead>
-            <tbody>
+            <tbody {...entrance}>
               {visible
                 ? visible.map((row) => {
                     const on = picked?.has(rowKey(row)) ?? false;
@@ -211,7 +208,7 @@ export function DataTable<T>({
                         className={cx("group", on ? "bg-accent-soft" : "hover:bg-paper")}
                       >
                         {selection && (
-                          <td className={cx(cell, "pl-2")}>
+                          <td className={cx(cell, "row-mark pl-2")}>
                             <Checkbox
                               label={`Select ${rowName(row)}`}
                               checked={on}
@@ -226,6 +223,7 @@ export function DataTable<T>({
                               cell,
                               "px-4",
                               i === 0 && "font-medium",
+                              i === 0 && !selection && "row-mark",
                               column.number && "text-right tabular-nums"
                             )}
                           >
@@ -256,8 +254,14 @@ export function DataTable<T>({
         </div>
       )}
 
-      {rows && total > size && (
-        <Pagination page={page} pageSize={size} total={total} onChange={server?.onPage ?? setLocalPage} />
+      {visible && (
+        <ShowMore
+          shown={visible.length}
+          total={total}
+          loading={server?.loadingMore}
+          onChange={server?.onLimit ?? setLocalLimit}
+          className="mt-3"
+        />
       )}
     </div>
   );
@@ -299,6 +303,7 @@ function StackedRows<T>({
   actions,
   picked,
   onToggle,
+  entrance,
 }: {
   label: string;
   columns: Column<T>[];
@@ -308,11 +313,12 @@ function StackedRows<T>({
   actions?: (row: T) => MenuItem[];
   picked?: Set<Key>;
   onToggle?: (row: T, on: boolean) => void;
+  entrance: ReturnType<typeof useEntrance>;
 }) {
   const [title, ...rest] = columns;
 
   return (
-    <ul aria-label={label} className="divide-y divide-line rounded-panel border border-line bg-surface">
+    <ul {...entrance} aria-label={label} className="divide-y divide-line rounded-panel border border-line bg-surface">
       {rows
         ? rows.map((row) => {
             const on = picked?.has(rowKey(row)) ?? false;
@@ -360,38 +366,6 @@ function StackedRows<T>({
             </li>
           ))}
     </ul>
-  );
-}
-
-// `page` counts from 0.
-export function Pagination({
-  page,
-  pageSize,
-  total,
-  onChange,
-}: {
-  page: number;
-  pageSize: number;
-  total: number;
-  onChange: (page: number) => void;
-}) {
-  const from = page * pageSize + 1;
-  const to = Math.min(total, from + pageSize - 1);
-
-  return (
-    <nav aria-label="Pages" className="mt-3 flex items-center justify-between gap-3 text-ui text-muted">
-      <span aria-live="polite" className="tabular-nums">
-        {from} to {to} of {total}
-      </span>
-      <span className="flex">
-        <IconButton label="Previous page" disabled={page === 0} onClick={() => onChange(page - 1)}>
-          <ChevronLeft />
-        </IconButton>
-        <IconButton label="Next page" disabled={to >= total} onClick={() => onChange(page + 1)}>
-          <ChevronRight />
-        </IconButton>
-      </span>
-    </nav>
   );
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox } from "@/components/ui/Combobox";
-import { DatePicker, parseDay } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select } from "@/components/ui/Input";
@@ -10,10 +10,9 @@ import { batchLabel, fullName } from "@/lib/labels";
 import { save } from "@/lib/save";
 import type { Batch, Course, Offering, Teacher, Term } from "@/lib/types";
 import { required, wholeNumber } from "@/lib/validate";
+import { dayProblem, insideTermProblem } from "@/lib/validateDates";
 
 export type OfferingChoices = { courses: Course[]; terms: Term[]; teachers: Teacher[]; batches: Batch[] };
-
-const dateProblem = (value: string) => (value && !parseDay(value) ? "Enter a date like 9 Jan 2026." : undefined);
 
 // Render it when the choices have loaded: the current term is chosen for a new offering.
 export function OfferingSheet({
@@ -31,6 +30,30 @@ export function OfferingSheet({
   onSaved: (offering: Offering) => void;
 }) {
   const { courses, terms, teachers, batches } = choices;
+
+  // The dates of an offering that was saved before are fine until one of them changes.
+  function dateProblem(value: string, v: { termId: string; startDate: string; endDate: string }) {
+    if (!value) return undefined;
+
+    const same =
+      v.termId === String(offering?.termId) &&
+      v.startDate === (offering?.startDate ?? "") &&
+      v.endDate === (offering?.endDate ?? "");
+    return (
+      dayProblem(value) ??
+      (same ? undefined : insideTermProblem(value, terms.find((t) => String(t.id) === v.termId)))
+    );
+  }
+
+  function placesProblem(capacity: string) {
+    if (!capacity) return undefined;
+    const enrolled = offering?.enrolledCount ?? 0;
+    return (
+      wholeNumber(capacity, 1, 10000) ??
+      (Number(capacity) < enrolled ? `${enrolled} students are enrolled already. Enter at least ${enrolled}.` : undefined)
+    );
+  }
+
   const form = useForm(
     {
       courseId: String(offering?.courseId ?? ""),
@@ -45,13 +68,21 @@ export function OfferingSheet({
     (v) => ({
       courseId: required(v.courseId, "Choose a course."),
       termId: required(v.termId, "Choose a term."),
-      capacity: v.capacity ? wholeNumber(v.capacity, 1, 10000) : undefined,
-      startDate: dateProblem(v.startDate),
+      capacity: placesProblem(v.capacity),
+      startDate: dateProblem(v.startDate, v),
       endDate:
-        dateProblem(v.endDate) ??
-        (v.startDate && v.endDate && v.endDate < v.startDate ? "The end is before the start." : undefined),
+        dateProblem(v.endDate, v) ??
+        (v.startDate && v.endDate && v.endDate <= v.startDate ? "The end must be after the start." : undefined),
     })
   );
+
+  // An offering that uses the dates of its term gets the dates of the new one.
+  function changeTerm(termId: string) {
+    const before = terms.find((t) => String(t.id) === form.values.termId);
+    if (before && form.values.startDate === before.startDate) form.set("startDate", "");
+    if (before && form.values.endDate === before.endDate) form.set("endDate", "");
+    form.set("termId", termId);
+  }
 
   return (
     <FormSheet
@@ -60,8 +91,9 @@ export function OfferingSheet({
       title={offering ? `Edit ${offering.courseCode}` : "Offer a course"}
       description={offering ? offering.courseName : "A course that runs in a term, with a teacher."}
       submitLabel={offering ? "Save" : "Add offering"}
-      saved={offering ? "Changes saved" : "Offering added"}
+      saved={`${courses.find((c) => String(c.id) === form.values.courseId)?.name ?? "The offering"} was ${offering ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const v = form.values;
         onSaved(
@@ -88,7 +120,7 @@ export function OfferingSheet({
         />
       </Field>
       <Field label="Term" error={form.errors.termId}>
-        <Select {...form.text("termId")}>
+        <Select {...form.text("termId")} onChange={(e) => changeTerm(e.target.value)}>
           <option value="">Choose a term</option>
           {terms.map((t) => (
             <option key={t.id} value={t.id}>

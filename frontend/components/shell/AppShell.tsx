@@ -103,8 +103,8 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
               role === "STUDENT" && "max-md:pb-24"
             )}
           >
-            {/* The pages choose their columns by this width (@lg, @2xl), not by the window. */}
-            <div className="@container">{children}</div>
+            {/* data-page: the parts of a page slide in, see globals.css. The pages choose their columns by this width (@lg, @2xl), not by the window. */}
+            <div data-page className="@container">{children}</div>
           </main>
         </div>
       </div>

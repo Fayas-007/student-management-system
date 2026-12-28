@@ -1,18 +1,16 @@
 "use client";
 
-import { Award, ChartColumn } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { CourseCell, CourseCode } from "@/components/ui/Cells";
 import { DataTable } from "@/components/ui/DataTable";
+import { Depth } from "@/components/ui/Depth";
 import { PageHeader, Panel } from "@/components/ui/PageHeader";
 import { Ring } from "@/components/ui/Ring";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
-import { cx } from "@/lib/cx";
 import { formatDate } from "@/lib/format";
 import { count, examKinds } from "@/lib/labels";
-import { active, toneOf } from "@/lib/tones";
 import type { MyResults as Results } from "@/lib/types";
 
 const loadResults = () => read<Results>("/api/results/mine");
@@ -22,7 +20,7 @@ export function MyResults() {
 
   return (
     <>
-      <PageHeader title="Results" photo="cap" description="Your published results, and your marks in exams and quizzes." />
+      <PageHeader title="Results" description="Your published results, and your marks in exams and quizzes." />
 
       {!data && error && (
         <Panel>
@@ -31,44 +29,55 @@ export function MyResults() {
       )}
       {!data && !error && (
         <div role="status" aria-label="Loading" className="space-y-6">
-          <Skeleton className="h-28 w-full" />
+          <Skeleton className="h-72 w-full" />
           <Skeleton className="h-64 w-full" />
         </div>
       )}
       {data && (
         <div className="space-y-8">
-          <div className="grid items-stretch gap-6 @3xl:grid-cols-2">
-            <Panel title="GPA" icon={Award} tone="violet">
-              <div className="flex items-center gap-6 p-5 max-sm:gap-4">
-                <Ring size={136} max={4} parts={[{ value: data.gpa ?? 0, tone: "violet" }]}>
-                  {data.gpa === null ? (
-                    <span className="text-sm text-muted">Not yet</span>
-                  ) : (
-                    <>
-                      <span className="text-2xl font-semibold tabular-nums">{data.gpa.toFixed(2)}</span>
-                      <span className="text-xs text-muted">out of 4.00</span>
-                    </>
-                  )}
-                </Ring>
-                <p className="min-w-0 text-sm text-muted">
-                  {data.gpa === null
-                    ? "Your GPA appears when your first result is published."
-                    : `From ${count(data.results.length, "result")} and ${count(data.gpaCredits, "credit")}.`}
-                  {data.results.some((r) => !r.countsInGpa) && " A repeated course counts once, with your best result."}
-                </p>
+          <div className="grid gap-6 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+            <Depth
+              as="section"
+              aria-labelledby="gpa"
+              className="@container relative flex overflow-hidden animate-rise items-center rounded-panel bg-deep p-8 text-on-deep max-sm:p-6"
+            >
+              <div className="relative flex items-center gap-10 max-sm:w-full max-sm:flex-col max-sm:gap-5 max-sm:text-center">
+                <div className="tilt">
+                  <Ring onCover size={224} max={4} parts={[{ value: data.gpa ?? 0, tone: "violet" }]}>
+                    {data.gpa === null ? (
+                      <span className="text-xl font-semibold">Not yet</span>
+                    ) : (
+                      <>
+                        <span className="text-6xl leading-none font-bold tracking-tight tabular-nums">{data.gpa.toFixed(2)}</span>
+                        <span className="mt-2 text-sm">out of 4.00</span>
+                      </>
+                    )}
+                  </Ring>
+                </div>
+                <div className="min-w-0">
+                  <h2 id="gpa" className="text-3xl font-semibold">
+                    Your GPA
+                  </h2>
+                  <p className="mt-2 max-w-xs text-sm leading-6">
+                    {data.gpa === null
+                      ? "Your GPA appears when your first result is published."
+                      : `From ${count(data.results.length, "result")} and ${count(data.gpaCredits, "credit")}.`}
+                    {data.results.some((r) => !r.countsInGpa) && " A repeated course counts once, with your best result."}
+                  </p>
+                </div>
               </div>
-            </Panel>
-            <Panel title="Your courses compared" icon={ChartColumn} tone="blue">
+            </Depth>
+            <Panel title="Your courses compared">
               {data.results.length === 0 ? (
                 <p className="p-5 text-sm text-muted">Each course gets a bar here when its result is published.</p>
               ) : (
-                <ul className="space-y-3 p-5 text-sm">
+                <ul className="space-y-2 p-4 text-ui">
                   {data.results.map((r) => (
                     <li key={r.offeringId} className="flex items-center gap-3">
                       <CourseCode code={r.courseCode} />
-                      <span aria-hidden className="h-4 flex-1 overflow-hidden rounded-control bg-wash">
+                      <span aria-hidden className="h-2.5 flex-1 overflow-hidden rounded-control bg-wash">
                         <span
-                          className={cx("block h-full origin-left animate-grow rounded-control", active[toneOf(r.courseCode)])}
+                          className="block h-full origin-left animate-grow rounded-control bg-accent"
                           style={{ width: `${Math.min(100, r.totalPercent)}%` }}
                         />
                       </span>

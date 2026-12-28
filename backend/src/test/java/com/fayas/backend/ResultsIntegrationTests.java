@@ -229,8 +229,8 @@ class ResultsIntegrationTests {
 
         refused(saveMarks(exam, teacher, mark(one, "45"), mark(two, "50.01")), 400,
                 "classmate Test cannot be more than 50");
-        refused(saveMarks(exam, teacher, mark(one, "-1")), 400, "marks");
-        refused(saveMarks(exam, teacher, mark(one, "1.234")), 400, "marks");
+        refused(saveMarks(exam, teacher, mark(one, "-1")), 400, "below 0");
+        refused(saveMarks(exam, teacher, mark(one, "1.234")), 400, "2 decimals");
         refused(saveMarks(exam, teacher, mark(one, "1"), mark(one, "2")), 400, "twice");
         refused(saveMarks(exam, teacher, mark(students.findAll().stream()
                 .filter(s -> s.getEmail().equals(email("outsider"))).findFirst().orElseThrow(), "5")),

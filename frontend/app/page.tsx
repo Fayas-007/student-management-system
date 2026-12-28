@@ -1,234 +1,166 @@
 "use client";
 
-import {
-  Award,
-  BookOpen,
-  Check,
-  FileText,
-  GraduationCap,
-  type LucideIcon,
-  Presentation,
-  Settings2,
-  Upload,
-} from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { CourseRow } from "@/components/landing/CourseRow";
+import { CourseSteps } from "@/components/landing/CourseSteps";
+import { Hero } from "@/components/landing/Hero";
+import { Highlights } from "@/components/landing/Highlights";
+import { Questions } from "@/components/landing/Questions";
+import { RoleShowcase } from "@/components/landing/RoleShowcase";
+import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
 import { Logo, Wordmark } from "@/components/shell/Wordmark";
 import { ButtonLink } from "@/components/ui/Button";
-import { Photo } from "@/components/ui/Photo";
+import { Depth, Spot } from "@/components/ui/Depth";
 import { StudyPattern } from "@/components/ui/StudyPattern";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
-import { cx } from "@/lib/cx";
-import type { PhotoName } from "@/lib/photos";
-import { type AreaTone, cover, text as textTone, tile } from "@/lib/tones";
 import graduation from "@/public/photos/graduation.webp";
-import lecture from "@/public/photos/lecture.webp";
 
-const roles: { name: string; icon: LucideIcon; tone: AreaTone; photo: PhotoName; can: string[] }[] = [
-  {
-    name: "Students",
-    icon: GraduationCap,
-    tone: "blue",
-    photo: "books",
-    can: [
-      "See your courses, with the term and the teacher",
-      "Hand in assignments as text or files",
-      "Read your marks and the teacher's feedback",
-    ],
-  },
-  {
-    name: "Teachers",
-    icon: Presentation,
-    tone: "violet",
-    photo: "hall",
-    can: [
-      "Set assignments with a due date and files",
-      "See who has handed in, and who is late",
-      "Mark the work and write feedback",
-    ],
-  },
-  {
-    name: "Administrators",
-    icon: Settings2,
-    tone: "orange",
-    photo: "readingRoom",
-    can: [
-      "Add people, programs, batches and terms",
-      "Offer courses and choose their teachers",
-      "Enroll a whole batch in a course at once",
-    ],
-  },
+const sections = [
+  { id: "roles", label: "For whom" },
+  { id: "features", label: "What it does" },
+  { id: "course", label: "How it works" },
+  { id: "questions", label: "Questions" },
 ];
 
-const steps: { title: string; text: string; icon: LucideIcon; tone: AreaTone }[] = [
-  {
-    title: "A course is offered",
-    text: "An administrator chooses the term, the teacher and the batch.",
-    icon: BookOpen,
-    tone: "teal",
-  },
-  { title: "Work is set", text: "The teacher publishes an assignment with a due date.", icon: FileText, tone: "orange" },
-  { title: "Students hand it in", text: "They can replace their answer until the due date.", icon: Upload, tone: "blue" },
-  { title: "It is marked", text: "Marks and feedback go back to each student.", icon: Award, tone: "violet" },
-];
+const footerLink = "py-1 hover:text-on-deep hover:underline focus-visible:outline-white";
 
 export default function Home() {
   // Someone who is already signed in goes straight to the dashboard.
   useAuthRedirect();
 
   return (
-    <div className="flex flex-1 flex-col bg-surface dark:bg-paper">
+    <div data-start-page className="flex flex-1 flex-col bg-surface dark:bg-paper">
       <header className="sticky top-0 z-20 border-b border-line bg-surface dark:bg-paper">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 max-sm:px-4">
+        <div className="mx-auto flex h-16 max-w-[84rem] items-center justify-between gap-6 px-6 max-sm:px-4">
           <Wordmark />
-          <nav aria-label="Account" className="flex gap-2">
-            <ButtonLink href="/login" variant="quiet">
+          <nav aria-label="On this page" className="mr-auto flex gap-1 pl-4 whitespace-nowrap max-[56rem]:hidden">
+            {sections.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#${id}`}
+                className="relative rounded-control px-3 py-2 after:absolute after:inset-x-3 after:bottom-1 after:h-0.5 after:origin-left after:scale-x-0 after:bg-gold after:transition-transform after:duration-300 hover:after:scale-x-100 text-sm font-medium text-muted lg:text-base transition-colors hover:text-ink"
+              >
+                {label}
+              </a>
+            ))}
+          </nav>
+          <div className="flex items-center gap-2 max-sm:gap-1">
+            <ThemeSwitch />
+            <ButtonLink href="/login" variant="primary">
               Sign in
             </ButtonLink>
-            <ButtonLink href="/register" variant="primary" className="max-sm:hidden">
-              Create account
-            </ButtonLink>
-          </nav>
+          </div>
         </div>
+        <div aria-hidden className="read-bar absolute inset-x-0 -bottom-px h-0.5 origin-left bg-gold" />
       </header>
 
-      <main className="@container flex-1">
-        <section className="grid bg-deep lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-          <div className="relative flex items-center overflow-hidden px-6 py-14 max-sm:px-4 max-sm:py-10 lg:pr-10 lg:pl-[max(1.5rem,calc(50cqw-34.5rem))]">
-            <StudyPattern moving className="text-white/10 dark:text-white/6" />
-            <div className="relative w-full max-w-md animate-rise">
-              <h1 className="text-3xl font-semibold text-balance text-on-deep">
-                Courses, assignments and results for your institute
-              </h1>
-              <p className="mt-4 text-base text-on-deep-muted">
-                Nexora is where students, teachers and administrators work together, from the first enrollment to the
-                final mark.
-              </p>
-              <div className="mt-8 flex flex-wrap gap-3">
-                <Link
-                  href="/login"
-                  className="inline-flex h-11 items-center rounded-control bg-surface px-5 text-sm font-medium text-accent transition-colors hover:bg-accent-soft focus-visible:outline-white"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/register"
-                  className="inline-flex h-11 items-center rounded-control border border-on-deep-muted px-5 text-sm font-medium text-on-deep transition-colors hover:bg-white/10 focus-visible:outline-white"
-                >
-                  Create account
-                </Link>
-              </div>
-            </div>
-          </div>
-          <div className="relative min-h-64 sm:min-h-96 lg:min-h-[34rem]">
-            <Image
-              src={lecture}
-              alt="Students talking in the wooden rows of a lecture hall"
-              fill
-              preload
-              placeholder="blur"
-              sizes="(width < 64rem) 100vw, 60vw"
-              className="object-cover dark:brightness-75 object-[62%_50%]"
-            />
-          </div>
-        </section>
+      <main className="flex-1 overflow-x-clip">
+        <Hero />
+        <CourseRow />
 
-        <section className="mx-auto max-w-6xl px-6 py-16 max-sm:px-4 max-sm:py-12">
-          <h2 className="text-2xl font-semibold">What you can do here</h2>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {roles.map(({ name, icon: Icon, tone, photo, can }) => (
-              <div
-                key={name}
-                className="group overflow-hidden rounded-panel border border-line bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift"
-              >
-                <div className="relative h-32 overflow-hidden">
-                  <Photo name={photo} className="w-full mask-none transition-transform duration-500 group-hover:scale-105" />
-                </div>
-                <div className={cx("flex items-center gap-3 px-6 py-3 text-white max-lg:px-4", cover[tone])}>
-                  <Icon aria-hidden className="size-6 shrink-0" />
-                  <h3 className="text-base font-semibold">{name}</h3>
-                </div>
-                <ul className="space-y-3 px-6 py-5 text-sm max-lg:px-4">
-                  {can.map((text) => (
-                    <li key={text} className="flex gap-3">
-                      <Check aria-hidden className={cx("mt-0.5 size-4 shrink-0", textTone[tone], "dark:text-accent")} />
-                      {text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
+        <Section id="roles" title="One place, three ways to work" text="Choose a role and see the page that opens after sign-in.">
+          <RoleShowcase />
+          <p className="mt-6 text-ui text-muted">The names and numbers in the pictures are sample data.</p>
+        </Section>
 
-        <section className="relative overflow-hidden border-y border-line bg-paper">
-          <StudyPattern moving className="text-accent/8 dark:hidden" />
-          <div className="relative mx-auto max-w-6xl px-6 py-16 max-sm:px-4 max-sm:py-12">
-            <h2 className="text-2xl font-semibold">How a course runs</h2>
-            <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {steps.map((step, i) => (
-                <li key={step.title} className="rounded-panel border border-line bg-surface p-5">
-                  <span className={cx("flex size-10 items-center justify-center rounded-control", tile[step.tone])}>
-                    <step.icon aria-hidden className="size-5" />
-                  </span>
-                  <p className="mt-4 text-sm font-semibold">
-                    {i + 1}. {step.title}
-                  </p>
-                  <p className="mt-1.5 text-sm text-muted">{step.text}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        </section>
+        <Section id="features" tinted title="Made for the daily work" text="Small things that save time. Some of them you can try right here.">
+          <Highlights />
+        </Section>
 
-        <section className="grid lg:grid-cols-2">
-          <div className="relative h-64 lg:h-96">
+        <Section id="course" title="How a course runs" text="From the plan of the institute to the mark of each student.">
+          <CourseSteps />
+        </Section>
+
+        <Depth as="section" className="group/band relative overflow-hidden bg-deep">
+          <Spot />
+          <div className="absolute inset-0 overflow-hidden max-md:relative max-md:h-56 md:left-1/2">
             <Image
               src={graduation}
               alt="A hand holding up a graduation cap"
               fill
               placeholder="blur"
-              sizes="(width < 64rem) 100vw, 50vw"
-              className="object-cover dark:brightness-75"
+              sizes="(width < 48rem) 100vw, 50vw"
+              className="glide object-cover transition-[scale] duration-700 group-hover/band:scale-105 dark:brightness-85"
             />
           </div>
-          <div className="flex items-center px-6 py-12 max-sm:px-4 lg:px-14">
-            <div className="max-w-md">
-              <BookOpen aria-hidden className="size-7 text-accent" />
-              <h2 className="mt-4 text-2xl font-semibold">New student?</h2>
-              <p className="mt-3 text-base text-muted">
-                Create an account with your email and enter the code we send you. The institute then puts you in your
-                batch and courses.
+          <div className="relative mx-auto max-w-[84rem] px-6 py-20 max-md:py-12 max-sm:px-4">
+            <div className="reveal reveal-left max-w-md md:max-w-[40%]">
+              <h2 className="text-4xl font-semibold tracking-tight text-balance text-on-deep max-sm:text-3xl">New student? Start here.</h2>
+              <p className="mt-4 text-lg leading-8 text-on-deep-muted max-sm:text-base max-sm:leading-7">
+                The office adds you with your email and gives you a first password. Sign in with it, and choose your
+                own password whenever you like.
               </p>
-              <p className="mt-3 text-base text-muted">Teachers get their account from an administrator.</p>
-              <ButtonLink href="/register" variant="primary" className="mt-6">
-                Create account
-              </ButtonLink>
+              <Link
+                href="/login"
+                className="group mt-7 inline-flex h-14 items-center gap-2.5 rounded-control bg-gold px-7 text-lg font-semibold text-on-gold transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-gold-hover focus-visible:outline-white"
+              >
+                Sign in
+                <ArrowRight aria-hidden className="size-5 transition-transform duration-200 group-hover:translate-x-1" />
+              </Link>
             </div>
           </div>
-        </section>
+        </Depth>
+
+        <Section id="questions" title="Questions" text="Short answers before you start.">
+          <Questions />
+        </Section>
       </main>
 
       <footer className="bg-deep text-sm text-on-deep-muted">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-7 max-sm:px-4">
+        <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-7 max-sm:px-4">
           {/* The logo for a dark background, in both themes */}
           <p data-theme="dark" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-on-deep-muted">
             <Logo className="h-9" />
             Student management system
           </p>
-          <nav aria-label="Footer" className="flex gap-6">
-            <Link href="/login" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">
+          <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
+            <Link href="/login" className={footerLink}>
               Sign in
             </Link>
-            <Link href="/register" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">
-              Create account
-            </Link>
-            <Link href="/forgot-password" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">
+            <Link href="/forgot-password" className={footerLink}>
               Forgot password
             </Link>
           </nav>
         </div>
       </footer>
     </div>
+  );
+}
+
+function Section({
+  id,
+  title,
+  text,
+  tinted,
+  children,
+}: {
+  id: string;
+  title: string;
+  text: string;
+  // On the grey background with the line drawings
+  tinted?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className={tinted ? "relative scroll-mt-16 overflow-hidden border-y border-line bg-paper" : "scroll-mt-16"}
+    >
+      {tinted && <StudyPattern moving className="text-accent/8 dark:hidden" />}
+      <div className="relative mx-auto max-w-[84rem] px-6 py-20 max-sm:px-4 max-sm:py-14">
+        <div className="reveal reveal-left mb-10 max-sm:mb-8">
+          <span aria-hidden className="mb-5 block h-1 w-14 rounded-full bg-gold" />
+          <h2 id={`${id}-title`} className="text-4xl font-semibold tracking-tight text-balance max-sm:text-3xl">
+            {title}
+          </h2>
+          <p className="mt-3 text-lg text-muted max-sm:text-base">{text}</p>
+        </div>
+        {children}
+      </div>
+    </section>
   );
 }

@@ -1,9 +1,9 @@
 "use client";
 
-import { Building2, Pencil, Plus, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { DepartmentSheet } from "@/components/admin/DepartmentSheet";
 import { Button } from "@/components/ui/Button";
-import { Cards, InfoCard } from "@/components/ui/Cards";
+import { Cards, PhotoCard } from "@/components/ui/Cards";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
@@ -11,8 +11,9 @@ import { useToast } from "@/components/ui/Toast";
 import { useLoad } from "@/hooks/useLoad";
 import { useSheet } from "@/hooks/useSheet";
 import { read } from "@/lib/api";
+import { count } from "@/lib/labels";
+import { subjectPhoto } from "@/lib/photos";
 import { remove } from "@/lib/save";
-import { toneOf } from "@/lib/tones";
 import type { Course, Department, Program, Teacher } from "@/lib/types";
 
 const load = () => read<Department[]>("/api/departments");
@@ -25,8 +26,6 @@ async function loadUse() {
   ]);
   return { programs, courses, teachers };
 }
-
-const inDepartment = (id: number) => (row: { departmentId: number | null }) => row.departmentId === id;
 
 export default function DepartmentsPage() {
   const toast = useToast();
@@ -44,10 +43,11 @@ export default function DepartmentsPage() {
 
   return (
     <>
-      <PageHeader title="Departments" count={data?.length} description="The parts of the institute. Programs, courses and teachers belong to a department." actions={addButton} />
+      <PageHeader title="Departments" count={data?.length} description="Every program, course and teacher belongs to one." actions={addButton} />
 
       <Cards
         label="Departments"
+        columns="two"
         rows={data && [...data].sort((a, b) => a.name.localeCompare(b.name))}
         error={error}
         onRetry={reload}
@@ -59,19 +59,17 @@ export default function DepartmentsPage() {
         }
       >
         {(d) => {
-          const facts = (["programs", "courses", "teachers"] as const).map((name) => ({
-            label: name.charAt(0).toUpperCase() + name.slice(1),
-            // Nothing instead of a wrong 0 when the numbers could not be loaded
-            value: use.data ? use.data[name].filter(inDepartment(d.id)).length : use.error ? "?" : undefined,
-          }));
+          const number = (name: "programs" | "courses" | "teachers", one: string) =>
+            count(use.data![name].filter((row) => row.departmentId === d.id).length, one);
 
           return (
-            <InfoCard
-              icon={Building2}
-              tone={toneOf(d.name)}
+            <PhotoCard
+              beside
+              photo={subjectPhoto(d.name)}
               title={d.name}
-              detail={d.description || "No description"}
-              facts={facts}
+              detail={d.description}
+              // Nothing instead of a wrong 0 when the numbers could not be loaded
+              facts={use.data ? [number("programs", "program"), number("courses", "course"), number("teachers", "teacher")] : use.error ? [] : undefined}
               menu={[
                 { label: "Edit", icon: Pencil, onSelect: () => editor.show(d) },
                 "separator",

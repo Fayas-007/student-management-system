@@ -1,6 +1,6 @@
 "use client";
 
-import { Bell } from "lucide-react";
+import { Bell, CheckCheck } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
@@ -8,6 +8,7 @@ import { Button, IconButton } from "@/components/ui/Button";
 import { Popover } from "@/components/ui/Popover";
 import { Skeleton } from "@/components/ui/States";
 import { TextLink } from "@/components/ui/TextLink";
+import { useToast } from "@/components/ui/Toast";
 import { errorMessage } from "@/lib/errors";
 import {
   type AppNotification,
@@ -25,6 +26,7 @@ const SHOWN = 8;
 // Bell, unread count and the latest notifications. Put it on the page once: it polls.
 export default function NotificationBell() {
   const pathname = usePathname();
+  const toast = useToast();
   const button = useRef<HTMLSpanElement>(null);
 
   const [unread, setUnread] = useState(0);
@@ -98,6 +100,7 @@ export default function NotificationBell() {
   async function readAll() {
     try {
       await markAllRead();
+      toast("All notifications are marked as read");
       await loadItems();
     } catch (e) {
       setError(errorMessage(e, "They could not be marked as read."));
@@ -118,7 +121,7 @@ export default function NotificationBell() {
         aria-expanded={open}
         onClick={toggle}
       >
-        <Bell aria-hidden />
+        <Bell aria-hidden className="origin-top [button:hover>&]:animate-swing" />
       </IconButton>
       {unread > 0 && (
         <span
@@ -140,11 +143,10 @@ export default function NotificationBell() {
         >
           <div className="sticky top-0 flex min-h-12 items-center justify-between gap-3 border-b border-line bg-surface py-1 pr-2 pl-4">
             <h2 className="text-sm font-semibold">Notifications</h2>
-            {unread > 0 && (
-              <Button variant="quiet" onClick={readAll}>
-                Mark all as read
-              </Button>
-            )}
+            <Button variant="quiet" className="text-accent" disabled={unread === 0} onClick={readAll}>
+              <CheckCheck aria-hidden className="size-4" />
+              Mark all as read
+            </Button>
           </div>
 
           {error && (

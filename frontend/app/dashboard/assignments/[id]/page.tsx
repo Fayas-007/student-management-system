@@ -1,6 +1,6 @@
 "use client";
 
-import { CircleCheck, Info, Pencil, ScrollText, Send, Trash2 } from "lucide-react";
+import { Pencil, Send, Trash2 } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
 import { type ReactNode, useCallback, useState } from "react";
 import { AssignmentFiles } from "@/components/assignments/AssignmentFiles";
@@ -27,6 +27,7 @@ import { useSheet } from "@/hooks/useSheet";
 import { api } from "@/lib/api";
 import { changeStatus, workState } from "@/lib/assignments";
 import { formatDateTime, formatRelative } from "@/lib/format";
+import { subjectPhoto } from "@/lib/photos";
 import type { Assignment, StudentSubmission, SubmissionInfo } from "@/lib/types";
 
 export default function AssignmentPage() {
@@ -44,7 +45,7 @@ function Instructions({ assignment }: { assignment: Assignment }) {
 
 function AboutPanel({ assignment: a, course }: { assignment: Assignment; course?: ReactNode }) {
   return (
-    <Panel title="Details" icon={Info} tone="slate">
+    <Panel title="Details">
       <Details
         items={[
           ["Course", course ?? `${a.courseCode} ${a.courseName}`],
@@ -81,6 +82,7 @@ function StudentPage() {
         return (
           <>
             <PageHeader
+              photo={subjectPhoto(a.courseName)}
               title={a.title}
               badge={<Badge tone={work.tone}>{work.text}</Badge>}
               description={`${a.courseCode} ${a.courseName}`}
@@ -88,7 +90,7 @@ function StudentPage() {
             <WithSide side={<AboutPanel assignment={a} />}>
               <div className="space-y-6">
                 {mine?.status === "GRADED" && (
-                  <Panel title="Marks and feedback" icon={CircleCheck}>
+                  <Panel title="Marks and feedback">
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 p-4">
                       <Ring parts={[{ value: mine.marks ?? 0, tone: "teal" }]} max={a.maxMarks} size={104}>
                         <span className="text-xl font-semibold tabular-nums">{mine.marks}</span>
@@ -100,7 +102,7 @@ function StudentPage() {
                     </div>
                   </Panel>
                 )}
-                <Panel title="Instructions" icon={ScrollText} tone="blue">
+                <Panel title="Instructions">
                   <div className="space-y-4 p-4">
                     <Instructions assignment={a} />
                     <FileList files={a.files} />
@@ -155,6 +157,7 @@ function StaffDetail({ initial, initialRows }: { initial: Assignment; initialRow
   return (
     <>
       <PageHeader
+        photo={subjectPhoto(a.courseName)}
         title={a.title}
         badge={<StatusBadge status={a.status} />}
         description={`${a.courseCode} ${a.courseName}`}

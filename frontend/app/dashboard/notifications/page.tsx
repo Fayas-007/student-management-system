@@ -1,7 +1,7 @@
 "use client";
 
-import { Bell, BellOff } from "lucide-react";
-import { useCallback, useState } from "react";
+import { BellOff, CheckCheck } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
 import { NotificationItem } from "@/components/notifications/NotificationItem";
 import { Alert } from "@/components/ui/Alert";
 import { Button } from "@/components/ui/Button";
@@ -11,12 +11,13 @@ import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { useToast } from "@/components/ui/Toast";
 import { useFeed } from "@/hooks/useFeed";
 import { errorMessage } from "@/lib/errors";
-import { loadNotifications, markAllRead } from "@/lib/notifications";
+import { countUnread, loadNotifications, markAllRead, onNotificationsChanged } from "@/lib/notifications";
 
 export default function NotificationsPage() {
   const toast = useToast();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [unread, setUnread] = useState(0);
 
   const load = useCallback(
     (before?: number) => loadNotifications({ before, unread: unreadOnly }),
@@ -27,12 +28,35 @@ export default function NotificationsPage() {
     "Notifications could not be loaded."
   );
 
+  // Counted by the server: unread ones can be further down than the rows that are shown.
+  const refreshCount = useCallback(async () => {
+    try {
+      setUnread(await countUnread());
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    async function first() {
+      await refreshCount();
+    }
+
+    void first();
+  }, [refreshCount]);
+
+  // Also after "Mark all as read" in the bell
+  useEffect(() =>
+    onNotificationsChanged(() => {
+      void refreshCount();
+      void reload();
+    })
+  );
+
   async function readAll() {
     setSaving(true);
 
     try {
       await markAllRead();
-      await reload();
+      toast("All notifications are marked as read");
     } catch (e) {
       toast(errorMessage(e, "They could not be marked as read."), "danger");
     }
@@ -42,22 +66,16 @@ export default function NotificationsPage() {
 
   return (
     <>
-      <PageHeader
-        title="Notifications"
-        icon={Bell}
-        tone="blue"
-        description="New work, marks, results and announcements."
-        actions={
-          <Button loading={saving} disabled={!items?.some((n) => !n.read)} onClick={readAll}>
-            Mark all as read
-          </Button>
-        }
-      />
+      <PageHeader title="Notifications" description="New work, marks, results and announcements." />
       <div className="max-w-3xl">
-        <div className="mb-3">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <Checkbox checked={unreadOnly} onChange={setUnreadOnly}>
             Only unread
           </Checkbox>
+          <Button variant="primary" loading={saving} disabled={unread === 0} onClick={readAll}>
+            {!saving && <CheckCheck aria-hidden className="size-4" />}
+            Mark all as read
+          </Button>
         </div>
 
         <Panel>
@@ -91,7 +109,7 @@ export default function NotificationsPage() {
         )}
         {hasMore && (
           <Button className="mt-4" loading={loadingMore} onClick={loadMore}>
-            Show older
+            Show more
           </Button>
         )}
       </div>

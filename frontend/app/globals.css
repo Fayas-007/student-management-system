@@ -8,12 +8,12 @@
 :root {
   color-scheme: light;
 
-  --paper: #f5f7f8;
+  --paper: #edf2f1;
   /* The menu on the left */
   --rail: #ffffff;
   --surface: #ffffff;
-  --wash: #eef2f4;
-  --line: #e1e5e9;
+  --wash: #eaf1f0;
+  --line: #dbe3e2;
   --line-strong: #c9d1d8;
   --ink: #1e2a32;
   --muted: #5b6872;
@@ -30,6 +30,14 @@
   --deep: #0b4a45;
   --on-deep: #ffffff;
   --on-deep-muted: #bcd9d7;
+  /* The third colour, for the few things that should stand out: about 60% white and light
+     grey, 30% green, 10% gold. Never white text on it, and never gold text on white. */
+  --gold: #f6c453;
+  --gold-hover: #eeb535;
+  --gold-soft: #fdf3da;
+  /* Icons and lines on white */
+  --gold-strong: #a97108;
+  --on-gold: #10332f;
   /* One colour for each area of the site, see lib/tones.ts. */
   --blue: #2f5fb8;
   --blue-soft: #e6eefb;
@@ -64,27 +72,32 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  /* Black and calm. The greys have no tint, and teal is the only accent. Amber, red and
-     green are for status. Panels and fields are each one step lighter than the page. */
+  /* A black page, and panels that clearly stand out from it. The greys have no tint. Teal
+     and gold are the only colours. Amber, red and green are for status. */
   --paper: #000000;
   --rail: #000000;
-  --surface: #121212;
-  --wash: #1f1f1f;
-  --line: #2a2a2a;
+  --surface: #1a1a1a;
+  --wash: #2a2a2a;
+  --line: #353535;
   --line-strong: #666666;
   --ink: #ededed;
-  --muted: #a6a6a6;
+  --muted: #adadad;
   --subtle: #7d7d7d;
   --accent: #14b8a6;
   --accent-hover: #2dd4bf;
-  --accent-soft: #0c2a27;
+  --accent-soft: #123b36;
   --on-accent: #06231f;
   --logo: #14b8a6;
   --logo-fold: #99f6e4;
   --logo-name: #ffffff;
-  --deep: #0b2a27;
-  --on-deep: #ededed;
-  --on-deep-muted: #a8c2bf;
+  --deep: #115e56;
+  --on-deep: #ffffff;
+  --on-deep-muted: #cfe6e3;
+  --gold: #e9bd55;
+  --gold-hover: #f3cd72;
+  --gold-soft: #33290f;
+  --gold-strong: #e9bd55;
+  --on-gold: #1c1503;
   /* The areas have no colour here. These are only for the parts of a chart. */
   --blue: #b8b8b8;
   --blue-soft: #1f1f1f;
@@ -133,6 +146,11 @@
   --color-deep: var(--deep);
   --color-on-deep: var(--on-deep);
   --color-on-deep-muted: var(--on-deep-muted);
+  --color-gold: var(--gold);
+  --color-gold-hover: var(--gold-hover);
+  --color-gold-soft: var(--gold-soft);
+  --color-gold-strong: var(--gold-strong);
+  --color-on-gold: var(--on-gold);
   --color-blue: var(--blue);
   --color-blue-soft: var(--blue-soft);
   --color-violet: var(--violet);
@@ -176,6 +194,14 @@
   --animate-drift: drift 60s linear infinite;
   --animate-grow: grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-draw: draw 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-slide: slide 420ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+  --animate-open: open 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-grow-up: grow-up 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-swing: swing 700ms ease-in-out;
+  --animate-letter: letter 550ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-settle: settle 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-row: row 80s linear infinite;
+  --animate-hover: hover 5s ease-in-out infinite alternate;
   --animate-turn: turn 300ms ease-out;
   --animate-fade-in: fade-in 150ms ease-out;
   --animate-fade-out: fade-out 150ms ease-out forwards;
@@ -209,6 +235,68 @@
 @keyframes draw {
   from {
     stroke-dasharray: 0 100;
+  }
+}
+
+/* From the side, like the page of a book */
+@keyframes slide {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+}
+
+/* Menus and dialogs */
+@keyframes open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+}
+
+@keyframes swing {
+  20% {
+    transform: rotate(16deg);
+  }
+
+  45% {
+    transform: rotate(-13deg);
+  }
+
+  70% {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes letter {
+  from {
+    transform: translateY(110%) rotate(12deg);
+  }
+}
+
+@keyframes grow-up {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* A photo that comes to rest */
+@keyframes settle {
+  from {
+    transform: scale(1.08);
+  }
+}
+
+/* Two equal rows: when the second is in the place of the first, it starts again. */
+@keyframes row {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes hover {
+  to {
+    transform: translateY(-8px);
   }
 }
 
@@ -255,6 +343,20 @@
   }
 }
 
+/* A photo with a round edge, see components/ui/PhotoBand.tsx: round towards the text beside
+   it, or under it. --in is how deep the curve is, --turn is where it reaches the furthest. */
+@utility curve-left {
+  border-radius: var(--in) 0 0 var(--in) / var(--turn) 0 0 calc(100% - var(--turn));
+}
+
+@utility curve-right {
+  border-radius: 0 var(--in) var(--in) 0 / 0 var(--turn) calc(100% - var(--turn)) 0;
+}
+
+@utility curve-down {
+  border-radius: 0 0 var(--turn) calc(100% - var(--turn)) / 0 0 2.5rem 2.5rem;
+}
+
 @layer base {
   html {
     background: var(--paper);
@@ -271,6 +373,48 @@
     overflow: hidden;
     /* The scrollbar's strip is outside the backdrop, so it is dimmed here. */
     background: var(--paper-dimmed);
+  }
+
+  /* The parts of a page, the rows of a new list and the fields of a form come up one after
+     the other. It is short, and it runs only for parts that are new on the page: data that
+     loads again does not move. */
+  :where([data-page] > :not(dialog), [data-cascade] > *, [data-form] > form > *) {
+    animation: rise 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+    animation-delay: calc(var(--turn, 8) * 25ms);
+  }
+
+  :where([data-page], [data-cascade], [data-form] > form) {
+    > :nth-child(1) {
+      --turn: 0;
+    }
+
+    > :nth-child(2) {
+      --turn: 1;
+    }
+
+    > :nth-child(3) {
+      --turn: 2;
+    }
+
+    > :nth-child(4) {
+      --turn: 3;
+    }
+
+    > :nth-child(5) {
+      --turn: 4;
+    }
+
+    > :nth-child(6) {
+      --turn: 5;
+    }
+
+    > :nth-child(7) {
+      --turn: 6;
+    }
+
+    > :nth-child(8) {
+      --turn: 7;
+    }
   }
 
   body {
@@ -300,6 +444,323 @@
 
   dialog[data-state="closed"]::backdrop {
     animation: fade-out 150ms ease-out forwards;
+  }
+}
+
+/* The start page. A browser without scroll animations shows everything at once, at its end. */
+@layer utilities {
+  .read-bar {
+    display: none;
+  }
+
+  html:has([data-start-page]) {
+    scroll-behavior: smooth;
+  }
+
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      /* Comes up while it enters the window */
+      .reveal {
+        animation: reveal linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 75%;
+      }
+
+      .reveal-left {
+        animation-name: reveal-left;
+      }
+
+      .reveal-right {
+        animation-name: reveal-right;
+      }
+
+      /* Cards next to each other: one after the other */
+      .reveal:nth-child(3n + 2) {
+        animation-range: entry 12% entry 87%;
+      }
+
+      .reveal:nth-child(3n) {
+        animation-range: entry 24% entry 99%;
+      }
+
+      /* A photo that moves a little slower than the page */
+      .glide {
+        animation: glide linear both;
+        animation-timeline: view();
+      }
+
+      /* The line between the steps follows the place of the whole list. */
+      .follow {
+        view-timeline: --follow;
+      }
+
+      .fill-across,
+      .fill-down {
+        animation: fill-across linear both;
+        animation-timeline: --follow;
+        animation-range: cover 20% cover 60%;
+      }
+
+      .fill-down {
+        animation-name: fill-down;
+      }
+
+      /* How far down the page you are */
+      .read-bar {
+        display: block;
+        animation: fill-across linear both;
+        animation-timeline: scroll();
+      }
+    }
+  }
+
+  /* Follow the mouse, see components/ui/Depth.tsx. A negative --depth goes the other way. */
+  .spot {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
+    .depth {
+      translate: calc(var(--x, 0) * var(--depth, 10px)) calc(var(--y, 0) * var(--depth-y, var(--depth, 10px)));
+      transition: translate 400ms ease-out;
+    }
+
+    .tilt {
+      transform: perspective(1400px) rotateY(calc(var(--x, 0) * 5deg)) rotateX(calc(var(--y, 0) * -4deg));
+      transition: transform 400ms ease-out;
+    }
+
+    /* A card. With buttons on it, --lean is so small that they stay under the mouse. */
+    .lean {
+      transform: perspective(1000px) rotateY(calc(var(--x, 0) * var(--lean, 2.5deg))) rotateX(calc(var(--y, 0) * -1 * var(--lean, 2.5deg)));
+      transition:
+        transform 300ms ease-out,
+        translate 200ms ease-out,
+        box-shadow 200ms ease-out;
+    }
+
+    .spot {
+      display: block;
+      position: absolute;
+      top: -9rem;
+      left: -9rem;
+      width: 18rem;
+      height: 18rem;
+      border-radius: 50%;
+      pointer-events: none;
+      translate: var(--left, 0) var(--top, 0);
+      scale: var(--over, 0);
+      transition:
+        translate 200ms ease-out,
+        scale 400ms cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+  }
+
+  /* The line under a link is drawn from the left, on every line of its text. */
+  .draw-line {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat;
+    transition:
+      background-size 250ms ease-out,
+      color 150ms ease-out;
+  }
+
+  .draw-line:is(:hover, :focus-visible) {
+    background-size: 100% 1.5px;
+  }
+
+  /* A gold mark that grows at the start of a row under the mouse. The row needs "group". */
+  .row-mark {
+    position: relative;
+  }
+
+  .row-mark::before {
+    content: "";
+    position: absolute;
+    inset: 6px auto 6px 0;
+    width: 4px;
+    border-radius: 9999px;
+    background: var(--gold);
+    scale: 1 0;
+    transition: scale 200ms ease-out;
+  }
+
+  @media (hover: hover) {
+    .group:hover > .row-mark::before,
+    .group.row-mark:hover::before {
+      scale: 1 1;
+    }
+  }
+
+  /* Small examples that play once, see hooks/useSeen.ts */
+  [data-play] :is(.play-rise, .play-fill, .play-pop, .play-type) {
+    animation: rise 400ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  }
+
+  [data-play="wait"] :is(.play-rise, .play-fill, .play-pop, .play-type) {
+    animation-play-state: paused;
+  }
+
+  [data-play] .play-fill {
+    animation: fill-across 1.1s ease-in-out both;
+  }
+
+  [data-play] .play-pop {
+    animation: pop 400ms cubic-bezier(0.3, 1.5, 0.5, 1) both;
+  }
+
+  [data-play] .play-type {
+    animation: type 700ms steps(4) both;
+  }
+
+  /* An answer opens by its height, where the browser can do that. */
+  .unfold {
+    interpolate-size: allow-keywords;
+  }
+
+  .unfold::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 300ms ease-out,
+      content-visibility 300ms allow-discrete;
+  }
+
+  .unfold[open]::details-content {
+    height: auto;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+@keyframes reveal-left {
+  from {
+    opacity: 0;
+    transform: translateX(-80px);
+  }
+}
+
+@keyframes reveal-right {
+  from {
+    opacity: 0;
+    transform: translateX(80px);
+  }
+}
+
+@keyframes glide {
+  from {
+    transform: scale(1.16) translateY(-6%);
+  }
+
+  to {
+    transform: scale(1.16) translateY(6%);
+  }
+}
+
+@keyframes fill-across {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes fill-down {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+}
+
+@keyframes type {
+  from {
+    max-width: 0;
+  }
+
+  to {
+    max-width: 4ch;
+  }
+}
+
+/* A message, see components/ui/Toast.tsx. Two pages that meet in a fold, a little lower than
+   their outer edges. The shadow follows that shape, so it is a filter. */
+.toast {
+  perspective: 900px;
+  filter: drop-shadow(0 0 1px var(--line-strong)) drop-shadow(0 10px 18px rgb(30 42 50 / 0.22));
+  animation: toast-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+.toast-cover {
+  clip-path: polygon(0 0, 100% 10px, 100% 100%, 0 calc(100% - 10px));
+}
+
+.toast-page {
+  clip-path: polygon(0 10px, 100% 0, 100% calc(100% - 10px), 0 100%);
+  transform-origin: left;
+  animation: toast-unfold 480ms 200ms cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+
+.toast-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 5px), 0 100%);
+  animation: toast-ribbon 300ms 620ms ease-out backwards;
+}
+
+.toast-mark {
+  stroke-dasharray: 100;
+  animation: toast-mark 420ms 460ms ease-out backwards;
+}
+
+.toast[data-closing] {
+  animation: toast-out 240ms 160ms ease-in forwards;
+}
+
+.toast[data-closing] .toast-page {
+  animation: toast-fold 220ms ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes toast-unfold {
+  from {
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes toast-fold {
+  to {
+    transform: rotateY(90deg);
+  }
+}
+
+@keyframes toast-ribbon {
+  from {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes toast-mark {
+  from {
+    stroke-dashoffset: 100;
   }
 }
 

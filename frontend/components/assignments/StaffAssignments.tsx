@@ -1,6 +1,6 @@
 "use client";
 
-import { CalendarClock, FileText, Inbox, PencilLine, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/Button";
 import { matches } from "@/components/ui/Combobox";
@@ -8,17 +8,15 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { Toolbar } from "@/components/ui/Toolbar";
 import { useLoad } from "@/hooks/useLoad";
 import { useSheet } from "@/hooks/useSheet";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { read } from "@/lib/api";
-import { isDueWithin, isPastDue } from "@/lib/assignments";
-import { sum } from "@/lib/stats";
 import type { Assignment, Offering } from "@/lib/types";
 import { AssignmentSheet } from "./AssignmentSheet";
 import { AssignmentTable } from "./AssignmentTable";
+import { NextDays } from "./NextDays";
 
 const loadAssignments = () => read<Assignment[]>("/api/assignments");
 const loadOfferings = () => read<Offering[]>("/api/offerings");
@@ -55,38 +53,7 @@ export function StaffAssignments() {
           </Button>
         }
       />
-      <Stats
-        failed={Boolean(assignments.error)}
-        items={[
-          {
-            icon: FileText,
-            tone: "orange",
-            label: "Open for students",
-            value: published?.filter((a) => !isPastDue(a)).length,
-            href: "/dashboard/assignments?status=PUBLISHED",
-          },
-          {
-            icon: CalendarClock,
-            tone: "rose",
-            label: "Due within 7 days",
-            value: published?.filter((a) => isDueWithin(a, 7)).length,
-          },
-          {
-            icon: Inbox,
-            tone: "blue",
-            label: "Answers handed in",
-            value: assignments.data ? sum(assignments.data, (a) => a.submissionCount ?? 0) : undefined,
-          },
-          {
-            icon: PencilLine,
-            tone: "violet",
-            label: "Drafts to publish",
-            value: assignments.data?.filter((a) => a.status === "DRAFT").length,
-            href: "/dashboard/assignments?status=DRAFT",
-            warn: true,
-          },
-        ]}
-      />
+      {published && <NextDays assignments={published} />}
       <Toolbar>
         <SearchField
           label="Search title or course"

@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.net.http.HttpResponse;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -134,9 +136,11 @@ class NotificationIntegrationTests extends HttpTestSupport {
         assertThat(unread(teacher)).isZero();
 
         // 18:30 UTC is midnight in Colombo.
+        LocalDate day = LocalDate.now().plusYears(1);
         ok(json("PUT", path, teacher, assignment("PUBLISHED", 5)
-                .replaceAll("\"dueAt\":\"[^\"]+\"", "\"dueAt\":\"2030-01-09T18:29:00Z\"")));
-        assertThat(list(student)).contains("due Wed 9 Jan, 11:59 pm");
+                .replaceAll("\"dueAt\":\"[^\"]+\"", "\"dueAt\":\"" + day + "T18:29:00Z\"")));
+        assertThat(list(student)).contains("due "
+                + DateTimeFormatter.ofPattern("EEE d MMM", Locale.ENGLISH).format(day) + ", 11:59 pm");
 
         // Closing and opening again is not a new assignment.
         ok(json("PUT", path, teacher, assignment("CLOSED", 5)));

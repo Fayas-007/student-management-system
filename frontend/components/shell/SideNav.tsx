@@ -42,7 +42,7 @@ export function SideNav({
       <span
         ref={marker}
         aria-hidden
-        className="absolute inset-x-3 top-0 rounded-control bg-wash opacity-0 transition-transform duration-200 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-accent"
+        className="absolute inset-x-3 top-0 rounded-control bg-wash opacity-0 transition-transform duration-200 before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-gold"
       />
       {navigationFor(role).map((group, i) => (
         <div key={group.label ?? i} className={i === 0 ? undefined : rail ? "mt-2 border-t border-line pt-2" : "mt-4"}>
@@ -53,7 +53,9 @@ export function SideNav({
               const Icon = item.icon;
               const waiting = counts[item.href];
               const number = waiting?.value ? waiting : null;
-              const spoken = number ? `${item.label}, ${number.value} ${number.about}` : item.label;
+              const shown = number && (number.value > 99 ? "99+" : number.value);
+              // It begins with the text on the screen, for people who speak to click.
+              const spoken = number ? `${item.label} ${shown} ${number.about}` : item.label;
 
               return (
                 <li key={item.href}>
@@ -71,7 +73,7 @@ export function SideNav({
                   >
                     <span
                       className={cx(
-                        "relative flex size-7 shrink-0 items-center justify-center rounded-control transition-[transform,background-color,color] duration-200 group-hover:scale-110",
+                        "relative flex size-7 shrink-0 items-center justify-center rounded-control transition-[scale,rotate,background-color,color] duration-200 group-hover:scale-112 group-hover:-rotate-6",
                         active ? activeTile[item.tone] : menuTile[item.tone]
                       )}
                     >
@@ -80,13 +82,13 @@ export function SideNav({
                         <span className="absolute -top-1 -right-1 size-2.5 rounded-full border-2 border-rail bg-warn" />
                       )}
                     </span>
-                    {!rail && <span className="min-w-0 flex-1 truncate">{item.label}</span>}
+                    {!rail && <span className="min-w-0 flex-1 truncate transition-[translate] duration-200 group-hover:translate-x-1">{item.label}</span>}
                     {!rail && number && (
                       <span
                         aria-hidden
                         className="min-w-6 animate-fade-in rounded-control bg-warn-soft px-1.5 py-0.5 text-center text-xs font-semibold text-warn tabular-nums"
                       >
-                        {number.value > 99 ? "99+" : number.value}
+                        {shown}
                       </span>
                     )}
                   </Link>

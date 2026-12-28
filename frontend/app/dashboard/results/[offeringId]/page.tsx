@@ -10,6 +10,7 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { Tabs } from "@/components/ui/Tabs";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
+import { subjectPhoto } from "@/lib/photos";
 import type { Assessment, OfferingResults } from "@/lib/types";
 
 export default function OfferingResultsPage() {
@@ -30,7 +31,7 @@ export default function OfferingResultsPage() {
       {({ exams, results }) => (
         <>
           <PageHeader
-            code={results.courseCode}
+            photo={subjectPhoto(results.courseName)}
             title={`${results.courseCode} ${results.courseName}`}
             description={`Exams and results, ${results.termName}${results.batchName ? `, batch ${results.batchName}` : ""}`}
             actions={<ButtonLink href={`/dashboard/offerings/${results.offeringId}`}>Open the course</ButtonLink>}

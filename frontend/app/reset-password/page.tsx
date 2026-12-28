@@ -23,7 +23,7 @@ function ResetForm() {
   const form = useForm({ email: sentTo, code: "", password: "", repeat: "" }, (v) => ({
     email: emailProblem(v.email),
     code: codeProblem(v.code),
-    password: newPasswordProblem(v.password),
+    password: newPasswordProblem(v.password, v.email),
     repeat: repeatProblem(v.repeat, v.password),
   }));
 

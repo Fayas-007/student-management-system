@@ -6,7 +6,7 @@ import { Input, Textarea } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { save } from "@/lib/save";
 import type { Department } from "@/lib/types";
-import { required } from "@/lib/validate";
+import { titleProblem } from "@/lib/validate";
 
 export function DepartmentSheet({
   open,
@@ -21,7 +21,7 @@ export function DepartmentSheet({
 }) {
   const form = useForm(
     { name: department?.name ?? "", description: department?.description ?? "" },
-    (v) => ({ name: required(v.name, "Enter a name.") })
+    (v) => ({ name: titleProblem(v.name, "Enter a name.") })
   );
 
   return (
@@ -30,8 +30,9 @@ export function DepartmentSheet({
       onClose={onClose}
       title={department ? `Edit ${department.name}` : "Add department"}
       submitLabel={department ? "Save" : "Add department"}
-      saved={department ? "Changes saved" : "Department added"}
+      saved={`${form.values.name.trim()} was ${department ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         await save("/api/departments", department?.id, {
           name: form.values.name.trim(),
@@ -44,7 +45,7 @@ export function DepartmentSheet({
         <Input maxLength={100} {...form.text("name")} />
       </Field>
       <Field label="Description" optional>
-        <Textarea {...form.text("description")} />
+        <Textarea maxLength={5000} {...form.text("description")} />
       </Field>
     </FormSheet>
   );

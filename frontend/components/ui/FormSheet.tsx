@@ -4,10 +4,11 @@ import { ReactNode, useState } from "react";
 import { errorMessage } from "@/lib/errors";
 import { Alert } from "./Alert";
 import { Button } from "./Button";
-import { Sheet } from "./Modal";
+import { ConfirmDialog, Sheet } from "./Modal";
 import { useToast } from "./Toast";
 
 // A sheet with a form: checks the fields, saves, shows the error or a "saved" message.
+// It asks before it closes with changes that are not saved.
 export function FormSheet({
   open,
   onClose,
@@ -15,6 +16,7 @@ export function FormSheet({
   description,
   submitLabel,
   check,
+  changed = false,
   save,
   saved,
   children,
@@ -26,6 +28,8 @@ export function FormSheet({
   submitLabel: string;
   // form.check from useForm
   check: (form: HTMLFormElement) => boolean;
+  // form.changed from useForm
+  changed?: boolean;
   save: () => Promise<unknown>;
   // Shown after saving, for example "Batch added". Leave out if `save` shows its own.
   saved?: string;
@@ -34,6 +38,13 @@ export function FormSheet({
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [leaving, setLeaving] = useState(false);
+
+  function close() {
+    if (busy) return;
+    if (changed) setLeaving(true);
+    else onClose();
+  }
 
   async function submit(form: HTMLFormElement) {
     if (busy || !check(form)) return;
@@ -54,13 +65,13 @@ export function FormSheet({
   return (
     <Sheet
       open={open}
-      onClose={() => !busy && onClose()}
+      onClose={close}
       title={title}
       description={description}
       onSubmit={submit}
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
+          <Button onClick={close} disabled={busy}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" loading={busy}>
@@ -71,6 +82,15 @@ export function FormSheet({
     >
       {children}
       {error && <Alert>{error}</Alert>}
+      <ConfirmDialog
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        title="Close without saving?"
+        confirmLabel="Close without saving"
+        onConfirm={async () => onClose()}
+      >
+        What you typed is lost.
+      </ConfirmDialog>
     </Sheet>
   );
 }

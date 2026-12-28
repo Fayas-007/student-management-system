@@ -6,7 +6,7 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { save } from "@/lib/save";
 import type { Course, Department } from "@/lib/types";
-import { required, wholeNumber } from "@/lib/validate";
+import { required, shortCodeProblem, titleProblem, wholeNumber } from "@/lib/validate";
 
 export function CourseSheet({
   open,
@@ -32,8 +32,8 @@ export function CourseSheet({
     },
     (v) => ({
       departmentId: required(v.departmentId, "Choose a department."),
-      code: required(v.code, "Enter a code."),
-      name: required(v.name, "Enter a name."),
+      code: shortCodeProblem(v.code),
+      name: titleProblem(v.name, "Enter a name."),
       credits: wholeNumber(v.credits, 1, 10),
     })
   );
@@ -44,8 +44,9 @@ export function CourseSheet({
       onClose={onClose}
       title={course ? `Edit ${course.code}` : "Add course"}
       submitLabel={course ? "Save" : "Add course"}
-      saved={course ? "Changes saved" : "Course added"}
+      saved={`${form.values.name.trim()} was ${course ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const v = form.values;
         await save<Course>("/api/courses", course?.id, {

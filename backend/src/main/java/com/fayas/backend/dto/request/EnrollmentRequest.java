@@ -6,13 +6,13 @@ import jakarta.validation.constraints.Size;
 // The course is not sent: it always comes from the chosen offering.
 public class EnrollmentRequest {
 
-    @NotNull(message = "is required")
+    @NotNull(message = "Choose a student")
     private Long studentId;
 
-    @NotNull(message = "is required")
+    @NotNull(message = "Choose when the course runs")
     private Long offeringId;
 
-    @Size(max = 5)
+    @Size(max = 5, message = "Grade must be at most 5 characters")
     private String grade;
 
     public Long getStudentId() {

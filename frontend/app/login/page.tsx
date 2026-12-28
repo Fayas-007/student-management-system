@@ -68,7 +68,7 @@ function LoginForm() {
       subtitle="Sign in to see your courses, assignments and results."
       footer={
         <>
-          New student? <TextLink href="/register">Create an account</TextLink>
+          No account? The office of your institute adds you and gives you a first password.
         </>
       }
     >

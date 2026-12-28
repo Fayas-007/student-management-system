@@ -3,7 +3,7 @@ package com.fayas.backend.controller;
 import com.fayas.backend.dto.request.EmailRequest;
 import com.fayas.backend.dto.request.LoginRequest;
 import com.fayas.backend.dto.request.RefreshRequest;
-import com.fayas.backend.dto.request.RegisterRequest;
+import com.fayas.backend.dto.request.ChangePasswordRequest;
 import com.fayas.backend.dto.request.ResetPasswordRequest;
 import com.fayas.backend.dto.request.VerifyEmailRequest;
 import com.fayas.backend.dto.response.LoginResponse;
@@ -23,13 +23,6 @@ public class AuthController {
 
     public AuthController(AuthService authService) {
         this.authService = authService;
-    }
-
-    @PostMapping("/register")
-    public ResponseEntity<UserResponse> register(
-            @Valid @RequestBody RegisterRequest request) {
-
-        return ResponseEntity.ok(authService.register(request));
     }
 
     @PostMapping("/login")
@@ -78,6 +71,15 @@ public class AuthController {
         authService.resetPassword(request);
 
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/change-password")
+    public ResponseEntity<LoginResponse> changePassword(
+            @Valid @RequestBody ChangePasswordRequest request,
+            Authentication authentication) {
+
+        return ResponseEntity.ok(
+                authService.changePassword(request, authentication));
     }
 
     @PostMapping("/refresh")

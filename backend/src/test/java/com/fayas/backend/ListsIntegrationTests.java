@@ -138,7 +138,7 @@ class ListsIntegrationTests extends HttpTestSupport {
 
         HttpResponse<String> letters = get(admin, "/api/users?page=abc");
         assertStatus(letters, 400);
-        assertThat(this.<String>read(letters, "$.message")).isEqualTo("page has the wrong format");
+        assertThat(this.<String>read(letters, "$.message")).isEqualTo("Page has the wrong format");
         assertStatus(get(admin, "/api/students?page=0&batchId=abc"), 400);
     }
 
@@ -252,7 +252,7 @@ class ListsIntegrationTests extends HttpTestSupport {
         assertRefused("POST", "/api/departments", "{\"name\":\" \"}", "Department name is required");
         assertRefused("POST", "/api/students",
                 "{\"firstName\":\"A\",\"lastName\":\"B\",\"email\":\"nope\"}",
-                "Enter a valid email address");
+                "Enter a full email address, like name@example.com");
         assertRefused("POST", "/api/users", "{\"password\":\"password123\"}", "Email is required");
         assertRefused("POST", "/api/users", """
                 {"email":"n-%s@test.local","password":"%s"}

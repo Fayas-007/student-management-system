@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Sheet } from "@/components/ui/Modal";
 import { CourseCell } from "@/components/ui/Cells";
+import { ShowMore, useShowMore } from "@/components/ui/ShowMore";
 import { ErrorState, Skeleton } from "@/components/ui/States";
 import { TextLink } from "@/components/ui/TextLink";
 import { useLoad } from "@/hooks/useLoad";
@@ -40,6 +41,7 @@ export function StudentSheet({
       return { student, courses };
     }, [studentId])
   );
+  const courses = useShowMore(data?.courses ?? []);
 
   return (
     <Sheet
@@ -106,7 +108,7 @@ export function StudentSheet({
               </p>
             ) : (
               <ul className="divide-y divide-line rounded-panel border border-line text-sm">
-                {data.courses.map((e) => (
+                {courses.visible.map((e) => (
                   <li key={e.id} className="flex items-center justify-between gap-4 px-4 py-1.5">
                     <CourseCell
                       code={e.courseCode}
@@ -119,6 +121,7 @@ export function StudentSheet({
                 ))}
               </ul>
             )}
+            <ShowMore {...courses.more} className="mt-3" />
           </section>
         </>
       )}

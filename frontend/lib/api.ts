@@ -1,6 +1,7 @@
 import { cached, clearCache } from "./cache";
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
+// Empty when the website and the server share one address, as on Vercel.
+const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? "";
 
 // If several requests hit 401 together they must share ONE refresh call.
 // Refresh tokens rotate, so using the same one twice would log everyone out.
@@ -102,10 +103,8 @@ async function request(path: string, options: RequestInit): Promise<Response> {
     const usedToken = localStorage.getItem("token");
     let res = await send(path, options, usedToken);
 
-    // Login/register 401 means "wrong credentials", not "expired token".
-    const isCredentialCall =
-        path.startsWith("/api/auth/login") ||
-        path.startsWith("/api/auth/register");
+    // Login 401 means "wrong credentials", not "expired token".
+    const isCredentialCall = path.startsWith("/api/auth/login");
 
     if (res.status === 401 && !isCredentialCall) {
         const refreshed = await refreshOnce(usedToken);
@@ -196,4 +195,10 @@ export async function download(path: string, fileName: string): Promise<void> {
 
     // Give the browser time to start the download first.
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+// A free host stops the server when nobody uses it. The answer does not matter, but it is
+// read to the end: otherwise the browser keeps the connection busy.
+export function wakeServer(): void {
+    fetch(`${BASE_URL}/api/health`).then((res) => res.text()).catch(() => {});
 }

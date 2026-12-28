@@ -1,35 +1,26 @@
 "use client";
 
-import { Award, CalendarClock, CircleCheck, FileText, GraduationCap, Megaphone, PencilLine, Presentation } from "lucide-react";
+import { CircleCheck } from "lucide-react";
 import { useMemo } from "react";
 import LatestAnnouncements from "@/components/announcements/LatestAnnouncements";
 import { CoverCard } from "@/components/courses/CoverCard";
 import { Avatar } from "@/components/ui/Avatar";
 import { Badge } from "@/components/ui/Badge";
-import { CourseCode, PartCell } from "@/components/ui/Cells";
-import { Stats } from "@/components/ui/Stats";
-import { MoreLink } from "@/components/ui/TextLink";
+import { Figures } from "@/components/ui/Figures";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
 import { byDueDate, isDueWithin, isPastDue } from "@/lib/assignments";
 import { dueEvents, termEvents } from "@/lib/calendar";
-import { formatDateTime, formatRelative } from "@/lib/format";
+import { formatRelative } from "@/lib/format";
 import { count } from "@/lib/labels";
 import { sum } from "@/lib/stats";
 import type { Assignment, Enrollment, Offering, Teacher, Term } from "@/lib/types";
 import { loadWaiting, toMarkIn } from "@/lib/work";
 import { HomeCalendar } from "./HomeCalendar";
-import { HomeHero, type QuickAction } from "./HomeHero";
+import { HomeHero } from "./HomeHero";
 import { HomeLayout } from "./HomeLayout";
 import { HomePanel, HomeRow, HomeSection } from "./HomePanel";
 import { type Step, Steps } from "./Steps";
-
-const actions: QuickAction[] = [
-  { href: "/dashboard/assignments", label: "Set work", icon: FileText, tone: "orange" },
-  { href: "/dashboard/results", label: "Enter marks", icon: Award, tone: "violet" },
-  { href: "/dashboard/announcements", label: "Post news", icon: Megaphone, tone: "rose" },
-  { href: "/dashboard/students", label: "Students", icon: GraduationCap, tone: "blue" },
-];
 
 const loadTeacher = () => read<Teacher>("/api/teachers/me");
 const loadTerms = () => read<Term[]>("/api/terms");
@@ -87,7 +78,7 @@ export function TeacherHome() {
 
   return (
     <>
-      <HomeHero photo="hall" name={teacher.data?.firstName} actions={actions}>
+      <HomeHero photo="hall" name={teacher.data?.firstName} href={waiting ? "/dashboard/assignments" : undefined}>
         {waiting === undefined
           ? "Your courses, and the work that waits for marks."
           : waiting > 0
@@ -97,20 +88,18 @@ export function TeacherHome() {
 
       <HomeLayout
         stats={
-          <Stats
+          <Figures
             label="Your teaching in numbers"
             failed={Boolean(work.error || offerings.error || students.error)}
             items={[
-              { icon: PencilLine, tone: "violet", label: "Wait for your marks", value: waiting, href: "/dashboard/assignments", warn: true },
+              { label: "Wait for your marks", value: waiting, href: "/dashboard/assignments" },
               {
-                icon: CalendarClock,
-                tone: "orange",
                 label: "Due within 7 days",
                 value: work.data?.upcoming.filter((a) => isDueWithin(a, 7)).length,
                 href: "/dashboard/assignments?status=PUBLISHED",
               },
-              { icon: Presentation, tone: "teal", label: "Open courses", value: offerings.data?.length, href: "/dashboard/offerings?status=OPEN" },
-              { icon: GraduationCap, tone: "blue", label: "Your students", value: students.data, href: "/dashboard/enrollments" },
+              { label: "Open courses", value: offerings.data?.length, href: "/dashboard/offerings?status=OPEN" },
+              { label: "Your students", value: students.data, href: "/dashboard/enrollments" },
             ]}
           />
         }
@@ -123,6 +112,34 @@ export function TeacherHome() {
                 storageKey="steps-teacher"
               />
             )}
+
+            <HomePanel
+              title="To mark, oldest first"
+              state={{ ...work, data: work.data?.toMark ?? null }}
+              limit={6}
+              rowKey={(row) => row.id}
+              empty={
+                <span className="flex items-center gap-3">
+                  <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" />
+                  Nothing to mark. Work that students hand in shows up here.
+                </span>
+              }
+            >
+              {({ assignment, studentName, submittedAt, late }) => (
+                <HomeRow
+                  href={`/dashboard/assignments/${assignment.id}`}
+                  start={<Avatar name={studentName} />}
+                  title={studentName}
+                  detail={`${assignment.courseCode}, ${assignment.title}`}
+                  end={
+                    <>
+                      <span className="block text-muted">{formatRelative(submittedAt)}</span>
+                      {late && <Badge tone="warn">Late</Badge>}
+                    </>
+                  }
+                />
+              )}
+            </HomePanel>
 
             <HomeSection
               title="Your courses"
@@ -147,71 +164,11 @@ export function TeacherHome() {
                 </CoverCard>
               )}
             </HomeSection>
-
-            <div className="grid items-start gap-6 @min-[54rem]:grid-cols-2">
-              <HomePanel
-                title="To mark, oldest first"
-                icon={PencilLine}
-                tone="violet"
-                state={{ ...work, data: work.data?.toMark ?? null }}
-                limit={6}
-                rowKey={(row) => row.id}
-                empty={
-                  <span className="flex items-center gap-3">
-                    <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" />
-                    Nothing to mark. Work that students hand in shows up here.
-                  </span>
-                }
-              >
-                {({ assignment, studentName, submittedAt, late }) => (
-                  <HomeRow
-                    href={`/dashboard/assignments/${assignment.id}`}
-                    start={<Avatar name={studentName} />}
-                    title={studentName}
-                    detail={`${assignment.courseCode}, ${assignment.title}`}
-                    end={
-                      <>
-                        <span className="block text-muted">{formatRelative(submittedAt)}</span>
-                        {late && <Badge tone="warn">Late</Badge>}
-                      </>
-                    }
-                  />
-                )}
-              </HomePanel>
-
-              <HomePanel
-                title="Next deadlines"
-                icon={CalendarClock}
-                tone="orange"
-                action={<MoreLink href="/dashboard/assignments">See all</MoreLink>}
-                state={{ ...work, data: work.data?.upcoming ?? null }}
-                limit={5}
-                rowKey={(a) => a.id}
-                empty="No published assignment is due. Set some work, and its deadline shows up here and in the calendar."
-              >
-                {(a) => (
-                  <HomeRow
-                    href={`/dashboard/assignments/${a.id}`}
-                    start={<CourseCode code={a.courseCode} />}
-                    title={a.title}
-                    detail={`${formatDateTime(a.dueAt)}, ${formatRelative(a.dueAt)}`}
-                    end={
-                      <PartCell
-                        narrow
-                        value={a.submissionCount ?? 0}
-                        max={offerings.data?.find((o) => o.id === a.offeringId)?.enrolledCount ?? null}
-                        label={`Handed in for ${a.title}`}
-                      />
-                    }
-                  />
-                )}
-              </HomePanel>
-            </div>
           </>
         }
         side={
           <>
-            <HomeCalendar events={events} />
+            <HomeCalendar events={events} loading={!work.data && !work.error} />
             <LatestAnnouncements />
           </>
         }

@@ -4,10 +4,11 @@ import { useState } from "react";
 
 type Errors<T> = Partial<Record<keyof T, string>>;
 
-// Form values with inline errors. A field shows its error once the user leaves it,
-// or tries to submit. `validate` returns a message for each wrong field.
+// Form values with inline errors. A field shows its error once the user leaves it
+// with something in it, or tries to submit. `validate` returns a message for each wrong field.
 export function useForm<T extends object>(initial: T, validate: (values: T) => Errors<T>) {
   const [values, setValues] = useState(initial);
+  const [start] = useState(initial);
   const [visited, setVisited] = useState<Partial<Record<keyof T, boolean>>>({});
 
   const all = validate(values);
@@ -21,7 +22,11 @@ export function useForm<T extends object>(initial: T, validate: (values: T) => E
     setValues((v) => ({ ...v, [key]: value }));
   }
 
+  // An empty field stays quiet until the form is sent. An error here would push the form down
+  // under the pointer, and the click that left the field would miss its button.
   function visit(key: keyof T) {
+    if (values[key] === "" || values[key] === null) return;
+
     setVisited((v) => ({ ...v, [key]: true }));
   }
 
@@ -45,5 +50,8 @@ export function useForm<T extends object>(initial: T, validate: (values: T) => E
     return false;
   }
 
-  return { values, errors, set, visit, text, check };
+  // Whether closing the form would lose something.
+  const changed = (Object.keys(values) as (keyof T)[]).some((key) => values[key] !== start[key]);
+
+  return { values, errors, changed, set, visit, text, check };
 }

@@ -50,8 +50,9 @@ export function CurriculumSheet({
       title={item ? `Edit ${item.courseCode}` : "Add course"}
       description={program.name}
       submitLabel={item ? "Save" : "Add course"}
-      saved={item ? "Changes saved" : "Course added"}
+      saved={`${item?.courseName ?? courses.find((c) => String(c.id) === form.values.courseId)?.name} was ${item ? "saved" : `added to ${program.name}`}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const body = { semester: Number(form.values.semester), core: form.values.core === "core" };
         const path = `/api/programs/${program.id}/courses`;

@@ -71,7 +71,6 @@ export default function AnnouncementsPage() {
     <>
       <PageHeader
         title="Announcements"
-        photo="windows"
         description={intro[role]}
         actions={
           role !== "STUDENT" && (
@@ -116,7 +115,7 @@ export default function AnnouncementsPage() {
           </Panel>
         )}
         {items && items.length > 0 && (
-          <ul aria-label="Announcements" className={grid}>
+          <ul data-cascade aria-label="Announcements" className={grid}>
             {items.map((a) => (
               <li key={a.id} className="animate-rise">
                 <Link
@@ -142,7 +141,7 @@ export default function AnnouncementsPage() {
         )}
         {hasMore && (
           <Button className="mt-4" loading={loadingMore} onClick={loadMore}>
-            Show older
+            Show more
           </Button>
         )}
 

@@ -26,7 +26,7 @@ export function ThemeSwitch() {
 
   return (
     <IconButton label={dark ? "Light mode" : "Dark mode"} onClick={change}>
-      <Icon key={dark ? "sun" : "moon"} className="animate-turn" />
+      <Icon key={dark ? "sun" : "moon"} className="animate-turn transition-[scale,rotate]! [button:hover>&]:rotate-30" />
     </IconButton>
   );
 }

@@ -19,8 +19,8 @@ type Side = "center" | "top" | "left" | "right";
 
 const sides: Record<Side, string> = {
   center:
-    "m-auto w-[calc(100%-2rem)] max-w-md rounded-panel border border-line data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out",
-  top: "mx-auto mt-[12vh] mb-auto w-[calc(100%-2rem)] max-w-xl rounded-panel border border-line data-[state=open]:animate-fade-in data-[state=closed]:animate-fade-out",
+    "m-auto w-[calc(100%-2rem)] max-w-md rounded-panel border border-line data-[state=open]:animate-open data-[state=closed]:animate-fade-out",
+  top: "mx-auto mt-[12vh] mb-auto w-[calc(100%-2rem)] max-w-xl rounded-panel border border-line data-[state=open]:animate-open data-[state=closed]:animate-fade-out",
   left: "mr-auto h-dvh max-h-none w-[280px] border-r border-line data-[state=open]:animate-drawer-in data-[state=closed]:animate-drawer-out",
   right:
     "ml-auto h-dvh max-h-none w-full border-l border-line max-sm:max-w-none data-[state=open]:animate-sheet-in data-[state=closed]:animate-sheet-out",
@@ -148,7 +148,7 @@ export function Sheet({
           <X />
         </IconButton>
       </div>
-      <div data-modal-body className="flex-1 space-y-5 overflow-y-auto p-5">
+      <div data-modal-body data-cascade className="flex-1 space-y-5 overflow-y-auto p-5">
         {children}
       </div>
       {footer && (
@@ -201,7 +201,7 @@ export function Dialog({
           {title}
         </h2>
         {children && (
-          <div data-modal-body className="mt-2 text-sm text-muted">
+          <div data-modal-body data-cascade className="mt-2 text-sm text-muted">
             {children}
           </div>
         )}

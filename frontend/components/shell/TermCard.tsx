@@ -1,6 +1,5 @@
 "use client";
 
-import { StudyPattern } from "@/components/ui/StudyPattern";
 import { useLoad } from "@/hooks/useLoad";
 import { read } from "@/lib/api";
 import { daysBetween } from "@/lib/days";
@@ -22,8 +21,7 @@ export function TermCard() {
   const passed = Math.min(length, Math.max(0, length - left));
 
   return (
-    <div className="relative mx-3 mb-3 animate-fade-in overflow-hidden rounded-panel bg-accent-soft dark:bg-surface p-3">
-      <StudyPattern className="text-accent/10 dark:hidden" />
+    <div className="relative mx-3 mb-3 animate-fade-in overflow-hidden rounded-panel bg-wash p-3 dark:bg-surface">
       <p className="relative text-ui font-medium text-ink">{term.name}</p>
       <div
         role="progressbar"
@@ -31,10 +29,10 @@ export function TermCard() {
         aria-valuemin={0}
         aria-valuemax={length}
         aria-valuenow={passed}
-        className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-surface"
+        className="relative mt-2 h-1.5 overflow-hidden rounded-full bg-surface dark:bg-wash"
       >
         <div
-          className="h-full origin-left animate-grow rounded-full bg-accent"
+          className="h-full origin-left animate-grow rounded-full bg-gold"
           style={{ width: `${(passed / length) * 100}%` }}
         />
       </div>

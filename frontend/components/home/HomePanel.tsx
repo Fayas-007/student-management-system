@@ -6,13 +6,10 @@ import { StudyPattern } from "@/components/ui/StudyPattern";
 import { MoreLink, TextLink } from "@/components/ui/TextLink";
 import { cx } from "@/lib/cx";
 import { ErrorState, Skeleton } from "@/components/ui/States";
-import { type AreaTone, tile } from "@/lib/tones";
 
 // A list on a home page: a title, a few rows, and what to show when there are none.
 export function HomePanel<T>({
   title,
-  icon,
-  tone,
   action,
   state,
   limit = 6,
@@ -21,8 +18,6 @@ export function HomePanel<T>({
   children,
 }: {
   title: string;
-  icon?: LucideIcon;
-  tone?: AreaTone;
   action?: ReactNode;
   state: { data: T[] | null; error: string; reload: () => void };
   limit?: number;
@@ -34,7 +29,7 @@ export function HomePanel<T>({
   const { data, error, reload } = state;
 
   return (
-    <Panel title={title} icon={icon} tone={tone} action={action}>
+    <Panel title={title} action={action}>
       {!data && error && <ErrorState title="This list could not be loaded" message={error} onRetry={reload} />}
       {!data && !error && (
         <div role="status" aria-label="Loading" className="space-y-4 p-4">
@@ -76,7 +71,7 @@ export function HomeRow({
   return (
     <Link
       href={href}
-      className="group flex min-h-15 items-center justify-between gap-3 px-4 py-2.5 text-sm -outline-offset-2 transition-colors hover:bg-paper"
+      className="group row-mark flex min-h-15 items-center justify-between gap-3 px-4 py-2.5 text-sm -outline-offset-2 transition-colors hover:bg-paper"
     >
       {start}
       {/* A long end, such as a date with a time, goes under the title where there is no room. */}
@@ -95,26 +90,9 @@ export function HomeRow({
   );
 }
 
-// The icon at the start of a row. Amber when somebody has to do something.
-export function RowIcon({
-  icon: Icon,
-  warn = false,
-  tone = "slate",
-}: {
-  icon: LucideIcon;
-  warn?: boolean;
-  tone?: AreaTone;
-}) {
-  return (
-    <span
-      className={cx(
-        "flex size-9 shrink-0 items-center justify-center rounded-control",
-        warn ? "bg-warn-soft text-warn" : tile[tone]
-      )}
-    >
-      <Icon aria-hidden className="size-4.5" />
-    </span>
-  );
+// The icon at the start of a row. Gold when somebody has to do something.
+export function RowIcon({ icon: Icon, warn = false }: { icon: LucideIcon; warn?: boolean }) {
+  return <Icon aria-hidden className={cx("size-5 shrink-0 transition-[scale] duration-200 group-hover:scale-120", warn ? "text-gold-strong" : "text-accent")} />;
 }
 
 // Cards under a heading, for example the courses of the user.

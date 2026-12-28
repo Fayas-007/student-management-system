@@ -9,6 +9,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -22,11 +23,13 @@ import com.fayas.backend.entity.Batch;
 import com.fayas.backend.entity.Course;
 import com.fayas.backend.entity.CourseOffering;
 import com.fayas.backend.entity.Enrollment;
+import com.fayas.backend.entity.GradeScale;
 import com.fayas.backend.entity.Student;
 import com.fayas.backend.entity.Term;
 import com.fayas.backend.repository.CourseOfferingRepository;
 import com.fayas.backend.repository.EnrollmentRepository;
 import com.fayas.backend.repository.FinalResultRepository;
+import com.fayas.backend.repository.GradeScaleRepository;
 import com.fayas.backend.repository.StudentRepository;
 import com.fayas.backend.repository.UserRepository;
 
@@ -37,9 +40,12 @@ class EnrollmentServiceTest {
     private final StudentRepository students = mock(StudentRepository.class);
     private final CourseOfferingRepository offerings = mock(CourseOfferingRepository.class);
 
+    private final GradeScaleRepository gradeScale = mock(GradeScaleRepository.class);
+
     private final EnrollmentService service = new EnrollmentService(
             enrollments, students, mock(UserRepository.class), offerings,
-            mock(FinalResultRepository.class));
+            mock(FinalResultRepository.class),
+            gradeScale);
 
     private Student student;
     private CourseOffering first;
@@ -115,6 +121,9 @@ class EnrollmentServiceTest {
 
     @Test
     void canGradeAnEnrollmentInAClosedOffering() {
+        GradeScale a = new GradeScale();
+        a.setGrade("A");
+        when(gradeScale.findAllByOrderByMinPercentDesc()).thenReturn(List.of(a));
         existingEnrollment();
         first.setStatus("CLOSED");
 

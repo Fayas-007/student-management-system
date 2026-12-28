@@ -1,6 +1,5 @@
 "use client";
 
-import { Megaphone } from "lucide-react";
 import { HomePanel, HomeRow, RowIcon } from "@/components/home/HomePanel";
 import { MoreLink } from "@/components/ui/TextLink";
 import { useLoad } from "@/hooks/useLoad";
@@ -17,8 +16,6 @@ export default function LatestAnnouncements() {
   return (
     <HomePanel
       title="Announcements"
-      icon={Megaphone}
-      tone="rose"
       action={<MoreLink href="/dashboard/announcements">See all</MoreLink>}
       state={state}
       rowKey={(a) => a.id}

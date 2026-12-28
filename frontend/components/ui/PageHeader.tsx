@@ -1,113 +1,59 @@
 "use client";
 
-import type { LucideIcon } from "lucide-react";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { cx } from "@/lib/cx";
 import { isActive, navigation } from "@/lib/navigation";
-import { type PhotoName, subjectPhoto } from "@/lib/photos";
-import { type AreaTone, cover, soft, solid, text, tile, toneOf } from "@/lib/tones";
-import { Photo } from "./Photo";
-import { StudyPattern } from "./StudyPattern";
+import type { PhotoName } from "@/lib/photos";
+import { PhotoBand } from "./PhotoBand";
 
-// The coloured band at the top of every page, in the colour of the area. It reaches the
-// edges of the content area, so the negative margins match the padding in AppShell. The
-// icon and the colour are the ones in the menu.
+// The top of every page. It reaches the edges of the content area, so the negative margins
+// match the padding in AppShell.
 export function PageHeader({
   title,
   count,
   badge,
   description,
   actions,
-  code,
   photo,
-  tone,
-  icon,
 }: {
   title: string;
   count?: number;
   badge?: ReactNode;
   description?: ReactNode;
-  // One primary button at most, and none together with "code".
+  // One primary button at most
   actions?: ReactNode;
-  // For a page about one course: a strong cover in the colour of the course
-  code?: string;
-  // For a page to read, not to work in
+  // Without it, the photo of the page in lib/navigation.ts
   photo?: PhotoName;
-  // For a page that is not in the menu, or that has a colour of its own
-  tone?: AreaTone;
-  icon?: LucideIcon;
 }) {
   const pathname = usePathname();
   const item = navigation.flatMap((group) => group.items).find((entry) => isActive(entry, pathname));
-  const Icon = icon ?? item?.icon;
-  const area = code ? toneOf(code) : (tone ?? item?.tone ?? "teal");
 
   return (
-    <div
-      className={cx(
-        "relative -mx-6 -mt-6 mb-6 overflow-hidden border-b border-line max-md:-mx-4 max-md:-mt-4 max-md:mb-4",
-        code ? cx(cover[area], "text-white") : cx(soft[area], "text-ink")
-      )}
+    <PhotoBand
+      photo={photo ?? item?.photo ?? "windows"}
+      outside="-mx-6 -mt-6 mb-6 border-b border-line max-md:-mx-4 max-md:-mt-4 max-md:mb-4"
+      className="px-6 py-6 max-md:px-4 max-md:py-5 @2xl:min-h-44"
     >
-      {code || photo ? (
-        <Photo name={photo ?? subjectPhoto(title)} className="w-1/2 max-xl:opacity-45" />
-      ) : (
-        <StudyPattern moving className={cx("opacity-15 dark:hidden", text[area])} />
-      )}
-      <div className="relative flex min-h-24 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5 max-md:px-4">
-        <div className="flex min-w-0 items-center gap-4">
-          {Icon && (
-            <span
-              className={cx(
-                "flex size-12 shrink-0 animate-rise items-center justify-center rounded-panel max-md:hidden",
-                code ? cx("bg-surface", text[area]) : solid[area]
-              )}
-            >
-              <Icon aria-hidden className="size-6" />
-            </span>
-          )}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-              <h1 className="text-2xl font-semibold">{title}</h1>
-              {count !== undefined && <span className="text-base">{count}</span>}
-              {badge}
-            </div>
-            {description && <p className="mt-1 max-w-2xl text-sm">{description}</p>}
-          </div>
+      <div className="animate-slide">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 className="text-3xl font-bold tracking-tight break-words text-[var(--logo-name)] max-md:text-2xl">{title}</h1>
+          {count !== undefined && <span className="text-lg text-muted">{count}</span>}
+          {badge}
         </div>
-        {actions && <div className="flex shrink-0 gap-2 text-ink">{actions}</div>}
+        <span aria-hidden className="mt-2.5 block h-1 w-12 origin-left animate-grow rounded-full bg-gold" />
+        {description && <div className="mt-3 max-w-lg text-sm text-pretty text-muted">{description}</div>}
       </div>
-    </div>
+      {actions && <div className="mt-4 flex flex-wrap gap-2">{actions}</div>}
+    </PhotoBand>
   );
 }
 
-export function Panel({
-  title,
-  icon: Icon,
-  tone = "teal",
-  action,
-  children,
-}: {
-  title?: string;
-  icon?: LucideIcon;
-  // The area that the icon is about
-  tone?: AreaTone;
-  action?: ReactNode;
-  children: ReactNode;
-}) {
+export function Panel({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
   return (
     <section className="rounded-panel border border-line bg-surface">
       {title && (
         <div className="flex min-h-12 items-center justify-between gap-3 border-b border-line px-4 py-2">
-          <h2 className="flex items-center gap-2.5 text-sm font-semibold text-ink">
-            {Icon && (
-              <span className={cx("flex size-7 shrink-0 items-center justify-center rounded-control", tile[tone])}>
-                <Icon aria-hidden className="size-4" />
-              </span>
-            )}
-            {title}
-          </h2>
+          <h2 className="text-base font-semibold text-ink">{title}</h2>
           {action}
         </div>
       )}

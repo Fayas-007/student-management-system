@@ -15,11 +15,14 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 public class SecurityConfig {
 
         private final JwtAuthenticationFilter jwtAuthenticationFilter;
+        private final DemoAccountFilter demoAccountFilter;
 
         public SecurityConfig(
-                        JwtAuthenticationFilter jwtAuthenticationFilter) {
+                        JwtAuthenticationFilter jwtAuthenticationFilter,
+                        DemoAccountFilter demoAccountFilter) {
 
                 this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+                this.demoAccountFilter = demoAccountFilter;
         }
 
         @Bean
@@ -65,10 +68,10 @@ public class SecurityConfig {
                                                 // AUTHENTICATION
                                                 // ====================================================
 
-                                                // Public: login, register, refresh, logout.
+                                                // Public: login, refresh, logout. There is no sign-up: the office adds people.
                                                 .requestMatchers(
+                                                                "/api/health",
                                                                 "/api/auth/login",
-                                                                "/api/auth/register",
                                                                 "/api/auth/refresh",
                                                                 "/api/auth/logout",
                                                                 "/api/auth/google",
@@ -80,7 +83,8 @@ public class SecurityConfig {
 
                                                 // Requires a valid authenticated user/JWT.
                                                 .requestMatchers(
-                                                                "/api/auth/me")
+                                                                "/api/auth/me",
+                                                                "/api/auth/change-password")
                                                 .authenticated()
 
                                                 // ====================================================
@@ -317,7 +321,10 @@ public class SecurityConfig {
 
                                 .addFilterBefore(
                                                 jwtAuthenticationFilter,
-                                                UsernamePasswordAuthenticationFilter.class);
+                                                UsernamePasswordAuthenticationFilter.class)
+                                .addFilterAfter(
+                                                demoAccountFilter,
+                                                JwtAuthenticationFilter.class);
 
                 return http.build();
         }

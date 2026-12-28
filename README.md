@@ -26,7 +26,7 @@ The application follows a frontend-backend architecture, with a Next.js frontend
 - **Announcements:** Admins post to everyone, teachers to the offerings and batches they teach.
 - **Notifications:** A bell with an unread count, for new assignments, work that is due soon, marks, results and announcements.
 - **Email Codes and Google Login:** Email verification, password reset codes, and optional Google login.
-- **Account Approval:** People whom an admin added sign in at once. People who register or continue with Google by themselves wait until an admin approves them.
+- **Accounts From the Office:** There is no public sign-up. An admin adds a user with an email address and a first password, and the user can change the password later. Google login works only for emails that were added.
 - **Search and Dark Mode:** Press Ctrl+K to find a page or a record, and choose a light or dark theme.
 - **Role-Based Dashboards:** Provide role-specific access for administrators, teachers, and students.
 - **RESTful API:** Separate backend endpoints for authentication and core management operations.
@@ -201,7 +201,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 
 #### Email (optional)
 
-The app emails a 6-digit code when someone registers or resets a password. The mail server is set to `smtp.gmail.com`, port 587, in `application.properties`.
+The app emails a 6-digit code when someone resets a password. The mail server is set to `smtp.gmail.com`, port 587, in `application.properties`.
 
 To send real emails, turn on 2-Step Verification for the Gmail account, create an [app password](https://support.google.com/accounts/answer/185833), and put it in `MAIL_PASSWORD`. The normal Gmail password does not work.
 
@@ -285,19 +285,20 @@ The frontend runs at `http://localhost:3000`.
 
 ### 6. Create the First Admin
 
-Everyone who registers gets the STUDENT role and waits for the approval of an admin, and a new database has no admin. To create the first one:
+There is no sign-up page, and a new database has no admin. To create the first one:
 
-1. Register at `http://localhost:3000/register`.
-2. Enter the code from your email, or from the backend log if email is not set up.
-3. In the Supabase SQL Editor, change the role of that one account and approve it:
+1. In the Supabase SQL Editor, add the account:
 
    ```sql
-   UPDATE users SET role = 'ADMIN', approved = TRUE WHERE email = '<your-email-in-lowercase>';
+   INSERT INTO users (email, password_hash, role, email_verified)
+   VALUES ('<your-email-in-lowercase>', 'not set', 'ADMIN', TRUE);
    ```
 
+2. Open `http://localhost:3000/forgot-password` and enter that email.
+3. Enter the code from your email, or from the backend log if email is not set up, and choose a password.
 4. Sign in.
 
-After that, the admin can add other users on the People page, and approve the people who registered by themselves.
+After that, the admin adds all other users on the Users page, each with a first password.
 
 ### 7. Set Up Course Offerings
 
@@ -307,7 +308,7 @@ Students enroll in a course offering, not directly in a course. An offering is o
 2. Courses
 3. Programs with their curriculum, then batches, if you use them. Every batch belongs to a program.
 4. Terms
-5. Teachers, as users with the TEACHER role on the People page
+5. Teachers, as users with the TEACHER role on the Users page
 6. Offerings, one by one or for a whole semester of a batch from the curriculum
 7. Enrollments, for one student or for a whole batch
 

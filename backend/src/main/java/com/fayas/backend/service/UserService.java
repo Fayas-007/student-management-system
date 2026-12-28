@@ -2,7 +2,6 @@ package com.fayas.backend.service;
 
 import org.springframework.data.domain.Page;
 import java.util.HashMap;
-import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import com.fayas.backend.dto.response.PageResponse;
 import com.fayas.backend.dto.request.PageParams;
@@ -24,6 +23,7 @@ import com.fayas.backend.repository.DepartmentRepository;
 import com.fayas.backend.repository.EnrollmentRepository;
 import com.fayas.backend.repository.StudentRepository;
 import com.fayas.backend.repository.UserRepository;
+import com.fayas.backend.validation.PasswordRules;
 
 @Service
 public class UserService {
@@ -131,12 +131,7 @@ public class UserService {
                     HttpStatus.BAD_REQUEST, "Password is required");
         }
 
-        if (request.getPassword().length() < 8) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
-        }
-
-        requireBcryptLength(request.getPassword());
+        PasswordRules.check(request.getPassword(), request.getEmail().trim());
 
         String email = request.getEmail()
                 .trim()
@@ -144,7 +139,7 @@ public class UserService {
 
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Email already exists");
+                    HttpStatus.CONFLICT, "Someone already uses this email");
         }
 
         String role = normalizeRole(request.getRole());
@@ -155,6 +150,9 @@ public class UserService {
         user.setPasswordHash(
                 passwordEncoder.encode(request.getPassword()));
         user.setRole(role);
+        // The office knows this person and hands over the first password, so no
+        // code is sent to the email address.
+        user.setEmailVerified(true);
 
         User savedUser = userRepository.save(user);
 
@@ -224,7 +222,7 @@ public class UserService {
 
             if (userRepository.findByEmail(newEmail).isPresent()) {
                 throw new ResponseStatusException(
-                        HttpStatus.CONFLICT, "Email already exists");
+                        HttpStatus.CONFLICT, "Someone already uses this email");
             }
 
             user.setEmail(newEmail);
@@ -242,16 +240,13 @@ public class UserService {
         if (request.getPassword() != null
                 && !request.getPassword().isBlank()) {
 
-            if (request.getPassword().length() < 8) {
-                throw new ResponseStatusException(
-                        HttpStatus.BAD_REQUEST, "Password must be at least 8 characters.");
-            }
-
-            requireBcryptLength(request.getPassword());
+            PasswordRules.check(request.getPassword(), newEmail);
 
             user.setPasswordHash(
                     passwordEncoder.encode(
                             request.getPassword()));
+            // The office hands it over, like the first one.
+            user.setEmailVerified(true);
         }
 
         User savedUser = userRepository.save(user);
@@ -389,14 +384,14 @@ public class UserService {
         workGuard.requireNoWorkOfStudent(student.getId(), action);
     }
 
-    // BCrypt fails above 72 bytes. A Sinhala or Tamil letter has 3 bytes, so
-    // counting the characters is not enough.
-    private static void requireBcryptLength(String password) {
+    // A name that was not sent is kept, but nobody can take a name away.
+    private static String requireName(String name, String what) {
 
-        if (password.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Password is too long.");
+        if (name == null || name.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, what + " is required");
         }
+
+        return name.trim();
     }
 
     // =========================
@@ -406,25 +401,28 @@ public class UserService {
             User user,
             UserRequest request) {
 
-        Student student = new Student();
+        // The student can be in the list already, without an account.
+        Student student = studentRepository.findByEmail(user.getEmail())
+                .filter(s -> s.getUser() == null)
+                .orElseGet(Student::new);
 
         student.setUser(user);
 
-        student.setFirstName(
-                request.getFirstName() != null
-                        ? request.getFirstName()
-                        : "");
-
-        student.setLastName(
-                request.getLastName() != null
-                        ? request.getLastName()
-                        : "");
+        student.setFirstName(requireName(request.getFirstName(), "First name"));
+        student.setLastName(requireName(request.getLastName(), "Last name"));
 
         student.setEmail(user.getEmail());
 
-        student.setPhone(request.getPhone());
-        student.setDateOfBirth(request.getDateOfBirth());
-        student.setAddress(request.getAddress());
+        // Not filled in = keep what the student list has.
+        if (request.getPhone() != null && !request.getPhone().isBlank()) {
+            student.setPhone(request.getPhone().trim());
+        }
+        if (request.getDateOfBirth() != null && request.getDateOfBirth().isPresent()) {
+            student.setDateOfBirth(request.getDateOfBirth().get());
+        }
+        if (request.getAddress() != null && !request.getAddress().isBlank()) {
+            student.setAddress(request.getAddress().trim());
+        }
 
         studentRepository.save(student);
     }
@@ -437,23 +435,23 @@ public class UserService {
             UserRequest request) {
 
         if (request.getFirstName() != null) {
-            student.setFirstName(request.getFirstName());
+            student.setFirstName(requireName(request.getFirstName(), "First name"));
         }
 
         if (request.getLastName() != null) {
-            student.setLastName(request.getLastName());
+            student.setLastName(requireName(request.getLastName(), "Last name"));
         }
 
         if (request.getPhone() != null) {
-            student.setPhone(request.getPhone());
+            student.setPhone(blankToNull(request.getPhone()));
         }
 
         if (request.getDateOfBirth() != null) {
-            student.setDateOfBirth(request.getDateOfBirth());
+            student.setDateOfBirth(request.getDateOfBirth().orElse(null));
         }
 
         if (request.getAddress() != null) {
-            student.setAddress(request.getAddress());
+            student.setAddress(blankToNull(request.getAddress()));
         }
 
         student.setEmail(student.getUser().getEmail());

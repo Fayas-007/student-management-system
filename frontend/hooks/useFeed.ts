@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { errorMessage } from "@/lib/errors";
 import type { Feed } from "@/lib/notifications";
 
-// A newest-first list that grows with "Show older". Wrap `load` in useCallback, or
+// A newest-first list that grows with "Show more". Wrap `load` in useCallback, or
 // define it outside the component.
 export function useFeed<T extends { id: number }>(
   load: (before?: number) => Promise<Feed<T>>,

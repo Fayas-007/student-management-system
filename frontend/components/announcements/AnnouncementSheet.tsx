@@ -1,17 +1,13 @@
 "use client";
 
-import { useState } from "react";
-import { Alert } from "@/components/ui/Alert";
-import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
+import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select, Textarea } from "@/components/ui/Input";
-import { Sheet } from "@/components/ui/Modal";
 import { useForm } from "@/hooks/useForm";
 import { api } from "@/lib/api";
-import { errorMessage } from "@/lib/errors";
 import type { Announcement } from "@/lib/notifications";
 import type { Offering } from "@/lib/types";
-import { required } from "@/lib/validate";
+import { required, titleProblem } from "@/lib/validate";
 
 export type Audiences = {
   everyone: boolean;
@@ -34,71 +30,46 @@ export function AnnouncementSheet({
   editing?: Announcement;
   onSaved: (saved: Announcement) => void;
 }) {
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-
   // audience: "everyone", "offering:12" or "batch:3".
   const form = useForm(
     { audience: "", title: editing?.title ?? "", body: editing?.body ?? "" },
     (v) => ({
       audience: editing ? undefined : required(v.audience, "Choose who it is for."),
-      title: required(v.title, "Enter a title."),
+      title: titleProblem(v.title, "Enter a title."),
       body: required(v.body, "Write the message."),
     })
   );
 
-  async function submit(element: HTMLFormElement) {
-    if (!form.check(element)) return;
-
-    const { audience, title, body } = form.values;
+  async function submit() {
+    const { audience } = form.values;
     const [kind, id] = audience.split(":");
+    const text = { title: form.values.title.trim(), body: form.values.body.trim() };
 
-    setSaving(true);
-    setError("");
-
-    try {
-      const saved = editing
-        ? await api<Announcement>(`/api/announcements/${editing.id}`, {
-            method: "PUT",
-            body: JSON.stringify({ title, body }),
-          })
+    onSaved(
+      editing
+        ? await api<Announcement>(`/api/announcements/${editing.id}`, { method: "PUT", body: JSON.stringify(text) })
         : await api<Announcement>("/api/announcements", {
             method: "POST",
             body: JSON.stringify({
-              title,
-              body,
+              ...text,
               offeringId: kind === "offering" ? Number(id) : null,
               batchId: kind === "batch" ? Number(id) : null,
             }),
-          });
-
-      onSaved(saved);
-      onClose();
-    } catch (e) {
-      setError(errorMessage(e, "The announcement could not be saved."));
-    }
-
-    setSaving(false);
+          })
+    );
   }
 
   return (
-    <Sheet
+    <FormSheet
       open={open}
       onClose={onClose}
       title={editing ? "Edit announcement" : "New announcement"}
       description={editing ? `For: ${editing.audience}` : undefined}
-      onSubmit={submit}
-      footer={
-        <>
-          <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" type="submit" loading={saving}>
-            {editing ? "Save" : "Post announcement"}
-          </Button>
-        </>
-      }
+      submitLabel={editing ? "Save" : "Post announcement"}
+      check={form.check}
+      changed={form.changed}
+      save={submit}
     >
-      {error && <Alert>{error}</Alert>}
-
       {audiences && (
         <Field label="Who is it for?" error={form.errors.audience}>
           <Select {...form.text("audience")}>
@@ -132,6 +103,6 @@ export function AnnouncementSheet({
       <Field label="Message" error={form.errors.body}>
         <Textarea {...form.text("body")} rows={8} maxLength={10000} />
       </Field>
-    </Sheet>
+    </FormSheet>
   );
 }

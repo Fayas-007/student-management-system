@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, Building2, CalendarOff, Pencil, Plus, Presentation, Trash2 } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback } from "react";
 import { CourseSheet } from "@/components/courses/CourseSheet";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +11,6 @@ import { SearchField } from "@/components/ui/Input";
 import { ConfirmDialog } from "@/components/ui/Modal";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { type Stat, Stats } from "@/components/ui/Stats";
 import { TextLink } from "@/components/ui/TextLink";
 import { useToast } from "@/components/ui/Toast";
 import { Toolbar } from "@/components/ui/Toolbar";
@@ -23,19 +22,18 @@ import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { read } from "@/lib/api";
 import { count } from "@/lib/labels";
 import { remove } from "@/lib/save";
-import { countOf, offeringNumbers } from "@/lib/stats";
 import type { Course, Department, Offering } from "@/lib/types";
 
 const loadDepartments = () => read<Department[]>("/api/departments");
 
 // Teachers get only their own offerings, so "running" means "taught by you" for them.
-async function loadNumbers() {
-  const [all, offerings] = await Promise.all([countOf("/api/courses"), read<Offering[]>("/api/offerings")]);
+async function loadRunning() {
+  const offerings = await read<Offering[]>("/api/offerings");
   const running = new Map<number, number>();
   for (const o of offerings) {
     if (o.status === "OPEN") running.set(o.courseId, (running.get(o.courseId) ?? 0) + 1);
   }
-  return { all, open: offeringNumbers(offerings).open, running };
+  return running;
 }
 
 export default function CoursesPage() {
@@ -48,36 +46,15 @@ export default function CoursesPage() {
     defaultSort: { key: "code" },
   });
   const departments = useLoad(loadDepartments);
-  const { data: numbers, ...stats } = useLoad(loadNumbers);
+  const running = useLoad(loadRunning);
   const editor = useSheet<Course>();
   const deleter = useSheet<Course>();
 
   function changed() {
     void courses.reload();
-    void stats.reload();
+    void running.reload();
   }
 
-  const items: Stat[] = [
-    { icon: BookOpen, tone: "teal", label: "Courses", value: numbers?.all, href: "/dashboard/courses" },
-    {
-      icon: Presentation,
-      tone: "teal",
-      label: admin ? "Running now" : "You teach now",
-      value: numbers?.running.size,
-      part: numbers && admin ? { value: numbers.running.size, max: numbers.all } : undefined,
-      href: "/dashboard/offerings?status=OPEN",
-    },
-    admin
-      ? { icon: CalendarOff, tone: "orange", label: "Not running", value: numbers && numbers.all - numbers.running.size }
-      : { icon: CalendarOff, tone: "orange", label: "Open offerings", value: numbers?.open },
-    {
-      icon: Building2,
-      tone: "slate",
-      label: "Departments",
-      value: departments.data?.length,
-      href: admin ? "/dashboard/departments" : undefined,
-    },
-  ];
   const departmentName = (id: number | null) => departments.data?.find((d) => d.id === id)?.name;
 
   return (
@@ -95,8 +72,6 @@ export default function CoursesPage() {
           )
         }
       />
-
-      <Stats items={items} failed={Boolean(stats.error || departments.error)} />
 
       <Toolbar>
         <SearchField label="Search code or name" value={filters.search} onChange={(search) => setFilters({ search })} />
@@ -126,8 +101,8 @@ export default function CoursesPage() {
             key: "running",
             header: admin ? "Running now" : "You teach",
             cell: (c) => {
-              if (!numbers) return null;
-              const open = numbers.running.get(c.id);
+              if (!running.data) return null;
+              const open = running.data.get(c.id);
               if (!open) return <span className="text-muted">No</span>;
               return (
                 <TextLink href={`/dashboard/offerings?status=OPEN&search=${encodeURIComponent(c.code)}`}>

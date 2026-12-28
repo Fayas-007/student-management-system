@@ -1,5 +1,7 @@
 package com.fayas.backend.exception;
 
+import java.util.Objects;
+import tools.jackson.core.JacksonException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.validation.FieldError;
 import java.sql.SQLException;
@@ -57,7 +59,8 @@ public class GlobalExceptionHandler {
                 .getFieldErrors()
                 .stream()
                 .map(this::describe)
-                .collect(Collectors.joining(", "));
+                .distinct()
+                .collect(Collectors.joining(". "));
 
         return build(HttpStatus.BAD_REQUEST, message);
     }
@@ -67,14 +70,24 @@ public class GlobalExceptionHandler {
     private String describe(FieldError e) {
 
         if (e.isBindingFailure()) {
-            return e.getField() + " has the wrong format";
+            return label(e.getField()) + " has the wrong format";
         }
 
         String message = String.valueOf(e.getDefaultMessage());
 
         return Character.isUpperCase(message.charAt(0))
                 ? message
-                : e.getField() + ": " + message;
+                : label(e.getField()) + " " + message;
+    }
+
+    // "details.maxMarks" -> "Max marks"
+    private static String label(String field) {
+
+        String words = field.substring(field.lastIndexOf('.') + 1)
+                .replaceAll("([a-z])([A-Z])", "$1 $2")
+                .toLowerCase();
+
+        return Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }
 
     // A letter where a number belongs, e.g. /api/students/abc -> 400
@@ -82,7 +95,7 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleTypeMismatch(
             MethodArgumentTypeMismatchException ex) {
 
-        return build(HttpStatus.BAD_REQUEST, ex.getName() + " has the wrong format");
+        return build(HttpStatus.BAD_REQUEST, label(ex.getName()) + " has the wrong format");
     }
 
     // Broken or missing JSON body -> 400
@@ -90,11 +103,27 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleUnreadable(
             HttpMessageNotReadableException ex) {
 
-        return build(HttpStatus.BAD_REQUEST, "Malformed request body");
+        // One value has the wrong type, such as 31 February: say which one.
+        if (ex.getCause() instanceof JacksonException json) {
+
+            String field = json.getPath().stream()
+                    .map(JacksonException.Reference::getPropertyName)
+                    .filter(Objects::nonNull)
+                    .reduce((first, last) -> last)
+                    .orElse(null);
+
+            if (field != null) {
+                return build(HttpStatus.BAD_REQUEST, label(field) + " has the wrong format");
+            }
+        }
+
+        return build(HttpStatus.BAD_REQUEST, "The request could not be read");
     }
 
     // PostgreSQL error code for a foreign key violation
     private static final String FOREIGN_KEY_VIOLATION = "23503";
+    // A character that PostgreSQL cannot store, such as an invisible zero byte
+    private static final String BAD_CHARACTER = "22021";
 
     // Foreign key hit (e.g. deleting a department that has courses), or
     // unique constraint hit (e.g. two people register the same email at once)
@@ -110,6 +139,15 @@ public class GlobalExceptionHandler {
             return build(
                     HttpStatus.CONFLICT,
                     "This record is linked to other records. Remove those links first."
+            );
+        }
+
+        if (ex.getMostSpecificCause() instanceof SQLException sql
+                && BAD_CHARACTER.equals(sql.getSQLState())) {
+
+            return build(
+                    HttpStatus.BAD_REQUEST,
+                    "The text has a character that cannot be saved. Type it again."
             );
         }
 

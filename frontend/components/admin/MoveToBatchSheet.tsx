@@ -34,6 +34,7 @@ export function MoveToBatchSheet({
       submitLabel={`Move ${students}`}
       saved={`${students} moved`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         await api(`/api/batches/${form.values.batchId}/students`, {
           method: "PUT",

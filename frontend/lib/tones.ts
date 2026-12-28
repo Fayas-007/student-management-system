@@ -1,7 +1,8 @@
 // One colour for each area of the site, so that an icon already says what a thing is about:
 // teal for courses, blue for people, orange for assignments, violet for results,
 // rose for announcements, slate for the structure of the institute.
-export type AreaTone = "teal" | "blue" | "violet" | "orange" | "rose" | "slate";
+// Gold is not an area: it marks the one thing that should stand out.
+export type AreaTone = "teal" | "blue" | "violet" | "orange" | "rose" | "slate" | "gold";
 
 // The dark theme is calm: there the areas are grey, and only the open page has the accent.
 function inDark(classes: Record<AreaTone, string>, dark: string) {
@@ -18,6 +19,7 @@ const quiet: Record<AreaTone, string> = {
   orange: "bg-orange-soft text-orange",
   rose: "bg-rose-soft text-rose",
   slate: "bg-slate-soft text-slate",
+  gold: "bg-gold-soft text-gold-strong",
 };
 
 // A small tile behind an icon
@@ -36,6 +38,7 @@ export const soft = inDark(
     orange: "bg-orange-soft",
     rose: "bg-rose-soft",
     slate: "bg-slate-soft",
+    gold: "bg-gold-soft",
   },
   "dark:bg-transparent"
 );
@@ -48,6 +51,7 @@ export const dot: Record<AreaTone, string> = {
   orange: "bg-orange text-on-accent",
   rose: "bg-rose text-on-accent",
   slate: "bg-slate text-on-accent",
+  gold: "bg-gold text-on-gold",
 };
 
 // A strong tile
@@ -63,6 +67,7 @@ export const cover: Record<AreaTone, string> = {
   orange: "bg-cover-orange",
   rose: "bg-cover-rose",
   slate: "bg-cover-slate",
+  gold: "bg-gold-strong",
 };
 
 // For the lines of a chart: they take the text colour.
@@ -73,6 +78,7 @@ export const text: Record<AreaTone, string> = {
   orange: "text-orange",
   rose: "text-rose",
   slate: "text-slate",
+  gold: "text-gold-strong",
 };
 
 const covers: AreaTone[] = ["teal", "blue", "violet", "orange", "rose"];

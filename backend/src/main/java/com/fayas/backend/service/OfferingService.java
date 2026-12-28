@@ -6,6 +6,8 @@ import com.fayas.backend.repository.IdCount;
 import com.fayas.backend.dto.response.PageResponse;
 import com.fayas.backend.dto.request.PageParams;
 import java.time.LocalDate;
+import java.util.Locale;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -49,6 +51,8 @@ import com.fayas.backend.repository.UserRepository;
 
 @Service
 public class OfferingService {
+
+    private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH);
 
     private final CourseOfferingRepository offeringRepository;
     private final CourseRepository courseRepository;
@@ -367,6 +371,28 @@ public class OfferingService {
 
         if (!end.isAfter(start)) {
             throw badRequest("End date must be after the start date");
+        }
+
+        // An offering from before this rule can still be edited, if its dates and term stay.
+        boolean moved = !Objects.equals(o.getStartDate(), start)
+                || !Objects.equals(o.getEndDate(), end)
+                || !Objects.equals(o.getTerm() == null ? null : o.getTerm().getId(), term.getId());
+
+        if (moved && (start.isBefore(term.getStartDate()) || end.isAfter(term.getEndDate()))) {
+            throw badRequest("The dates must be inside the term, " + DAY.format(term.getStartDate())
+                    + " to " + DAY.format(term.getEndDate()));
+        }
+
+        // Fewer places than students would show "12 of 10 places".
+        if (o.getId() != null && r.capacity() != null
+                && !r.capacity().equals(o.getCapacity())) {
+
+            long enrolled = enrollmentRepository.countByOfferingId(o.getId());
+
+            if (r.capacity() < enrolled) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "This offering already has " + enrolled + " students, so it needs at least that many places.");
+            }
         }
 
         Long batchId = batch == null ? null : batch.getId();

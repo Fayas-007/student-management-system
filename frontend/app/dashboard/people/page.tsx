@@ -1,8 +1,9 @@
 "use client";
 
-import { GraduationCap, Pencil, Plus, Presentation, ShieldCheck, Trash2, UserCheck, Users, UserX } from "lucide-react";
+import { Pencil, Plus, Trash2, UserCheck, UserX } from "lucide-react";
 import { useCallback } from "react";
 import { PersonSheet } from "@/components/admin/PersonSheet";
+import { UserShare } from "@/components/admin/UserShare";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { PersonCell } from "@/components/ui/Cells";
@@ -10,9 +11,9 @@ import { DataTable } from "@/components/ui/DataTable";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { useToast } from "@/components/ui/Toast";
 import { Toolbar } from "@/components/ui/Toolbar";
 import { useLoad } from "@/hooks/useLoad";
@@ -34,8 +35,8 @@ const states = [
 const roles = Object.entries(roleLabels).map(([value, label]) => ({ value, label }));
 
 async function loadNumbers() {
-  const { waitingAccounts: waiting, accounts: all, students, teachers, admins } = await loadStats();
-  return { waiting, all, students, teachers, admins };
+  const { waitingAccounts: waiting, students, teachers, admins } = await loadStats();
+  return { waiting, students, teachers, admins };
 }
 
 export default function PeoplePage() {
@@ -64,34 +65,23 @@ export default function PeoplePage() {
   return (
     <>
       <PageHeader
-        title="People"
+        title="Users"
         count={people.total}
         description="Everyone who can sign in: students, teachers and administrators."
         actions={
           <Button variant="primary" onClick={() => editor.show()}>
             <Plus aria-hidden className="size-4" />
-            Add person
+            Add user
           </Button>
         }
       />
 
-      <Stats
-        failed={Boolean(stats.error)}
-        items={[
-          { icon: Users, tone: "teal", label: "Everyone", value: numbers?.all, href: "/dashboard/people" },
-          { icon: GraduationCap, tone: "blue", label: "Students", value: numbers?.students, href: "/dashboard/people?role=STUDENT" },
-          { icon: Presentation, tone: "violet", label: "Teachers", value: numbers?.teachers, href: "/dashboard/people?role=TEACHER" },
-          { icon: ShieldCheck, tone: "orange", label: "Administrators", value: numbers?.admins, href: "/dashboard/people?role=ADMIN" },
-        ]}
-      />
+      {numbers && <UserShare numbers={numbers} role={filters.role} />}
 
       {Boolean(numbers?.waiting) && filters.state !== "waiting" && (
-        <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-panel bg-warn-soft py-2 pr-2 pl-4 text-sm text-warn">
-          <span className="mr-auto font-medium">
-            {count(numbers!.waiting, "new account waits", "new accounts wait")} for your approval.
-          </span>
-          <Button onClick={() => setFilters({ search: "", role: "", state: "waiting" })}>Show</Button>
-        </div>
+        <Notice action={<Button onClick={() => setFilters({ search: "", role: "", state: "waiting" })}>Show</Button>}>
+          {count(numbers!.waiting, "new account waits", "new accounts wait")} for your approval.
+        </Notice>
       )}
 
       <Toolbar>
@@ -101,7 +91,7 @@ export default function PeoplePage() {
       </Toolbar>
 
       <DataTable
-        label="People"
+        label="Users"
         {...people.table}
         rowKey={(user) => user.id}
         rowName={name}
@@ -157,11 +147,11 @@ export default function PeoplePage() {
         ]}
         empty={
           filters.state === "waiting" && !filters.search && !filters.role ? (
-            <EmptyState title="Nobody is waiting">New people who make their own account show up here.</EmptyState>
+            <EmptyState title="Nobody is waiting">No account needs your approval.</EmptyState>
           ) : people.filtered ? (
             <EmptyState title="Nobody matches">Try another name, or clear the filters.</EmptyState>
           ) : (
-            <EmptyState title="No people yet">Add the first teacher or student.</EmptyState>
+            <EmptyState title="No users yet">Add the first teacher or student.</EmptyState>
           )
         }
       />
@@ -188,14 +178,14 @@ export default function PeoplePage() {
         }}
       >
         {approver.item?.email} gets into the portal as {approver.item && roleLabels[approver.item.role].toLowerCase()}.
-        Approve only someone you know. For another role, edit the person first.
+        Approve only someone you know. For another role, edit the user first.
       </ConfirmDialog>
 
       <ConfirmDialog
         open={deleter.open}
         onClose={deleter.close}
         title={`${refusing ? "Refuse" : "Delete"} ${deleter.item ? name(deleter.item) : ""}?`}
-        confirmLabel={refusing ? "Refuse account" : "Delete person"}
+        confirmLabel={refusing ? "Refuse account" : "Delete user"}
         onConfirm={async () => {
           await remove(`/api/users/${deleter.item!.id}`);
           toast(`${name(deleter.item!)} ${refusing ? "refused" : "deleted"}`);
@@ -203,7 +193,7 @@ export default function PeoplePage() {
         }}
       >
         {refusing
-          ? "The request is removed. This person can ask again later."
+          ? "The account is removed. You can still add this user yourself later."
           : "The account and the profile are removed. This can't be undone."}
       </ConfirmDialog>
     </>

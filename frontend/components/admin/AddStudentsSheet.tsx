@@ -93,7 +93,7 @@ export function AddStudentsSheet({
       {!students.data && !students.error && <Skeleton className="h-40 w-full" />}
       {students.data && found.length === 0 && (
         <p className="text-sm text-muted">
-          {search ? "Nobody matches." : "Every student is already in this batch. Add people on the People page first."}
+          {search ? "Nobody matches." : "Every student is already in this batch. Add new students on the Users page first."}
         </p>
       )}
       <ul className="divide-y divide-line">

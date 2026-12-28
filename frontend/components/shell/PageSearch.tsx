@@ -62,7 +62,7 @@ export function PageSearch({ role }: { role: Role }) {
           ...commands,
           ...records.map(({ href, ...record }) => ({ ...record, id: href, run: () => router.push(href) })),
         ]}
-        placeholder={role === "STUDENT" ? "Find a page or a course" : "Find a page, a person or a course"}
+        placeholder={role === "STUDENT" ? "Find a page or a course" : "Find a page, a user or a course"}
       />
     </>
   );

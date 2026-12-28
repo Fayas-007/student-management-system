@@ -1,6 +1,9 @@
 package com.fayas.backend.dto.request;
 
-import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.NotBlank;
 
-public record EmailRequest(@NotBlank @Email String email) {}
+import com.fayas.backend.validation.Rules;
+
+public record EmailRequest(@NotBlank(message = "Enter the email address")
+        @Pattern(regexp = Rules.EMAIL, message = Rules.EMAIL_MESSAGE) String email) {}

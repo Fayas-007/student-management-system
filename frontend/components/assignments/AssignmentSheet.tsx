@@ -8,11 +8,20 @@ import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { assignmentBody } from "@/lib/assignments";
-import { splitDateTime } from "@/lib/format";
+import { joinDateTime, splitDateTime, today } from "@/lib/format";
 import { offeringDetail, offeringLabel } from "@/lib/labels";
 import { save } from "@/lib/save";
 import type { Assignment, Offering } from "@/lib/types";
-import { decimal, required } from "@/lib/validate";
+import { decimal, required, titleProblem } from "@/lib/validate";
+import { yearsLater } from "@/lib/validateDates";
+
+function dueProblem(day: string, clock: string, isNew: boolean) {
+  if (!parseDay(day)) return "Enter a date like 9 Jan 2026.";
+  if (isNew && clock && new Date(joinDateTime(day, clock)) <= new Date()) return "This time has passed. Choose a later one.";
+  return day > yearsLater(today(), 2) || day < yearsLater(today(), -2)
+    ? "This is more than 2 years away. Check the year."
+    : undefined;
+}
 
 export function AssignmentSheet({
   open,
@@ -46,8 +55,8 @@ export function AssignmentSheet({
     },
     (v) => ({
       offeringId: required(v.offeringId, "Choose a course."),
-      title: required(v.title, "Enter a title."),
-      day: parseDay(v.day) ? undefined : "Enter a date like 9 Jan 2026.",
+      title: titleProblem(v.title, "Enter a title."),
+      day: due && v.day === due.day && v.clock === due.clock ? undefined : dueProblem(v.day, v.clock, !assignment),
       clock: required(v.clock, "Enter a time."),
       maxMarks: decimal(v.maxMarks, 1, 9999),
       weightPercent: decimal(v.weightPercent, 0, 100),
@@ -61,8 +70,9 @@ export function AssignmentSheet({
       title={assignment ? "Edit assignment" : "New assignment"}
       description={assignment && `${assignment.courseCode} ${assignment.courseName}, ${assignment.termName}`}
       submitLabel={assignment ? "Save" : "Create assignment"}
-      saved={assignment ? "Changes saved" : "Assignment created"}
+      saved={`${form.values.title.trim()} was ${assignment ? "saved" : form.values.status === "DRAFT" ? "saved as a draft" : "published"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const body = assignmentBody(form.values);
         onSaved(

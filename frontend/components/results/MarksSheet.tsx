@@ -42,7 +42,11 @@ export function MarksSheet({
   const [leaving, setLeaving] = useState(false);
 
   const line = (row: StudentMark) => typed[row.studentId] ?? lineOf(row);
-  const problem = (row: StudentMark) => (line(row).marks.trim() ? decimal(line(row).marks, 0, exam.maxMarks) : undefined);
+  const problem = (row: StudentMark) => {
+    const { marks, remarks } = line(row);
+    if (marks.trim()) return decimal(marks, 0, exam.maxMarks);
+    return remarks.trim() ? "Enter the marks too. Use 0 for an absent student." : undefined;
+  };
 
   // Only changed lines are sent, so that two teachers do not overwrite each other.
   const changed = (students.data ?? []).filter((row) => {

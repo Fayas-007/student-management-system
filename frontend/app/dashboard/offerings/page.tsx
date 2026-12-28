@@ -1,6 +1,6 @@
 "use client";
 
-import { Armchair, Layers, Pencil, Plus, Presentation, Trash2, UserX, Users } from "lucide-react";
+import { Layers, Pencil, Plus, Trash2 } from "lucide-react";
 import { useCallback } from "react";
 import { CurriculumOfferingsSheet } from "@/components/admin/CurriculumOfferingsSheet";
 import { type OfferingChoices, OfferingSheet } from "@/components/offerings/OfferingSheet";
@@ -10,9 +10,9 @@ import { DataTable } from "@/components/ui/DataTable";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { Notice } from "@/components/ui/Notice";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { type Stat, Stats } from "@/components/ui/Stats";
 import { StatusBadge } from "@/components/ui/StatusBadge";
 import { useToast } from "@/components/ui/Toast";
 import { Toolbar } from "@/components/ui/Toolbar";
@@ -59,25 +59,6 @@ export default function OfferingsPage() {
     void stats.reload();
   }
 
-  const open: Stat = {
-    icon: Presentation,
-    tone: "teal",
-    label: "Open",
-    value: numbers?.open,
-    detail: numbers && `${numbers.closed} closed`,
-    href: "/dashboard/offerings?status=OPEN",
-  };
-  const places: Stat = {
-    icon: Armchair,
-    tone: "violet",
-    label: "Places taken",
-    // No course has a highest number of students
-    value: numbers?.places === 0 ? "No limit" : numbers?.taken,
-    part: numbers && { value: numbers.taken, max: numbers.places },
-    detail: numbers && (numbers.places === 0 ? "in open courses" : `of ${numbers.places} in open courses`),
-  };
-  const empty: Stat = { icon: Users, tone: "blue", label: "Open with no students", value: numbers?.noStudents, warn: true };
-
   return (
     <>
       <PageHeader
@@ -100,26 +81,11 @@ export default function OfferingsPage() {
         }
       />
 
-      <Stats
-        failed={Boolean(stats.error)}
-        items={
-          admin
-            ? [
-                open,
-                places,
-                empty,
-                {
-                  icon: UserX,
-                  tone: "rose",
-                  label: "Open with no teacher",
-                  value: numbers?.noTeacher,
-                  href: "/dashboard/offerings?teacher=none&status=OPEN",
-                  warn: true,
-                },
-              ]
-            : [open, places, empty, { icon: Layers, tone: "violet", label: "Batches you teach", value: numbers?.batches }]
-        }
-      />
+      {admin && Boolean(numbers?.noTeacher) && filters.teacher !== "none" && (
+        <Notice action={<Button onClick={() => setFilters({ search: "", term: "", batch: "", teacher: "none", status: "OPEN" })}>Show</Button>}>
+          {count(numbers!.noTeacher, "open course has", "open courses have")} no teacher.
+        </Notice>
+      )}
 
       <Toolbar>
         <SearchField label="Search course" value={filters.search} onChange={(search) => setFilters({ search })} />

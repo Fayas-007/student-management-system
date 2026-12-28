@@ -160,9 +160,9 @@ public class StudentService {
                 student.setFirstName(request.firstName().trim());
                 student.setLastName(request.lastName().trim());
                 student.setEmail(request.email().trim().toLowerCase());
-                student.setPhone(request.phone());
+                student.setPhone(blankToNull(request.phone()));
                 student.setDateOfBirth(request.dateOfBirth());
-                student.setAddress(request.address());
+                student.setAddress(blankToNull(request.address()));
 
                 Student savedStudent = studentRepository.save(student);
 
@@ -263,6 +263,10 @@ public class StudentService {
                 return batchRepository.findById(id)
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND, "Batch not found"));
+        }
+
+        private static String blankToNull(String value) {
+                return value == null || value.isBlank() ? null : value.trim();
         }
 
         // ============================================================

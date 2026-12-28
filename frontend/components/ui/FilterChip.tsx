@@ -39,7 +39,7 @@ export function FilterChip({
           )}
         >
           {selected ? `${label}: ${selected.label}` : label}
-          <ChevronDown aria-hidden className="size-4" />
+          <ChevronDown aria-hidden className="size-4 transition-[translate] duration-200 [button:hover>&]:translate-y-0.5" />
         </button>
       )}
     />

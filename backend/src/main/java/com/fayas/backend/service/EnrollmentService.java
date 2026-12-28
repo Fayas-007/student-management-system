@@ -27,6 +27,8 @@ import com.fayas.backend.repository.UserRepository;
 import com.fayas.backend.entity.Batch;
 import com.fayas.backend.entity.CourseOffering;
 import com.fayas.backend.repository.CourseOfferingRepository;
+import com.fayas.backend.entity.GradeScale;
+import com.fayas.backend.repository.GradeScaleRepository;
 
 @Service
 public class EnrollmentService {
@@ -36,19 +38,22 @@ public class EnrollmentService {
         private final UserRepository userRepository;
         private final CourseOfferingRepository offeringRepository;
         private final FinalResultRepository finalResultRepository;
+        private final GradeScaleRepository gradeScaleRepository;
 
         public EnrollmentService(
                         EnrollmentRepository enrollmentRepository,
                         StudentRepository studentRepository,
                         UserRepository userRepository,
                         CourseOfferingRepository offeringRepository,
-                        FinalResultRepository finalResultRepository) {
+                        FinalResultRepository finalResultRepository,
+                        GradeScaleRepository gradeScaleRepository) {
 
                 this.enrollmentRepository = enrollmentRepository;
                 this.studentRepository = studentRepository;
                 this.userRepository = userRepository;
                 this.offeringRepository = offeringRepository;
                 this.finalResultRepository = finalResultRepository;
+                this.gradeScaleRepository = gradeScaleRepository;
         }
 
         public List<EnrollmentResponse> getAllEnrollments() {
@@ -192,7 +197,7 @@ public class EnrollmentService {
                 enrollment.setStudent(student);
                 enrollment.setOffering(offering);
                 enrollment.setCourse(offering.getCourse());
-                enrollment.setGrade(request.getGrade());
+                enrollment.setGrade(checkedGrade(request.getGrade(), null));
 
                 return toResponse(enrollmentRepository.save(enrollment));
         }
@@ -236,9 +241,33 @@ public class EnrollmentService {
                 enrollment.setStudent(student);
                 enrollment.setOffering(offering);
                 enrollment.setCourse(offering.getCourse());
-                enrollment.setGrade(request.getGrade());
+                enrollment.setGrade(checkedGrade(request.getGrade(), enrollment.getGrade()));
 
                 return toResponse(enrollmentRepository.save(enrollment));
+        }
+
+        // Only grades of the grade scale. An older grade that is not in it can stay.
+        private String checkedGrade(String grade, String before) {
+
+                if (grade == null || grade.isBlank()) {
+                        return null;
+                }
+
+                if (grade.equals(before)) {
+                        return before;
+                }
+
+                String typed = grade.trim();
+                List<String> scale = gradeScaleRepository.findAllByOrderByMinPercentDesc().stream()
+                                .map(GradeScale::getGrade)
+                                .toList();
+
+                return scale.stream()
+                                .filter(typed::equalsIgnoreCase)
+                                .findFirst()
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.BAD_REQUEST,
+                                                "Choose a grade of the grade scale: " + String.join(", ", scale)));
         }
 
         private CourseOffering findOffering(Long offeringId) {

@@ -69,7 +69,7 @@ export function AssignmentTable({
             sort: (a) => a.title,
             cell: (a) => (
               <span className="flex items-center gap-3 py-1">
-                {showCourse ? <CourseCode code={a.courseCode} /> : <RowIcon icon={FileText} tone="orange" />}
+                {showCourse ? <CourseCode code={a.courseCode} /> : <RowIcon icon={FileText} />}
                 <span className="min-w-0">
                   <RowLink href={`/dashboard/assignments/${a.id}`}>{a.title}</RowLink>
                   <span className="block text-ui font-normal text-muted">

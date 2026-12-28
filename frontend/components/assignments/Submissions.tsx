@@ -1,13 +1,12 @@
 "use client";
 
-import { CircleCheck, Clock, GraduationCap, Inbox, PencilLine } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { PersonCell } from "@/components/ui/Cells";
 import { DataTable } from "@/components/ui/DataTable";
 import { Progress } from "@/components/ui/Progress";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { useSheet } from "@/hooks/useSheet";
 import { formatDateTime } from "@/lib/format";
 import { count } from "@/lib/labels";
@@ -38,36 +37,18 @@ export function Submissions({
   const marked = handed.length - queue.length;
 
   const graded = handed.filter((r) => r.submission.marks !== null);
+  const late = handed.filter((r) => r.submission.late).length;
   const average = graded.length ? sum(graded, (r) => r.submission.marks!) / graded.length : null;
 
   return (
     <>
-      <Stats
-        items={[
-          {
-            icon: Inbox,
-            tone: "blue",
-            label: "Handed in",
-            value: handed.length,
-            part: { value: handed.length, max: rows.length },
-            detail: `of ${count(rows.length, "student")}`,
-          },
-          { icon: PencilLine, tone: "violet", label: "Wait for marks", value: queue.length, warn: true },
-          { icon: Clock, tone: "rose", label: "Handed in late", value: handed.filter((r) => r.submission.late).length },
-          {
-            icon: CircleCheck,
-            tone: "teal",
-            label: "Average marks",
-            value: average === null ? "None yet" : Math.round(average * 10) / 10,
-            detail: average === null ? undefined : `out of ${maxMarks}`,
-          },
-        ]}
-      />
       {handed.length > 0 && (
         <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-panel border border-line bg-surface px-4 py-3">
           <div className="min-w-48 flex-1">
             <p className="text-sm">
-              {marked} of {handed.length} marked
+              {handed.length} of {count(rows.length, "student")} handed in
+              {late > 0 && `, ${late} late`}. {marked} marked
+              {average !== null && `, average ${Math.round(average * 10) / 10} out of ${maxMarks}`}.
             </p>
             <Progress value={marked} max={handed.length} label="Marked" className="mt-2" />
           </div>

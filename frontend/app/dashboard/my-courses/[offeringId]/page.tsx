@@ -1,6 +1,6 @@
 "use client";
 
-import { Award, BookOpen, CircleCheck, FileText, Info } from "lucide-react";
+import { Award, CircleCheck, FileText } from "lucide-react";
 import { useParams } from "next/navigation";
 import { useCallback } from "react";
 import { HomePanel, HomeRow, RowIcon } from "@/components/home/HomePanel";
@@ -13,6 +13,7 @@ import { read } from "@/lib/api";
 import { byDueDate, workState } from "@/lib/assignments";
 import { formatDate, formatDateTime } from "@/lib/format";
 import { count, examKinds, offeringLabel } from "@/lib/labels";
+import { subjectPhoto } from "@/lib/photos";
 import type { Assignment, Course, MyCourse, MyResults } from "@/lib/types";
 
 export default function MyCoursePage() {
@@ -45,13 +46,13 @@ export default function MyCoursePage() {
       {({ offering: o, course, grade, result, assignments, exams }) => (
         <>
           <PageHeader
-            code={o.courseCode}
+            photo={subjectPhoto(o.courseName)}
             title={offeringLabel(o)}
             description={`${o.termName}, ${o.teacherName ?? "no teacher yet"}`}
           />
           <WithSide
             side={
-              <Panel title="Details" icon={Info} tone="slate">
+              <Panel title="Details">
                 <Details
                   items={[
                     ["Teacher", o.teacherName ?? "No teacher yet"],
@@ -74,14 +75,12 @@ export default function MyCoursePage() {
           >
             <div className="space-y-6">
               {course.description && (
-                <Panel title="About this course" icon={BookOpen}>
+                <Panel title="About this course">
                   <p className="p-4 text-sm leading-6 whitespace-pre-wrap break-words">{course.description}</p>
                 </Panel>
               )}
               <HomePanel
                 title="Assignments"
-                icon={FileText}
-                tone="orange"
                 state={{ data: assignments, error: "", reload: state.reload }}
                 limit={50}
                 rowKey={(a) => a.id}
@@ -91,7 +90,7 @@ export default function MyCoursePage() {
                   const work = workState(a);
                   return (
                     <HomeRow
-                      start={<RowIcon icon={a.mySubmission ? CircleCheck : FileText} tone={a.mySubmission ? "teal" : "orange"} />}
+                      start={<RowIcon icon={a.mySubmission ? CircleCheck : FileText} />}
                       href={`/dashboard/assignments/${a.id}`}
                       title={a.title}
                       detail={`Due ${formatDateTime(a.dueAt)}, ${a.weightPercent}% of the final result`}
@@ -102,8 +101,6 @@ export default function MyCoursePage() {
               </HomePanel>
               <HomePanel
                 title="Exams and quizzes"
-                icon={Award}
-                tone="violet"
                 state={{ data: exams, error: "", reload: state.reload }}
                 limit={50}
                 rowKey={(e) => e.id}
@@ -111,7 +108,7 @@ export default function MyCoursePage() {
               >
                 {(e) => (
                   <HomeRow
-                    start={<RowIcon icon={Award} tone="violet" />}
+                    start={<RowIcon icon={Award} />}
                     href="/dashboard/results"
                     title={e.title}
                     detail={[

@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Field";
 import { Input, Textarea } from "@/components/ui/Input";
-import { Sheet } from "@/components/ui/Modal";
+import { ConfirmDialog, Sheet } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { api } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
@@ -43,9 +43,18 @@ export function MarkingSheet({
   const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [leaving, setLeaving] = useState(false);
 
   const problem = decimal(marks, 0, maxMarks);
   const next = queue.find((row) => row.studentId !== current.studentId);
+
+  const changed = marks !== String(submission.marks ?? "") || feedback !== (submission.feedback ?? "");
+
+  function close() {
+    if (busy) return;
+    if (changed) setLeaving(true);
+    else onClose();
+  }
 
   async function submit() {
     setTried(true);
@@ -81,13 +90,13 @@ export function MarkingSheet({
     <Sheet
       open={open}
       wide
-      onClose={() => !busy && onClose()}
+      onClose={close}
       title={current.studentName}
       description={`Handed in ${formatDateTime(submission.submittedAt)}`}
       onSubmit={submit}
       footer={
         <>
-          <Button onClick={onClose} disabled={busy}>
+          <Button onClick={close} disabled={busy}>
             Close
           </Button>
           <Button type="submit" variant="primary" loading={busy}>
@@ -119,6 +128,15 @@ export function MarkingSheet({
         <Textarea rows={5} maxLength={10000} value={feedback} onChange={(e) => setFeedback(e.target.value)} />
       </Field>
       {error && <Alert>{error}</Alert>}
+      <ConfirmDialog
+        open={leaving}
+        onClose={() => setLeaving(false)}
+        title="Close without saving?"
+        confirmLabel="Close without saving"
+        onConfirm={async () => onClose()}
+      >
+        The marks and feedback of {current.studentName} are not saved yet.
+      </ConfirmDialog>
     </Sheet>
   );
 }

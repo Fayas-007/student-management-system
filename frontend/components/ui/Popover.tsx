@@ -84,7 +84,7 @@ export function Popover({
         }
       }}
       className={cx(
-        "fixed inset-auto m-0 max-h-[min(22rem,calc(100dvh-1rem))] overflow-y-auto rounded-panel border border-line bg-surface p-1 text-ink shadow-float animate-fade-in",
+        "fixed inset-auto m-0 max-h-[min(22rem,calc(100dvh-1rem))] overflow-y-auto rounded-panel border border-line bg-surface p-1 text-ink shadow-float animate-open",
         className
       )}
     />

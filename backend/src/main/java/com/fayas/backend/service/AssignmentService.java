@@ -134,6 +134,8 @@ public class AssignmentService {
                     HttpStatus.BAD_REQUEST, "The due date must be in the future");
         }
 
+        requireNearDueDate(request.dueAt());
+
         Assignment assignment = new Assignment();
         assignment.setOffering(offering);
         assignment.setCreatedBy(access.teacherOrNull(user));
@@ -171,6 +173,10 @@ public class AssignmentService {
         }
 
         boolean dueDateChanged = !request.dueAt().isEqual(assignment.getDueAt());
+
+        if (dueDateChanged) {
+            requireNearDueDate(request.dueAt());
+        }
 
         assignment.setTitle(request.title().trim());
         assignment.setDescription(blankToNull(request.description()));
@@ -296,6 +302,17 @@ public class AssignmentService {
 
     private AssignmentResponse toStaffResponse(Assignment a) {
         return AssignmentResponse.forStaff(a, submissionRepository.countByAssignmentId(a.getId()));
+    }
+
+    // A due date years away is a mistyped year.
+    private static void requireNearDueDate(OffsetDateTime dueAt) {
+
+        OffsetDateTime now = OffsetDateTime.now();
+
+        if (dueAt.isAfter(now.plusYears(2)) || dueAt.isBefore(now.minusYears(2))) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, "The due date is more than 2 years away. Check the year.");
+        }
     }
 
     private static String blankToNull(String value) {

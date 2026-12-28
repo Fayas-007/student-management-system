@@ -1,17 +1,19 @@
 "use client";
 
 import { Alert } from "@/components/ui/Alert";
-import { DatePicker, parseDay } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormSheet } from "@/components/ui/FormSheet";
-import { Input, PasswordInput, Select, Textarea } from "@/components/ui/Input";
+import { Input, Select, Textarea } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { setStoredValue } from "@/hooks/useStoredValue";
 import { today } from "@/lib/format";
 import { fullName, roleLabels } from "@/lib/labels";
+import { makePassword } from "@/lib/password";
 import { save } from "@/lib/save";
 import type { Department, User } from "@/lib/types";
-import { emailProblem, newPasswordProblem, required } from "@/lib/validate";
+import { emailProblem, nameProblem, newPasswordProblem, phoneProblem } from "@/lib/validate";
+import { birthDateProblem, yearsLater } from "@/lib/validateDates";
 
 export function PersonSheet({
   open,
@@ -41,14 +43,14 @@ export function PersonSheet({
       jobTitle: person?.jobTitle ?? "",
     },
     (v) => ({
-      firstName: v.role === "ADMIN" ? undefined : required(v.firstName, "Enter the first name."),
-      lastName: v.role === "STUDENT" ? required(v.lastName, "Enter the last name.") : undefined,
+      firstName: v.role === "ADMIN" ? undefined : nameProblem(v.firstName, "Enter the first name."),
+      lastName:
+        v.role === "ADMIN" ? undefined : nameProblem(v.lastName, v.role === "STUDENT" ? "Enter the last name." : undefined),
       email: emailProblem(v.email),
-      password: person && !v.password ? undefined : newPasswordProblem(v.password),
+      password: person && !v.password ? undefined : newPasswordProblem(v.password, v.email),
+      phone: v.role === "ADMIN" ? undefined : phoneProblem(v.phone),
       dateOfBirth:
-        v.role === "STUDENT" && v.dateOfBirth && (!parseDay(v.dateOfBirth) || v.dateOfBirth > today())
-          ? "Enter a date in the past, like 9 Jan 2004."
-          : undefined,
+        v.role === "STUDENT" && v.dateOfBirth ? birthDateProblem(v.dateOfBirth) : undefined,
     })
   );
   const { role } = form.values;
@@ -63,12 +65,12 @@ export function PersonSheet({
       ...(v.password && { password: v.password }),
       firstName: v.firstName.trim(),
       lastName: v.lastName.trim(),
+      // Empty text clears a value.
       ...(role === "STUDENT" && {
-        phone: v.phone.trim() || null,
+        phone: v.phone.trim(),
         dateOfBirth: v.dateOfBirth || null,
-        address: v.address.trim() || null,
+        address: v.address.trim(),
       }),
-      // Empty text clears a value of a teacher.
       ...(role === "TEACHER" && {
         phone: v.phone.trim(),
         jobTitle: v.jobTitle.trim(),
@@ -89,10 +91,11 @@ export function PersonSheet({
     <FormSheet
       open={open}
       onClose={onClose}
-      title={person ? `Edit ${fullName(person) || person.email}` : "Add person"}
-      submitLabel={person ? "Save" : "Add person"}
-      saved={person ? "Changes saved" : "Person added"}
+      title={person ? `Edit ${fullName(person) || person.email}` : "Add user"}
+      submitLabel={person ? "Save" : "Add user"}
+      saved={`${fullName(form.values) || form.values.email.trim()} was ${person ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={submit}
     >
       <Field
@@ -110,7 +113,7 @@ export function PersonSheet({
 
       {roleChanged && (
         <Alert tone="warn">
-          Saving removes the {roleLabels[person.role].toLowerCase()} profile of this person and starts a new one.
+          Saving removes the {roleLabels[person.role].toLowerCase()} profile of this user and starts a new one.
         </Alert>
       )}
 
@@ -130,16 +133,30 @@ export function PersonSheet({
       </Field>
 
       <Field
-        label={person ? "New password" : "Password"}
+        label={person ? "New password" : "First password"}
         optional={person !== null}
-        hint={person ? "Leave empty to keep the current one." : "At least 8 characters."}
+        hint={
+          person
+            ? "Leave empty to keep the current one."
+            : "Note it now and give it to the user. They can change it after signing in."
+        }
+        action={
+          <button
+            type="button"
+            onClick={() => form.set("password", makePassword())}
+            className="rounded-control text-ui font-medium text-accent hover:underline"
+          >
+            Generate
+          </button>
+        }
         error={form.errors.password}
       >
-        <PasswordInput autoComplete="new-password" {...form.text("password")} />
+        {/* Readable, because the administrator hands it over. */}
+        <Input autoComplete="off" spellCheck={false} maxLength={72} {...form.text("password")} />
       </Field>
 
       {role !== "ADMIN" && (
-        <Field label="Phone" optional>
+        <Field label="Phone" optional error={form.errors.phone}>
           <Input type="tel" maxLength={20} {...form.text("phone")} />
         </Field>
       )}
@@ -167,13 +184,14 @@ export function PersonSheet({
           <Field label="Date of birth" optional error={form.errors.dateOfBirth}>
             <DatePicker
               value={form.values.dateOfBirth}
-              max={today()}
+              min={yearsLater(today(), -100)}
+              max={yearsLater(today(), -14)}
               onChange={(day) => form.set("dateOfBirth", day)}
               onBlur={() => form.visit("dateOfBirth")}
             />
           </Field>
           <Field label="Address" optional>
-            <Textarea rows={3} {...form.text("address")} />
+            <Textarea rows={3} maxLength={1000} {...form.text("address")} />
           </Field>
         </>
       )}

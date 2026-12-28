@@ -62,7 +62,7 @@ export async function countUnread() {
 }
 
 export function loadNotifications(options: { limit?: number; before?: number; unread?: boolean }) {
-  const query = new URLSearchParams({ limit: String(options.limit ?? 20) });
+  const query = new URLSearchParams({ limit: String(options.limit ?? 10) });
 
   if (options.before) query.set("before", String(options.before));
   if (options.unread) query.set("unread", "true");
@@ -71,7 +71,7 @@ export function loadNotifications(options: { limit?: number; before?: number; un
 }
 
 export function loadAnnouncements(options: { limit?: number; before?: number }) {
-  const query = new URLSearchParams({ limit: String(options.limit ?? 20) });
+  const query = new URLSearchParams({ limit: String(options.limit ?? 10) });
 
   if (options.before) query.set("before", String(options.before));
 

@@ -1,9 +1,7 @@
 package com.fayas.backend;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -14,7 +12,6 @@ import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
-import org.mockito.ArgumentCaptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,8 +23,8 @@ import com.fayas.backend.service.EmailService;
 import com.fayas.backend.service.GoogleTokenVerifier;
 
 /**
- * Who gets in: people of the office at once, people who made their own account
- * after an administrator approved it. Google itself is replaced by a fake.
+ * Who gets in with Google: people whom the office added. Accounts that people made
+ * themselves, when that was possible, wait for an administrator. Google itself is replaced by a fake.
  * Runs only when TEST_DB_URL points at an empty local database.
  */
 @EnabledIfEnvironmentVariable(
@@ -57,16 +54,22 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
     }
 
     @Test
-    void newGooglePersonWaitsUntilApproved() throws Exception {
+    void strangerWithGoogleIsRefused() throws Exception {
 
-        assertWaiting(googleLogin());
-        // Coming back does not make a second account or a second message.
-        assertWaiting(googleLogin());
+        HttpResponse<String> response = googleLogin();
 
-        User user = userRepository.findByEmail(email).orElseThrow();
-        assertThat(user.isApproved()).isFalse();
-        assertThat(user.getRole()).isEqualTo("STUDENT");
-        assertThat(accountMessages()).hasSize(1);
+        assertStatus(response, 403);
+        assertThat(response.body()).contains("not registered at the institute");
+        assertThat(userRepository.findByEmail(email)).isEmpty();
+        assertThat(studentRepository.existsByEmail(email)).isFalse();
+        assertThat(accountMessages()).isEmpty();
+    }
+
+    @Test
+    void waitingAccountFromBeforeStillNeedsApproval() throws Exception {
+
+        saveWaiting(true);
+        assertWaiting(googleLogin());
         assertThat(waiting()).containsExactly(email);
 
         // Not a student yet for the staff, in both kinds of list.
@@ -74,13 +77,11 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
         assertThat(this.<List<String>>read(send(admin, "GET", "/api/students", null), "$[*].email"))
                 .doesNotContain(email);
 
-        assertStatus(send(admin, "POST", "/api/users/" + user.getId() + "/approve", null), 200);
+        Long id = userRepository.findByEmail(email).orElseThrow().getId();
+        assertStatus(send(admin, "POST", "/api/users/" + id + "/approve", null), 200);
 
-        HttpResponse<String> in = googleLogin();
-        assertStatus(in, 200);
-        assertStatus(send(read(in, "$.token"), "GET", "/api/students/me", null), 200);
+        assertStatus(googleLogin(), 200);
         assertThat(waiting()).isEmpty();
-        assertThat(accountMessages()).isEmpty();
         assertThat(studentEmails("?page=0&search=" + key)).containsExactly(email);
         verify(emails).sendApproved(email);
     }
@@ -88,7 +89,7 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
     @Test
     void tokenOfWaitingAccountOpensNothing() throws Exception {
 
-        assertWaiting(googleLogin());
+        saveWaiting(true);
         String token = token(userRepository.findByEmail(email).orElseThrow());
 
         for (String path : List.of("/api/auth/me", "/api/courses", "/api/students/me", "/api/notifications")) {
@@ -130,34 +131,11 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
     }
 
     @Test
-    void emailRegistrationIsNoWayAroundIt() throws Exception {
-
-        register();
-        assertThat(accountMessages()).as("email not confirmed yet").isEmpty();
-        assertThat(waiting()).isEmpty();
-        assertThat(login(PASSWORD).body()).contains("EMAIL_NOT_VERIFIED");
-
-        assertWaiting(verifyEmail());
-        assertThat(waiting()).containsExactly(email);
-        assertThat(accountMessages()).hasSize(1);
-        assertWaiting(login(PASSWORD));
-
-        // A new password does not open the door either.
-        assertStatus(send(null, "POST", "/api/auth/forgot-password", json("")), 204);
-        assertStatus(send(null, "POST", "/api/auth/reset-password",
-                json(",\"code\":\"" + lastCode("RESET_PASSWORD") + "\",\"newPassword\":\"Other-pass-1\"")), 204);
-        assertWaiting(login("Other-pass-1"));
-
-        Long id = userRepository.findByEmail(email).orElseThrow().getId();
-        assertStatus(send(admin, "POST", "/api/users/" + id + "/approve", null), 200);
-        assertStatus(login("Other-pass-1"), 200);
-    }
-
-    @Test
     void passwordOfAStrangerStopsWorkingWhenTheOwnerComesWithGoogle() throws Exception {
 
-        register();
+        saveWaiting(false);
         assertWaiting(googleLogin());
+        assertThat(accountMessages()).hasSize(1);
 
         Long id = userRepository.findByEmail(email).orElseThrow().getId();
         assertStatus(send(admin, "POST", "/api/users/" + id + "/approve", null), 200);
@@ -184,7 +162,7 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
     @Test
     void onlyAnAdministratorDecides() throws Exception {
 
-        assertWaiting(googleLogin());
+        saveWaiting(true);
         Long id = userRepository.findByEmail(email).orElseThrow().getId();
         String path = "/api/users/" + id + "/approve";
 
@@ -193,11 +171,11 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
         assertStatus(send(admin, "POST", "/api/users/999999999/approve", null), 404);
         assertStatus(send(admin, "GET", "/api/users?page=0&state=nonsense", null), 400);
 
-        // Refusing removes the account and the message. The person can ask again.
+        // Refusing removes the account for good.
         assertStatus(send(admin, "DELETE", "/api/users/" + id, null), 200);
         assertThat(userRepository.findByEmail(email)).isEmpty();
-        assertThat(accountMessages()).isEmpty();
-        assertWaiting(googleLogin());
+        assertStatus(googleLogin(), 403);
+        assertThat(userRepository.findByEmail(email)).isEmpty();
     }
 
     // =========================
@@ -218,20 +196,14 @@ class AccountApprovalIntegrationTests extends HttpTestSupport {
         return send(null, "POST", "/api/auth/login", json(",\"password\":\"" + password + "\""));
     }
 
-    private void register() throws Exception {
-        assertStatus(send(null, "POST", "/api/auth/register", json(
-                ",\"firstName\":\"A\",\"lastName\":\"B\",\"password\":\"" + PASSWORD + "\"")), 200);
-    }
-
-    private HttpResponse<String> verifyEmail() throws Exception {
-        return send(null, "POST", "/api/auth/verify-email",
-                json(",\"code\":\"" + lastCode("VERIFY_EMAIL") + "\""));
-    }
-
-    private String lastCode(String purpose) {
-        ArgumentCaptor<String> code = ArgumentCaptor.forClass(String.class);
-        verify(emails).sendCode(any(), eq(purpose), code.capture());
-        return code.getValue();
+    // Someone who signed up when that was still possible.
+    private void saveWaiting(boolean emailVerified) {
+        User user = saveUser(email, "STUDENT");
+        user.setPasswordHash(passwordEncoder.encode(PASSWORD));
+        user.setEmailVerified(emailVerified);
+        user.setApproved(false);
+        userRepository.save(user);
+        saveStudent(user);
     }
 
     private String json(String more) {

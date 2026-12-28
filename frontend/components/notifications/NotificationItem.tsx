@@ -5,15 +5,14 @@ import { Badge } from "@/components/ui/Badge";
 import { cx } from "@/lib/cx";
 import { formatDateTime } from "@/lib/format";
 import { type AppNotification, markRead } from "@/lib/notifications";
-import type { AreaTone } from "@/lib/tones";
 
-const look: Record<AppNotification["type"], { icon: LucideIcon; tone: AreaTone }> = {
-  ASSIGNMENT_POSTED: { icon: FileText, tone: "orange" },
-  DUE_SOON: { icon: CalendarClock, tone: "rose" },
-  GRADED: { icon: CircleCheck, tone: "teal" },
-  RESULT_PUBLISHED: { icon: Award, tone: "violet" },
-  ANNOUNCEMENT: { icon: Megaphone, tone: "blue" },
-  ACCOUNT_WAITING: { icon: UserPlus, tone: "blue" },
+const look: Record<AppNotification["type"], { icon: LucideIcon; warn?: boolean }> = {
+  ASSIGNMENT_POSTED: { icon: FileText },
+  DUE_SOON: { icon: CalendarClock, warn: true },
+  GRADED: { icon: CircleCheck },
+  RESULT_PUBLISHED: { icon: Award },
+  ANNOUNCEMENT: { icon: Megaphone },
+  ACCOUNT_WAITING: { icon: UserPlus },
 };
 
 // One row, in the bell and on the notifications page.

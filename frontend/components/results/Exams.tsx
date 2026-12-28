@@ -1,14 +1,14 @@
 "use client";
 
-import { Award, FileText, Pencil, PencilLine, Plus, Scale, Trash2 } from "lucide-react";
+import { Award, Pencil, Plus, Trash2 } from "lucide-react";
 import { RowIcon } from "@/components/home/HomePanel";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { PartCell } from "@/components/ui/Cells";
 import { DataTable } from "@/components/ui/DataTable";
 import { ConfirmDialog } from "@/components/ui/Modal";
+import { Progress } from "@/components/ui/Progress";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { useToast } from "@/components/ui/Toast";
 import { useSheet } from "@/hooks/useSheet";
 import { formatDate } from "@/lib/format";
@@ -34,45 +34,24 @@ export function Exams({
   const deleter = useSheet<Assessment>();
 
   const missing = sum(exams, (e) => e.studentCount - e.markedCount);
-  const published = results.rows.filter((r) => r.published).length;
 
   return (
     <>
-      <Stats
-        items={[
-          {
-            icon: Scale,
-            tone: "teal",
-            label: "Weights together",
-            value: `${results.weightTotal}%`,
-            part: { value: results.weightTotal, max: 100 },
-            detail: results.weightTotal === 100 ? "Complete" : "Should be 100%",
-            warn: results.weightTotal !== 100,
-          },
-          {
-            icon: FileText,
-            tone: "orange",
-            label: "Assignments",
-            value: results.items.filter((i) => i.kind === "ASSIGNMENT").length,
-            detail: "count in the result",
-          },
-          { icon: PencilLine, tone: "violet", label: "Exam marks missing", value: missing, warn: true },
-          {
-            icon: Award,
-            tone: "violet",
-            label: "Results published",
-            value: published,
-            part: { value: published, max: results.rows.length },
-            detail: `of ${count(results.rows.length, "student")}`,
-          },
-        ]}
-      />
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex flex-wrap items-center gap-x-6 gap-y-3 rounded-panel border border-line bg-surface px-4 py-3">
+        <div className="min-w-48 flex-1">
+          <p className="text-sm">
+            All weights together are {results.weightTotal}%
+            {results.weightTotal !== 100 && <span className="font-medium text-warn">, they should be 100%</span>}
+            {missing > 0 && <span className="text-muted">. {count(missing, "exam mark is", "exam marks are")} missing.</span>}
+          </p>
+          <Progress value={results.weightTotal} label="Weights together" className="mt-2" />
+        </div>
         <Button variant="primary" onClick={() => editor.show()}>
           <Plus aria-hidden className="size-4" />
           Add exam
         </Button>
       </div>
+
       <DataTable
         label="Exams and quizzes"
         rows={exams}
@@ -85,7 +64,7 @@ export function Exams({
             sort: (e) => e.title,
             cell: (e) => (
               <span className="flex items-center gap-3 py-1">
-                <RowIcon icon={Award} tone="violet" />
+                <RowIcon icon={Award} />
                 <span className="min-w-0">
                   {e.title}
                   <span className="block text-ui font-normal text-muted">{examKinds[e.kind]}</span>

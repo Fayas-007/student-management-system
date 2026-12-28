@@ -11,7 +11,7 @@ export function Avatar({ name, className }: { name: string; className?: string }
     <span
       aria-hidden
       className={cx(
-        "inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-current/20 text-xs font-semibold",
+        "inline-flex size-8 shrink-0 items-center justify-center rounded-full border border-current/20 text-xs font-semibold transition-[scale] duration-200 group-hover:scale-112",
         tile[toneOf(name)],
         className
       )}

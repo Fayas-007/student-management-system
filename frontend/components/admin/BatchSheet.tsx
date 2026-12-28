@@ -1,13 +1,14 @@
 "use client";
 
-import { DatePicker, parseDay } from "@/components/ui/DatePicker";
+import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { save } from "@/lib/save";
 import type { Batch, Program } from "@/lib/types";
-import { required } from "@/lib/validate";
+import { required, titleProblem } from "@/lib/validate";
+import { dayProblem } from "@/lib/validateDates";
 
 export function BatchSheet({
   open,
@@ -34,8 +35,8 @@ export function BatchSheet({
     },
     (v) => ({
       programId: required(v.programId, "Choose a program."),
-      name: required(v.name, "Enter a name."),
-      startDate: v.startDate && !parseDay(v.startDate) ? "Enter a date like 9 Jan 2026." : undefined,
+      name: titleProblem(v.name, "Enter a name."),
+      startDate: v.startDate ? dayProblem(v.startDate) : undefined,
     })
   );
 
@@ -45,8 +46,9 @@ export function BatchSheet({
       onClose={onClose}
       title={batch ? `Edit batch ${batch.name}` : "Add batch"}
       submitLabel={batch ? "Save" : "Add batch"}
-      saved={batch ? "Changes saved" : "Batch added"}
+      saved={`Batch ${form.values.name.trim()} was ${batch ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const v = form.values;
         onSaved(

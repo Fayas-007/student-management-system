@@ -62,8 +62,10 @@ export function Tabs<K extends string>({
               tabIndex={active ? 0 : -1}
               onClick={() => onChange(tab.key)}
               className={cx(
-                "h-10 shrink-0 border-b-2 text-sm font-medium transition-colors focus-visible:-outline-offset-2",
-                active ? "border-accent text-ink" : "border-transparent text-muted hover:text-ink"
+                "relative h-10 shrink-0 text-sm font-medium transition-colors focus-visible:-outline-offset-2",
+                // The line under the open tab grows from its middle.
+                "after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-accent after:transition-transform after:duration-300",
+                active ? "text-ink" : "text-muted after:scale-x-0 hover:text-ink"
               )}
             >
               {tab.label}
@@ -75,7 +77,9 @@ export function Tabs<K extends string>({
         })}
       </div>
       <div role="tabpanel" id={`${id}-panel`} aria-labelledby={`${id}-${value}`} className="pt-5">
-        {children}
+        <div key={value} className="animate-slide">
+          {children}
+        </div>
       </div>
     </div>
   );

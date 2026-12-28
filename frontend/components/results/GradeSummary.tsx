@@ -1,4 +1,3 @@
-import { ChartColumn } from "lucide-react";
 import { Panel } from "@/components/ui/PageHeader";
 import { count } from "@/lib/labels";
 import { groupBy, sum } from "@/lib/stats";
@@ -18,7 +17,7 @@ export function GradeSummary({ results }: { results: OfferingResults }) {
 
   return (
     <div className="mb-6">
-      <Panel title="How the course did" icon={ChartColumn} tone="violet">
+      <Panel title="How the course did">
         <div className="grid gap-x-8 gap-y-5 p-4 @2xl:grid-cols-[14rem_minmax(0,1fr)]">
           <dl className="grid grid-cols-3 gap-3 @2xl:grid-cols-1">
             {[

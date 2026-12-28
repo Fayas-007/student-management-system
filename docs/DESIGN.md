@@ -6,9 +6,9 @@ The owner chose a more colourful look after using the first version. Where this 
 
 - **Colour per area:** teal for courses, blue for people, orange for assignments, violet for results, rose for announcements, slate for the structure of the institute. The menu, page headers, number tiles and icons all use it. A course, department or person also has a colour that comes from its name. The maps are in `frontend/lib/tones.ts`.
 - **Menu:** light, with coloured icons, numbers for waiting work, the current term and the user at the bottom.
-- **Green area with small drawings:** only the welcome part of the home pages. Every page header has the drawings in the colour of its area. A page about one course has a strong cover in the colour of the course.
+- **Green area with small drawings:** the welcome part of the home pages, with a photo next to it. Page headers have the drawings in the colour of their area, or a clear photo on the right half (above the text on small windows). A page about one course has the colour and the photo of the course.
 - **Dark theme:** black page, neutral grey panels, teal as the only accent. Areas have no colour of their own; amber, red and green only carry a meaning.
-- **Animation:** short, for opening, hover, bars, rings and counting numbers. The drawings drift slowly. Everything stands still when the device asks for reduced motion.
+- **Animation:** short and once: the parts of a page come up one after the other when it opens (`data-page`, `data-cascade`), never again when data loads anew. The start page also moves while you scroll (`reveal`, `glide`). Without support for this, or when the device asks for reduced motion, everything is simply there.
 - **Empty lists:** a small picture, what is missing, and what to do next. The home pages show first steps that tick themselves. Never show invented numbers.
 - **Text on a drawing:** normal text colour, or white on a cover. Drawings stay at 12% on covers and 15% on page headers, so the text keeps AA contrast.
 
@@ -50,7 +50,7 @@ Dark theme (add after light is done; check every pair for WCAG AA contrast befor
 - **Type:** Public Sans only. Scale 12 / 13 / 14 (body in tables and forms) / 16 / 20 / 24 / 30. Weights 400, 500, 600. Page titles 24 at 600. Use `tabular-nums` for every number column.
 - **Spacing:** a 4px grid. Page padding 24 on desktop, 16 on phones.
 - **Radii:** 6px controls and badges, 10px panels and sheets. Nothing else.
-- **Motion:** 150ms ease-out for hover and focus, 200ms for sheets and menus. Respect `prefers-reduced-motion`. No decorative animation.
+- **Motion:** 150ms ease-out for hover and focus, 200ms for sheets and menus, at most 500ms for a page that opens. Respect `prefers-reduced-motion`.
 - **Focus:** a visible 2px accent outline on everything that can be focused.
 
 ## 4. App shell (all roles)
@@ -83,7 +83,7 @@ Button, IconButton, Input, Textarea, Select, Combobox, DatePicker, Checkbox, Tab
 
 ## 8. Public and sign-in pages
 
-- **Home (`/`):** one screen. A plain statement of what Nexora is (one sentence), what each role can do (three short lines), and Sign in / Create account buttons. A photo of students and the campus is fine. No stats strip, no gradients.
+- **Home (`/`):** what Nexora is with a photo, the three roles with pictures of the app, the main functions, how a course runs, how to start, and questions. Only things the app really does: no invented numbers, reviews or customers.
 - **Sign in, register, verify, forgot, reset:** the centered narrow form already prepared (wordmark, title, one panel). Keep them as is, then polish spacing and error states.
 
 ## 9. Content and accessibility

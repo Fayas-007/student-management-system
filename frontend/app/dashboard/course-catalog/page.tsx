@@ -1,18 +1,17 @@
 "use client";
 
-import { Building2 } from "lucide-react";
 import { matches } from "@/components/ui/Combobox";
 import { CourseCode } from "@/components/ui/Cells";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { PageHeader, Panel } from "@/components/ui/PageHeader";
+import { ShowMore, useShowMore } from "@/components/ui/ShowMore";
 import { EmptyState, ErrorState, Skeleton } from "@/components/ui/States";
 import { Toolbar } from "@/components/ui/Toolbar";
 import { useLoad } from "@/hooks/useLoad";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { read } from "@/lib/api";
 import { count } from "@/lib/labels";
-import { toneOf } from "@/lib/tones";
 import type { Course, Department } from "@/lib/types";
 
 async function loadCatalog() {
@@ -41,7 +40,6 @@ export default function CourseCatalogPage() {
     <>
       <PageHeader
         title="Course catalog"
-        photo="shelves"
         count={shown?.length}
         description="Every course that the institute teaches. To join one, ask the office."
       />
@@ -72,24 +70,35 @@ export default function CourseCatalogPage() {
       )}
       <div className="space-y-6">
         {groups.map((d) => (
-          <Panel key={d.id ?? "none"} title={d.name} icon={Building2} tone={toneOf(d.name)}>
-            <ul className="grid @2xl:grid-cols-2">
-              {d.courses.map((c) => (
-                <li key={c.id} className="flex items-start gap-3 border-t border-line p-4 transition-colors first:border-t-0 hover:bg-paper @2xl:odd:border-r @2xl:nth-2:border-t-0">
-                  <CourseCode code={c.code} />
-                  <div className="min-w-0 flex-1 text-sm">
-                    <div className="flex items-baseline justify-between gap-4">
-                      <h3 className="font-medium">{c.name}</h3>
-                      <span className="shrink-0 text-ui text-muted">{count(c.credits, "credit")}</span>
-                    </div>
-                    <p className="mt-0.5 break-words text-muted">{c.description || "No description yet."}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
+          <Panel key={d.id ?? "none"} title={d.name}>
+            <Courses courses={d.courses} />
           </Panel>
         ))}
       </div>
+    </>
+  );
+}
+
+function Courses({ courses }: { courses: Course[] }) {
+  const { visible, more } = useShowMore(courses);
+
+  return (
+    <>
+      <ul data-cascade className="grid @2xl:grid-cols-2">
+        {visible.map((c) => (
+          <li key={c.id} className="flex items-start gap-3 border-t border-line p-4 transition-colors first:border-t-0 hover:bg-paper @2xl:odd:border-r @2xl:nth-2:border-t-0">
+            <CourseCode code={c.code} />
+            <div className="min-w-0 flex-1 text-sm">
+              <div className="flex items-baseline justify-between gap-4">
+                <h3 className="font-medium">{c.name}</h3>
+                <span className="shrink-0 text-ui text-muted">{count(c.credits, "credit")}</span>
+              </div>
+              <p className="mt-0.5 break-words text-muted">{c.description || "No description yet."}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      <ShowMore {...more} className="border-t border-line px-4 py-3" />
     </>
   );
 }

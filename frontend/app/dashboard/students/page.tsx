@@ -1,8 +1,9 @@
 "use client";
 
-import { ClipboardList, GraduationCap, Layers, Presentation, UserRound, UserX } from "lucide-react";
+import { ClipboardList, Layers, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useState } from "react";
+import { BatchColumns } from "@/components/admin/BatchColumns";
 import { MoveToBatchSheet } from "@/components/admin/MoveToBatchSheet";
 import { StudentSheet } from "@/components/students/StudentSheet";
 import { Badge } from "@/components/ui/Badge";
@@ -13,7 +14,6 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { type Stat, Stats } from "@/components/ui/Stats";
 import { Toolbar } from "@/components/ui/Toolbar";
 import { useLoad } from "@/hooks/useLoad";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -23,19 +23,12 @@ import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { read } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { batchLabel, fullName } from "@/lib/labels";
-import { countOf, offeringNumbers } from "@/lib/stats";
-import type { Batch, Offering, Student } from "@/lib/types";
+import { countOf } from "@/lib/stats";
+import type { Batch, Student } from "@/lib/types";
 
 const loadBatches = () => read<Batch[]>("/api/batches");
 
-async function loadNumbers(admin: boolean) {
-  const [all, noBatch, offerings] = await Promise.all([
-    countOf("/api/students"),
-    countOf("/api/students", "noBatch=true"),
-    admin ? [] : read<Offering[]>("/api/offerings"),
-  ]);
-  return { all, noBatch, teaching: offeringNumbers(offerings) };
-}
+const loadNoBatch = () => countOf("/api/students", "noBatch=true");
 
 export default function StudentsPage() {
   const router = useRouter();
@@ -50,37 +43,10 @@ export default function StudentsPage() {
     defaultSort: { key: "name" },
   });
   const batches = useLoad(loadBatches);
-  const { data: numbers, ...stats } = useLoad(useCallback(() => loadNumbers(admin), [admin]));
+  const noBatch = useLoad(loadNoBatch);
   const [selected, setSelected] = useState<Set<string | number>>(new Set());
   const mover = useSheet<number[]>();
   const viewer = useSheet<number>();
-
-  const items: Stat[] = [
-    { icon: GraduationCap, tone: "blue", label: "Students", value: numbers?.all, href: "/dashboard/students" },
-    {
-      icon: UserRound,
-      tone: "teal",
-      label: "In a batch",
-      value: numbers && numbers.all - numbers.noBatch,
-      part: numbers ? { value: numbers.all - numbers.noBatch, max: numbers.all } : undefined,
-    },
-    { icon: UserX, tone: "rose", label: "No batch", value: numbers?.noBatch, href: "/dashboard/students?batch=none", warn: admin },
-    admin
-      ? {
-          icon: Layers,
-          tone: "violet",
-          label: "Active batches",
-          value: batches.data?.filter((b) => b.status === "ACTIVE").length,
-          href: "/dashboard/batches?status=ACTIVE",
-        }
-      : {
-          icon: Presentation,
-          tone: "teal",
-          label: "Your open courses",
-          value: numbers?.teaching.open,
-          href: "/dashboard/offerings?status=OPEN",
-        },
-  ];
 
   return (
     <>
@@ -92,7 +58,9 @@ export default function StudentsPage() {
         actions={admin && <ButtonLink href="/dashboard/people?role=STUDENT">Add or edit accounts</ButtonLink>}
       />
 
-      <Stats items={items} failed={Boolean(stats.error)} />
+      {admin && batches.data && noBatch.data !== null && (
+        <BatchColumns batches={batches.data} noBatch={noBatch.data} chosen={filters.batch} />
+      )}
 
       <Toolbar>
         <SearchField label="Search name or email" value={filters.search} onChange={(search) => setFilters({ search })} />
@@ -158,7 +126,7 @@ export default function StudentsPage() {
             <EmptyState title="No students match">Try another name, or clear the batch filter.</EmptyState>
           ) : (
             <EmptyState title="No students yet">
-              {admin ? "Add them on the People page." : "An administrator adds the students."}
+              {admin ? "Add them on the Users page." : "An administrator adds the students."}
             </EmptyState>
           )
         }
@@ -189,7 +157,7 @@ export default function StudentsPage() {
         onSaved={() => {
           setSelected(new Set());
           void students.reload();
-          void stats.reload();
+          void noBatch.reload();
         }}
       />
     </>

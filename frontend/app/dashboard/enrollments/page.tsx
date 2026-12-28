@@ -1,7 +1,7 @@
 "use client";
 
-import { Armchair, CalendarDays, ClipboardList, Pencil, Plus, UserMinus, Users } from "lucide-react";
-import { useCallback } from "react";
+import { Pencil, Plus, UserMinus } from "lucide-react";
+import { Places } from "@/components/admin/Places";
 import { EnrollSheet } from "@/components/enrollments/EnrollSheet";
 import { RemoveEnrollment } from "@/components/enrollments/RemoveEnrollment";
 import { StudentSheet } from "@/components/students/StudentSheet";
@@ -13,7 +13,6 @@ import { FilterChip } from "@/components/ui/FilterChip";
 import { SearchField } from "@/components/ui/Input";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/States";
-import { Stats } from "@/components/ui/Stats";
 import { Toolbar } from "@/components/ui/Toolbar";
 import { useLoad } from "@/hooks/useLoad";
 import { usePagedList } from "@/hooks/usePagedList";
@@ -22,19 +21,12 @@ import { useSheet } from "@/hooks/useSheet";
 import { useUrlFilters } from "@/hooks/useUrlFilters";
 import { read } from "@/lib/api";
 import { formatDate } from "@/lib/format";
-import { countOf, offeringNumbers } from "@/lib/stats";
+import { offeringNumbers } from "@/lib/stats";
 import type { Enrollment, Offering, Term } from "@/lib/types";
 
 const loadTerms = () => read<Term[]>("/api/terms");
 
-async function loadNumbers(termId: number | undefined) {
-  const [all, term, offerings] = await Promise.all([
-    countOf("/api/enrollments"),
-    termId ? countOf("/api/enrollments", `termId=${termId}`) : 0,
-    read<Offering[]>("/api/offerings"),
-  ]);
-  return { all, term, ...offeringNumbers(offerings) };
-}
+const loadNumbers = async () => offeringNumbers(await read<Offering[]>("/api/offerings"));
 
 export default function EnrollmentsPage() {
   const admin = useRole() === "ADMIN";
@@ -45,8 +37,7 @@ export default function EnrollmentsPage() {
     defaultSort: { key: "enrolledAt", down: true },
   });
   const terms = useLoad(loadTerms);
-  const current = terms.data?.find((t) => t.current);
-  const { data: numbers, ...stats } = useLoad(useCallback(() => loadNumbers(current?.id), [current?.id]));
+  const { data: numbers, ...stats } = useLoad(loadNumbers);
   const viewer = useSheet<number>();
   const editor = useSheet<Enrollment>();
   const remover = useSheet<Enrollment>();
@@ -76,35 +67,7 @@ export default function EnrollmentsPage() {
         }
       />
 
-      <Stats
-        failed={Boolean(stats.error)}
-        items={[
-          { icon: ClipboardList, tone: "blue", label: "Enrollments", value: numbers?.all, href: "/dashboard/enrollments" },
-          {
-            icon: CalendarDays,
-            tone: "slate",
-            label: "In the current term",
-            value: terms.data && !current ? "Not set" : current && numbers?.term,
-            detail: current?.name,
-            href: current && `/dashboard/enrollments?term=${current.id}`,
-          },
-          {
-            icon: Armchair,
-            tone: "violet",
-            label: "Free places",
-            value: numbers && (numbers.places === 0 ? "No limit" : Math.max(0, numbers.places - numbers.taken)),
-            detail: "in open courses",
-          },
-          {
-            icon: Users,
-            tone: "blue",
-            label: "Courses with no students",
-            value: numbers?.noStudents,
-            href: "/dashboard/offerings?status=OPEN",
-            warn: true,
-          },
-        ]}
-      />
+      {numbers && <Places taken={numbers.taken} places={numbers.places} courses={numbers.open} />}
 
       <Toolbar>
         <SearchField

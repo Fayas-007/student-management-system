@@ -6,7 +6,7 @@ import { Input, Select, Textarea } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { save } from "@/lib/save";
 import type { Department, Program } from "@/lib/types";
-import { required, wholeNumber } from "@/lib/validate";
+import { required, shortCodeProblem, titleProblem, wholeNumber } from "@/lib/validate";
 
 export function ProgramSheet({
   open,
@@ -32,8 +32,8 @@ export function ProgramSheet({
       status: program?.status ?? "ACTIVE",
     },
     (v) => ({
-      name: required(v.name, "Enter a name."),
-      code: required(v.code, "Enter a code."),
+      name: titleProblem(v.name, "Enter a name."),
+      code: shortCodeProblem(v.code),
       departmentId: required(v.departmentId, "Choose a department."),
       durationMonths: wholeNumber(v.durationMonths, 1, 120),
     })
@@ -45,8 +45,9 @@ export function ProgramSheet({
       onClose={onClose}
       title={program ? `Edit ${program.name}` : "Add program"}
       submitLabel={program ? "Save" : "Add program"}
-      saved={program ? "Changes saved" : "Program added"}
+      saved={`${form.values.name.trim()} was ${program ? "saved" : "added"}`}
       check={form.check}
+      changed={form.changed}
       save={async () => {
         const v = form.values;
         onSaved(

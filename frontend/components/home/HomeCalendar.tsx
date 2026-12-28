@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { type KeyboardEvent, useMemo, useRef, useState } from "react";
 import { Button, IconButton } from "@/components/ui/Button";
+import { Skeleton } from "@/components/ui/States";
 import type { CalendarEvent } from "@/lib/calendar";
 import { cx } from "@/lib/cx";
 import { addDays, addMonths, monthDays, MONTHS, parts, WEEKDAYS } from "@/lib/days";
@@ -14,7 +15,7 @@ import { dot } from "@/lib/tones";
 
 // A month with the real dates of the user: deadlines, exams, terms. Under it is what happens
 // on the chosen day, and what comes next.
-export function HomeCalendar({ events }: { events: CalendarEvent[] }) {
+export function HomeCalendar({ events, loading }: { events: CalendarEvent[]; loading: boolean }) {
   const now = today();
   const [chosen, setChosen] = useState(now);
   const grid = useRef<HTMLDivElement>(null);
@@ -87,12 +88,12 @@ export function HomeCalendar({ events }: { events: CalendarEvent[] }) {
                 aria-label={`${formatDate(day)}${found.length ? `, ${count(found.length, "event")}` : ""}`}
                 onClick={() => setChosen(day)}
                 className={cx(
-                  "flex h-10 flex-col items-center justify-center rounded-control text-ui tabular-nums transition-colors",
+                  "flex h-10 flex-col items-center justify-center rounded-control text-ui tabular-nums transition-[color,background-color,scale] duration-200 hover:scale-112",
                   isChosen
                     ? "bg-accent font-semibold text-on-accent"
                     : day === now
                       ? "bg-accent-soft font-semibold text-accent"
-                      : cx("hover:bg-wash", parts(day).month === month ? "text-ink" : "text-muted opacity-60")
+                      : cx("hover:bg-wash", parts(day).month === month ? "text-ink" : "text-muted")
                 )}
               >
                 {parts(day).date}
@@ -111,6 +112,8 @@ export function HomeCalendar({ events }: { events: CalendarEvent[] }) {
         <h3 className="text-ui font-medium">{chosen === now ? "Today" : formatDate(chosen)}</h3>
         {onDay.length > 0 ? (
           <EventList events={onDay} />
+        ) : loading ? (
+          <Skeleton className="mt-2 h-4 w-40" />
         ) : (
           <p className="mt-1 text-ui text-muted">Nothing planned.</p>
         )}
@@ -131,7 +134,7 @@ function EventList({ events, dated = false }: { events: CalendarEvent[]; dated?:
       {events.map((e, i) => {
         const content = (
           <>
-            <span aria-hidden className={cx("w-1 shrink-0 self-stretch rounded-full", dot[e.tone])} />
+            <span aria-hidden className={cx("w-1 shrink-0 self-stretch rounded-full transition-[width] group-hover:w-2", dot[e.tone])} />
             <span className="min-w-0 flex-1">
               <span className="block text-sm break-words">{e.title}</span>
               {e.detail && <span className="block text-ui text-muted">{e.detail}</span>}
@@ -149,7 +152,7 @@ function EventList({ events, dated = false }: { events: CalendarEvent[]; dated?:
         return (
           <li key={`${e.day}-${e.title}-${i}`}>
             {e.href ? (
-              <Link href={e.href} className={cx(box, "transition-colors hover:bg-wash")}>
+              <Link href={e.href} className={cx(box, "group transition-colors hover:bg-wash")}>
                 {content}
               </Link>
             ) : (
