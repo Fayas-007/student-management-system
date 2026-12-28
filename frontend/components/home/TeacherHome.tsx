@@ -115,6 +115,7 @@ export function TeacherHome() {
 
             <HomePanel
               title="To mark, oldest first"
+              alert
               state={{ ...work, data: work.data?.toMark ?? null }}
               limit={6}
               rowKey={(row) => row.id}

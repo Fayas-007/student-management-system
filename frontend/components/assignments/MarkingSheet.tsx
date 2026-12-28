@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import type { StudentSubmission, SubmissionInfo } from "@/lib/types";
 import { decimal } from "@/lib/validate";
 import { FileList } from "./FileList";
+import { HandedInText } from "./HandedInText";
 
 type Handed = StudentSubmission & { submission: SubmissionInfo };
 
@@ -107,11 +108,7 @@ export function MarkingSheet({
     >
       <div className="space-y-4">
         {submission.late && <Badge tone="warn">Handed in late</Badge>}
-        {submission.textAnswer && (
-          <div className="rounded-panel border border-line bg-paper px-4 py-3 text-sm whitespace-pre-wrap break-words">
-            {submission.textAnswer}
-          </div>
-        )}
+        {submission.textAnswer && <HandedInText text={submission.textAnswer} />}
         <FileList files={submission.files} />
       </div>
 

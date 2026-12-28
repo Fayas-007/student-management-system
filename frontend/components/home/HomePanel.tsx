@@ -11,6 +11,7 @@ import { ErrorState, Skeleton } from "@/components/ui/States";
 export function HomePanel<T>({
   title,
   action,
+  alert,
   state,
   limit = 6,
   empty,
@@ -19,6 +20,8 @@ export function HomePanel<T>({
 }: {
   title: string;
   action?: ReactNode;
+  // The user has to do something about the rows, see Panel
+  alert?: boolean;
   state: { data: T[] | null; error: string; reload: () => void };
   limit?: number;
   empty: ReactNode;
@@ -29,7 +32,7 @@ export function HomePanel<T>({
   const { data, error, reload } = state;
 
   return (
-    <Panel title={title} action={action}>
+    <Panel title={title} action={action} alert={alert ? data?.length : undefined}>
       {!data && error && <ErrorState title="This list could not be loaded" message={error} onRetry={reload} />}
       {!data && !error && (
         <div role="status" aria-label="Loading" className="space-y-4 p-4">
@@ -84,7 +87,7 @@ export function HomeRow({
       </span>
       <ChevronRight
         aria-hidden
-        className="size-4 shrink-0 -translate-x-1 text-muted opacity-0 transition-[transform,opacity] group-hover:translate-x-0 group-hover:opacity-100 max-md:hidden"
+        className="size-4 shrink-0 -translate-x-1 text-muted opacity-0 transition-[transform,opacity] group-hover:translate-x-0 group-hover:opacity-100 in-data-alert:translate-x-0 in-data-alert:text-ink in-data-alert:opacity-100 max-md:hidden"
       />
     </Link>
   );

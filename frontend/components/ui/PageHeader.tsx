@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
+import { cx } from "@/lib/cx";
 import { isActive, navigation } from "@/lib/navigation";
 import type { PhotoName } from "@/lib/photos";
 import { PhotoBand } from "./PhotoBand";
@@ -48,12 +49,42 @@ export function PageHeader({
   );
 }
 
-export function Panel({ title, action, children }: { title?: string; action?: ReactNode; children: ReactNode }) {
+export function Panel({
+  title,
+  action,
+  alert,
+  children,
+}: {
+  title?: string;
+  action?: ReactNode;
+  // How many things in it wait for the user. More than 0 gives it a gold title with a red
+  // exclamation mark, so use it only where somebody has to act.
+  alert?: number;
+  children: ReactNode;
+}) {
   return (
-    <section className="rounded-panel border border-line bg-surface">
+    <section data-alert={alert ? "" : undefined} className={cx("rounded-panel border bg-surface", alert ? "border-gold" : "border-line")}>
       {title && (
-        <div className="flex min-h-12 items-center justify-between gap-3 border-b border-line px-4 py-2">
-          <h2 className="text-base font-semibold text-ink">{title}</h2>
+        <div
+          className={cx(
+            "flex min-h-12 items-center justify-between gap-3 px-4 py-2",
+            alert ? "min-h-14 rounded-t-[calc(var(--radius-panel)-1px)] bg-gold text-on-gold [&_a]:text-on-gold!" : "border-b border-line text-ink"
+          )}
+        >
+          <h2 className={cx("flex items-center gap-3 font-semibold", alert ? "text-lg" : "text-base")}>
+            {alert ? (
+              <span
+                aria-hidden
+                className="flex size-8 shrink-0 animate-swing items-center justify-center rounded-full bg-[#b42318] text-xl leading-none font-bold text-white [animation-delay:900ms] [animation-iteration-count:3]"
+              >
+                !
+              </span>
+            ) : null}
+            <span>
+              {title}
+              {alert ? ` (${alert})` : null}
+            </span>
+          </h2>
           {action}
         </div>
       )}

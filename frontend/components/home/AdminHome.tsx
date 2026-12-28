@@ -65,7 +65,7 @@ function setupSteps(d: Data): Step[] {
   ];
 }
 
-type Todo = { key: string; tone: "warn" | "slate"; icon: typeof UserX; title: string; detail: string; href: string };
+type Todo = { key: string; tone: "warn" | "slate"; icon: typeof UserX; title: string; detail: string; action: string; href: string };
 
 function todos(d: Data): Todo[] {
   const noTeacher = d.offerings.filter((o) => o.status === "OPEN" && o.teacherId === null);
@@ -81,6 +81,7 @@ function todos(d: Data): Todo[] {
             icon: UserPlus,
             title: `${count(d.waiting, "new account waits", "new accounts wait")} for approval`,
             detail: "Check who it is, then let them in or refuse.",
+            action: "Check accounts",
             href: "/dashboard/people?state=waiting",
           },
         ]
@@ -91,6 +92,7 @@ function todos(d: Data): Todo[] {
       icon: UserX,
       title: `${offeringLabel(o)} has no teacher`,
       detail: `${o.termName}, ${count(o.enrolledCount, "student")}`,
+      action: "Choose a teacher",
       href: `/dashboard/offerings/${o.id}`,
     })),
     ...(d.noBatch > 0
@@ -101,6 +103,7 @@ function todos(d: Data): Todo[] {
             icon: Layers,
             title: `${count(d.noBatch, "student has", "students have")} no batch`,
             detail: "Choose them in the list and move them together.",
+            action: "Show students",
             href: "/dashboard/students?batch=none",
           },
         ]
@@ -111,6 +114,7 @@ function todos(d: Data): Todo[] {
       icon: Users,
       title: `${offeringLabel(o)} has no students`,
       detail: `${o.termName}. Enroll a batch or single students.`,
+      action: "Enroll students",
       href: `/dashboard/offerings/${o.id}`,
     })),
     ...ending.map((b) => ({
@@ -119,6 +123,7 @@ function todos(d: Data): Todo[] {
       icon: CalendarClock,
       title: `Batch ${batchLabel(b)} ends ${formatRelative(b.expectedEndDate!)}`,
       detail: `${formatDate(b.expectedEndDate!)}, ${count(b.studentCount, "student")}`,
+      action: "Open batch",
       href: `/dashboard/batches/${b.id}`,
     })),
   ];
@@ -166,6 +171,7 @@ export function AdminHome() {
 
             <HomePanel
               title="Needs attention"
+              alert
               state={{ ...state, data: list }}
               limit={5}
               rowKey={(t) => t.key}
@@ -182,6 +188,11 @@ export function AdminHome() {
                   start={<RowIcon icon={t.icon} warn={t.tone === "warn"} />}
                   title={t.title}
                   detail={t.detail}
+                  end={
+                    <span className="inline-flex h-8 items-center rounded-control border border-gold-strong px-3 font-medium text-ink transition-colors group-hover:border-gold group-hover:bg-gold group-hover:text-on-gold">
+                      {t.action}
+                    </span>
+                  }
                 />
               )}
             </HomePanel>

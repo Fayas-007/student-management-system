@@ -14,6 +14,7 @@ import { errorMessage } from "@/lib/errors";
 import { formatDateTime } from "@/lib/format";
 import type { Assignment } from "@/lib/types";
 import { FileList } from "./FileList";
+import { HandedInText } from "./HandedInText";
 
 // The student's side of an assignment: hand in, change the work, or see the marks.
 export function HandIn({
@@ -54,7 +55,7 @@ export function HandIn({
           />
         ) : mine ? (
           <>
-            {mine.textAnswer && <p className="text-sm whitespace-pre-wrap break-words">{mine.textAnswer}</p>}
+            {mine.textAnswer && <HandedInText text={mine.textAnswer} />}
             <FileList files={mine.files} />
           </>
         ) : (
@@ -127,8 +128,14 @@ function HandInForm({
       ) : (
         <p className="text-sm text-muted">You can change your work until the due date, or until it is marked.</p>
       )}
-      <Field label="Answer" optional>
-        <Textarea rows={8} maxLength={50000} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+      <Field label="Description and links" optional>
+        <Textarea
+          rows={8}
+          maxLength={50000}
+          placeholder="Describe your project or write your answer. You can also add links to a video, the project or its files, for example on GitHub or Google Drive."
+          value={answer}
+          onChange={(e) => setAnswer(e.target.value)}
+        />
       </Field>
       <Field label="Files" optional hint={`At most ${MAX_FILES} files.`}>
         <FileDropzone
@@ -155,7 +162,7 @@ function HandInForm({
             Cancel
           </Button>
         )}
-        {empty && <span className="text-ui text-muted">Write an answer or add a file first.</span>}
+        {empty && <span className="text-ui text-muted">Write a description or an answer, or add a file first.</span>}
       </div>
     </form>
   );

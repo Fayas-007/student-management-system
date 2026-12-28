@@ -45,7 +45,7 @@ function firstSteps(student: Student, courses: MyCourse[], assignments: Assignme
     { title: "Get your account", detail: "", done: true },
     { title: "Get a batch", detail: "The office puts you in the group that you study with.", done: student.batchId !== null },
     { title: "Join your first course", detail: "The office enrolls you. You can see all courses now.", done: courses.length > 0, href: "/dashboard/course-catalog" },
-    { title: "Hand in your first work", detail: "Write an answer or add files.", done: mine.length > 0, href: "/dashboard/assignments" },
+    { title: "Hand in your first work", detail: "Write a description, add links or files.", done: mine.length > 0, href: "/dashboard/assignments" },
     { title: "Get your first marks", detail: "You get a notification when a teacher marks your work.", done: mine.some((a) => a.mySubmission?.status === "GRADED") },
     { title: "See your first final result", detail: "Then your GPA shows up here too.", done: results.results.length > 0, href: "/dashboard/results" },
   ];
@@ -108,6 +108,7 @@ export function StudentHome() {
 
             <HomePanel
               title="To hand in"
+              alert={toDo?.some((a) => isPastDue(a) || isDueWithin(a, 2))}
               action={<MoreLink href="/dashboard/assignments">All assignments</MoreLink>}
               state={{ ...assignments, data: toDo }}
               limit={5}
