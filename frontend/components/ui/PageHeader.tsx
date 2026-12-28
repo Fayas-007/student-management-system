@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { cx } from "@/lib/cx";
 import { isActive, navigation } from "@/lib/navigation";
+import { type PhotoName, subjectPhoto } from "@/lib/photos";
 import { type AreaTone, cover, soft, solid, text, tile, toneOf } from "@/lib/tones";
+import { Photo } from "./Photo";
 import { StudyPattern } from "./StudyPattern";
 
 // The coloured band at the top of every page, in the colour of the area. It reaches the
@@ -18,6 +20,7 @@ export function PageHeader({
   description,
   actions,
   code,
+  photo,
   tone,
   icon,
 }: {
@@ -29,6 +32,8 @@ export function PageHeader({
   actions?: ReactNode;
   // For a page about one course: a strong cover in the colour of the course
   code?: string;
+  // For a page to read, not to work in
+  photo?: PhotoName;
   // For a page that is not in the menu, or that has a colour of its own
   tone?: AreaTone;
   icon?: LucideIcon;
@@ -45,7 +50,11 @@ export function PageHeader({
         code ? cx(cover[area], "text-white") : cx(soft[area], "text-ink")
       )}
     >
-      <StudyPattern moving className={code ? "text-white/12 dark:text-white/5" : cx("opacity-15 dark:hidden", text[area])} />
+      {code || photo ? (
+        <Photo name={photo ?? subjectPhoto(title)} className="w-1/2 max-xl:opacity-45" />
+      ) : (
+        <StudyPattern moving className={cx("opacity-15 dark:hidden", text[area])} />
+      )}
       <div className="relative flex min-h-24 flex-wrap items-center justify-between gap-x-6 gap-y-3 px-6 py-5 max-md:px-4">
         <div className="flex min-w-0 items-center gap-4">
           {Icon && (

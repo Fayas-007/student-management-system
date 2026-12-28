@@ -44,9 +44,9 @@ export function DetailPage<T>({
 // The main content, with a narrow side panel. On phones the side comes first.
 export function WithSide({ side, children }: { side: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_20rem]">
-      <aside className="space-y-6 xl:order-last">{side}</aside>
-      <div className="min-w-0">{children}</div>
+    <div className="grid items-start gap-6 @min-[60rem]:grid-cols-[minmax(0,1fr)_20rem]">
+      <aside className="space-y-6 @min-[60rem]:order-last">{side}</aside>
+      <div className="@container min-w-0">{children}</div>
     </div>
   );
 }

@@ -16,6 +16,8 @@ The redesign is done. Follow this for new pages and changes.
 
 The goal: an admin, teacher and student portal that feels like a well-made modern product, **not an AI-generated template**. Calm, dense where it helps, fast to scan, easy on a phone for students.
 
+**Window sizes.** The pages choose their columns by the width of the content, not of the window, because the menu takes part of it: use `@lg:`, `@2xl:` or `@4xl:` in a page, not `lg:`. Below 1024 px the menu shows only its icons and opens over the page. A table that does not fit shows its rows as small blocks (`DataTable` does this by itself).
+
 ## 1. Principles
 
 1. **Tasks first.** Every screen answers "what do I do here?" in one glance. Titles are plain nouns ("Batches"), actions are plain verbs ("Add batch").

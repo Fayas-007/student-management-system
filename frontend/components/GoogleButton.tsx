@@ -63,6 +63,7 @@ export default function GoogleButton() {
                 // Google allows 200 to 400. A phone has less room than that.
                 width: Math.max(200, Math.min(400, buttonRef.current.clientWidth)),
                 text: "continue_with",
+                locale: "en",
             });
         }
 
@@ -80,7 +81,7 @@ export default function GoogleButton() {
 
         const script = document.createElement("script");
         script.id = "google-gsi";
-        script.src = "https://accounts.google.com/gsi/client";
+        script.src = "https://accounts.google.com/gsi/client?hl=en";
         script.async = true;
         script.defer = true;
         script.onload = init;

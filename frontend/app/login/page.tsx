@@ -64,7 +64,8 @@ function LoginForm() {
 
   return (
     <AuthCard
-      title="Sign in"
+      title="Welcome back"
+      subtitle="Sign in to see your courses, assignments and results."
       footer={
         <>
           New student? <TextLink href="/register">Create an account</TextLink>

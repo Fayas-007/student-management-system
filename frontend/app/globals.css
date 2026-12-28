@@ -18,12 +18,16 @@
   --ink: #1e2a32;
   --muted: #5b6872;
   --subtle: #7a8791;
-  --accent: #0b6e6e;
-  --accent-hover: #085858;
-  --accent-soft: #e3f1f0;
+  --accent: #0f766e;
+  --accent-hover: #0b5e58;
+  --accent-soft: #e2f3f0;
   --on-accent: #ffffff;
+  /* The logo, see components/shell/Wordmark.tsx */
+  --logo: #0f766e;
+  --logo-fold: #2dd4bf;
+  --logo-name: #10332f;
   /* Large solid areas behind white text: the home page and the footer. */
-  --deep: #0a4748;
+  --deep: #0b4a45;
   --on-deep: #ffffff;
   --on-deep-muted: #bcd9d7;
   /* One colour for each area of the site, see lib/tones.ts. */
@@ -38,7 +42,7 @@
   --slate: #4a5b78;
   --slate-soft: #e9eef5;
   /* The same colours as large areas behind white text */
-  --cover-teal: #0b6e6e;
+  --cover-teal: #0f766e;
   --cover-blue: #2f5fb8;
   --cover-violet: #6b49b5;
   --cover-orange: #a34c0a;
@@ -71,17 +75,20 @@
   --ink: #ededed;
   --muted: #a6a6a6;
   --subtle: #7d7d7d;
-  --accent: #56cabf;
-  --accent-hover: #7adbd2;
-  --accent-soft: #112a28;
+  --accent: #14b8a6;
+  --accent-hover: #2dd4bf;
+  --accent-soft: #0c2a27;
   --on-accent: #06231f;
-  --deep: #0d2928;
+  --logo: #14b8a6;
+  --logo-fold: #99f6e4;
+  --logo-name: #ffffff;
+  --deep: #0b2a27;
   --on-deep: #ededed;
   --on-deep-muted: #a8c2bf;
   /* The areas have no colour here. These are only for the parts of a chart. */
   --blue: #b8b8b8;
   --blue-soft: #1f1f1f;
-  --violet: #56cabf;
+  --violet: #14b8a6;
   --violet-soft: #1f1f1f;
   --orange: #757575;
   --orange-soft: #1f1f1f;
@@ -253,6 +260,11 @@
     background: var(--paper);
     /* Stops the page jumping sideways when a sheet or dialog locks the scroll. */
     scrollbar-gutter: stable;
+  }
+
+  /* The photo of the sign-in pages goes to the edge of the window. */
+  html:has([data-photo-page]) {
+    scrollbar-gutter: auto;
   }
 
   html:has(dialog:modal) {

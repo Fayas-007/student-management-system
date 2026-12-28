@@ -7,7 +7,7 @@ import { ErrorState, Skeleton } from "./States";
 import { StudyPattern } from "./StudyPattern";
 import { RowLink } from "./TextLink";
 
-const grid = "grid gap-4 md:grid-cols-2 2xl:grid-cols-3";
+const grid = "grid grid-cols-1 gap-4 @2xl:grid-cols-2 @6xl:grid-cols-3";
 
 // For short lists where each thing has numbers of its own. Long lists use a DataTable.
 export function Cards<T>({

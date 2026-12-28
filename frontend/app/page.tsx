@@ -13,20 +13,23 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Wordmark } from "@/components/shell/Wordmark";
+import { Logo, Wordmark } from "@/components/shell/Wordmark";
 import { ButtonLink } from "@/components/ui/Button";
+import { Photo } from "@/components/ui/Photo";
 import { StudyPattern } from "@/components/ui/StudyPattern";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
 import { cx } from "@/lib/cx";
+import type { PhotoName } from "@/lib/photos";
 import { type AreaTone, cover, text as textTone, tile } from "@/lib/tones";
-import students from "@/public/student-hero.png";
-import campus from "@/public/uni-background.jpeg";
+import graduation from "@/public/photos/graduation.webp";
+import lecture from "@/public/photos/lecture.webp";
 
-const roles: { name: string; icon: LucideIcon; tone: AreaTone; can: string[] }[] = [
+const roles: { name: string; icon: LucideIcon; tone: AreaTone; photo: PhotoName; can: string[] }[] = [
   {
     name: "Students",
     icon: GraduationCap,
     tone: "blue",
+    photo: "books",
     can: [
       "See your courses, with the term and the teacher",
       "Hand in assignments as text or files",
@@ -37,6 +40,7 @@ const roles: { name: string; icon: LucideIcon; tone: AreaTone; can: string[] }[]
     name: "Teachers",
     icon: Presentation,
     tone: "violet",
+    photo: "hall",
     can: [
       "Set assignments with a due date and files",
       "See who has handed in, and who is late",
@@ -47,6 +51,7 @@ const roles: { name: string; icon: LucideIcon; tone: AreaTone; can: string[] }[]
     name: "Administrators",
     icon: Settings2,
     tone: "orange",
+    photo: "readingRoom",
     can: [
       "Add people, programs, batches and terms",
       "Offer courses and choose their teachers",
@@ -117,13 +122,13 @@ export default function Home() {
           </div>
           <div className="relative min-h-64 sm:min-h-96 lg:min-h-[34rem]">
             <Image
-              src={students}
-              alt="Four students walking and talking in front of a glass building"
+              src={lecture}
+              alt="Students talking in the wooden rows of a lecture hall"
               fill
               preload
               placeholder="blur"
               sizes="(width < 64rem) 100vw, 60vw"
-              className="object-cover dark:brightness-75 object-[48%_30%]"
+              className="object-cover dark:brightness-75 object-[62%_50%]"
             />
           </div>
         </section>
@@ -131,17 +136,19 @@ export default function Home() {
         <section className="mx-auto max-w-6xl px-6 py-16 max-sm:px-4 max-sm:py-12">
           <h2 className="text-2xl font-semibold">What you can do here</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
-            {roles.map(({ name, icon: Icon, tone, can }) => (
+            {roles.map(({ name, icon: Icon, tone, photo, can }) => (
               <div
                 key={name}
                 className="group overflow-hidden rounded-panel border border-line bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift"
               >
-                <div className={cx("relative flex h-24 items-end gap-3 overflow-hidden px-6 py-4 text-white", cover[tone])}>
-                  <StudyPattern className="text-white/12 dark:text-white/5 transition-transform duration-500 group-hover:scale-110" />
-                  <Icon aria-hidden className="relative size-6" />
-                  <h3 className="relative text-base font-semibold">{name}</h3>
+                <div className="relative h-32 overflow-hidden">
+                  <Photo name={photo} className="w-full mask-none transition-transform duration-500 group-hover:scale-105" />
                 </div>
-                <ul className="space-y-3 px-6 py-5 text-sm">
+                <div className={cx("flex items-center gap-3 px-6 py-3 text-white max-lg:px-4", cover[tone])}>
+                  <Icon aria-hidden className="size-6 shrink-0" />
+                  <h3 className="text-base font-semibold">{name}</h3>
+                </div>
+                <ul className="space-y-3 px-6 py-5 text-sm max-lg:px-4">
                   {can.map((text) => (
                     <li key={text} className="flex gap-3">
                       <Check aria-hidden className={cx("mt-0.5 size-4 shrink-0", textTone[tone], "dark:text-accent")} />
@@ -177,11 +184,12 @@ export default function Home() {
         <section className="grid lg:grid-cols-2">
           <div className="relative h-64 lg:h-96">
             <Image
-              src={campus}
-              alt="Students crossing the courtyard of a university"
+              src={graduation}
+              alt="A hand holding up a graduation cap"
               fill
+              placeholder="blur"
               sizes="(width < 64rem) 100vw, 50vw"
-              className="object-cover dark:brightness-75 object-[55%_60%]"
+              className="object-cover dark:brightness-75"
             />
           </div>
           <div className="flex items-center px-6 py-12 max-sm:px-4 lg:px-14">
@@ -203,8 +211,10 @@ export default function Home() {
 
       <footer className="bg-deep text-sm text-on-deep-muted">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-7 max-sm:px-4">
-          <p>
-            <span className="font-semibold text-on-deep">Nexora</span>, student management
+          {/* The logo for a dark background, in both themes */}
+          <p data-theme="dark" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-on-deep-muted">
+            <Logo className="h-9" />
+            Student management system
           </p>
           <nav aria-label="Footer" className="flex gap-6">
             <Link href="/login" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">

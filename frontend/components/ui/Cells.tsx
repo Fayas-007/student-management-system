@@ -54,7 +54,7 @@ export function CourseCell({
   return (
     <span className="flex items-center gap-3 py-1">
       <CourseCode code={code} />
-      <span className="min-w-0">
+      <span className="min-w-0 in-[table]:min-w-36">
         {href ? <RowLink href={href}>{name}</RowLink> : <span className="block font-medium">{name}</span>}
         {detail && <span className="line-clamp-1 max-w-xl text-ui font-normal text-muted">{detail}</span>}
       </span>

@@ -26,7 +26,7 @@ export type Stat = {
 // The numbers above a list, usually four.
 export function Stats({ label = "Summary", items, failed }: { label?: string; items: Stat[]; failed?: boolean }) {
   return (
-    <ul aria-label={label} className="mb-6 grid grid-cols-2 gap-4 max-md:mb-4 max-md:gap-3 xl:grid-cols-4">
+    <ul aria-label={label} className="mb-6 grid grid-cols-2 gap-4 max-md:mb-4 max-md:gap-3 @4xl:grid-cols-4">
       {items.map((item, i) => (
         <li key={item.label} className="min-w-0 animate-rise" style={{ animationDelay: `${i * 50}ms` }}>
           <Tile item={item} failed={failed} />

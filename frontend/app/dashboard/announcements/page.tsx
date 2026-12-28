@@ -23,7 +23,7 @@ const intro: Record<string, string> = {
   STUDENT: "News for you, your courses and your batch.",
 };
 
-const grid = "grid gap-4 xl:grid-cols-2";
+const grid = "grid grid-cols-1 gap-4 @4xl:grid-cols-2";
 
 const loadPage = (before?: number) => loadAnnouncements({ before });
 
@@ -71,6 +71,7 @@ export default function AnnouncementsPage() {
     <>
       <PageHeader
         title="Announcements"
+        photo="windows"
         description={intro[role]}
         actions={
           role !== "STUDENT" && (

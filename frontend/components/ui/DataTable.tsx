@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ChevronLeft, ChevronRight } from "lucide-react";
-import { ReactNode, useState } from "react";
+import { ReactNode, useRef, useState } from "react";
 import { useIsPhone } from "@/hooks/useMediaQuery";
+import { useTooNarrow } from "@/hooks/useTooNarrow";
 import { cx } from "@/lib/cx";
 import { IconButton } from "./Button";
 import { Checkbox } from "./Checkbox";
@@ -31,7 +32,7 @@ export type ServerList = {
   onSort: (sort: Sort) => void;
 };
 
-// The first column names the row: on phones it becomes the heading of a stacked row,
+// The first column names the row: on phones, and where the table does not fit, it becomes the heading of a stacked row,
 // with the other columns under it as "label: value".
 export function DataTable<T>({
   label,
@@ -69,7 +70,9 @@ export function DataTable<T>({
   // For many columns: scrolls sideways on every screen, and the header does not stick.
   wide?: boolean;
 }) {
-  const phone = useIsPhone();
+  const box = useRef<HTMLDivElement>(null);
+  const tooNarrow = useTooNarrow(box, rows);
+  const stacked = useIsPhone() || (tooNarrow && !wide);
   const [localSort, setLocalSort] = useState(defaultSort);
   const [localPage, setLocalPage] = useState(0);
   const sort = server ? server.sort : localSort;
@@ -119,7 +122,7 @@ export function DataTable<T>({
   );
 
   return (
-    <div aria-busy={!rows}>
+    <div ref={box} aria-busy={!rows}>
       {selection && picked && picked.size > 0 && (
         <div
           role="status"
@@ -137,8 +140,8 @@ export function DataTable<T>({
         </div>
       )}
 
-      {phone ? (
-        <PhoneRows<T>
+      {stacked ? (
+        <StackedRows<T>
           label={label}
           columns={columns}
           rows={visible}
@@ -149,13 +152,12 @@ export function DataTable<T>({
           onToggle={selection && ((row, on) => toggle([row], on))}
         />
       ) : (
-        // Sideways scrolling and a sticky header can't work together,
-        // so the header sticks only where the table has room.
-        <div className={cx("rounded-panel border border-line bg-surface", wide ? "overflow-x-auto" : "max-xl:overflow-x-auto")}>
+        // Sideways scrolling and a sticky header can't work together.
+        <div className={cx("rounded-panel border border-line bg-surface", wide && "overflow-x-auto")}>
           <table aria-label={label} className="w-full border-separate border-spacing-0 text-sm">
             <thead>
               {/* top-14 is the height of the top bar. */}
-              <tr className={cx(!wide && "xl:[&>th]:sticky xl:[&>th]:top-14")}>
+              <tr className={cx(!wide && "[&>th]:sticky [&>th]:top-14")}>
                 {selection && <Head className="w-11 pl-2">{selectAll}</Head>}
                 {columns.map((column) => {
                   const active = sort?.key === column.key;
@@ -227,7 +229,7 @@ export function DataTable<T>({
                               column.number && "text-right tabular-nums"
                             )}
                           >
-                            {column.cell(row)}
+                            {short(column.cell(row))}
                           </td>
                         ))}
                         {actions && (
@@ -288,7 +290,7 @@ function Head({
   );
 }
 
-function PhoneRows<T>({
+function StackedRows<T>({
   label,
   columns,
   rows,
@@ -328,7 +330,7 @@ function PhoneRows<T>({
                 )}
                 <div className="min-w-0 flex-1 py-2 text-sm">
                   <div className="font-medium break-words">{title.cell(row)}</div>
-                  <dl className="mt-1.5 space-y-1">
+                  <dl className="mt-1.5 grid grid-cols-1 gap-x-6 gap-y-1 @xl:grid-cols-2">
                     {rest.map((column) => {
                       const content = column.cell(row);
                       // A label with nothing next to it only takes space.
@@ -390,6 +392,15 @@ export function Pagination({
         </IconButton>
       </span>
     </nav>
+  );
+}
+
+// A term, a date or a short name stays on one line. A table that then has no room is stacked.
+function short(content: ReactNode) {
+  return typeof content === "string" && content.length <= 24 ? (
+    <span className="whitespace-nowrap">{content}</span>
+  ) : (
+    content
   );
 }
 

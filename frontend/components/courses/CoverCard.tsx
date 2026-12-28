@@ -1,10 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { StudyPattern } from "@/components/ui/StudyPattern";
+import { Photo } from "@/components/ui/Photo";
 import { cx } from "@/lib/cx";
+import { subjectPhoto } from "@/lib/photos";
 import { toneOf, cover } from "@/lib/tones";
 
-// A course as a card, with a cover in the colour of the course.
+// A course as a card, with a cover in the colour of the course and a photo of its subject.
 export function CoverCard({
   href,
   code,
@@ -15,7 +16,7 @@ export function CoverCard({
 }: {
   href: string;
   code: string;
-  // The text on the right of the cover, usually the term
+  // The second line on the cover, usually the term
   corner: string;
   title: string;
   detail: string;
@@ -29,13 +30,13 @@ export function CoverCard({
     >
       <span
         className={cx(
-          "relative flex h-20 items-end justify-between gap-3 overflow-hidden px-4 py-3 text-white",
+          "relative flex h-28 flex-col justify-end overflow-hidden px-4 py-3 text-white",
           cover[toneOf(code)]
         )}
       >
-        <StudyPattern className="left-1/4 text-white/12 dark:text-white/5 transition-transform duration-500 group-hover:scale-110" />
-        <span className="relative text-base font-semibold">{code}</span>
-        <span className="relative text-ui">{corner}</span>
+        <Photo name={subjectPhoto(title)} className="transition-transform duration-500 group-hover:scale-105" />
+        <span className="relative max-w-[42%] text-base font-semibold break-words">{code}</span>
+        <span className="relative max-w-[42%] text-ui">{corner}</span>
       </span>
       <span className="flex-1 px-4 py-3">
         <span className="block font-medium break-words group-hover:text-accent">{title}</span>

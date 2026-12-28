@@ -8,11 +8,11 @@ export function HomeLayout({ stats, main, side }: { stats: ReactNode; main: Reac
       <div className="animate-rise" style={{ animationDelay: "60ms" }}>
         {stats}
       </div>
-      <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <div className="min-w-0 animate-rise space-y-6" style={{ animationDelay: "120ms" }}>
+      <div className="grid items-start gap-6 @min-[60rem]:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="@container min-w-0 animate-rise space-y-6" style={{ animationDelay: "120ms" }}>
           {main}
         </div>
-        <aside className="grid min-w-0 animate-rise items-start gap-6 md:max-xl:grid-cols-2" style={{ animationDelay: "180ms" }}>
+        <aside className="grid min-w-0 animate-rise items-start gap-6 @2xl:@max-[60rem]:grid-cols-2" style={{ animationDelay: "180ms" }}>
           {side}
         </aside>
       </div>

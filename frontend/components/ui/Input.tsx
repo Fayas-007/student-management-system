@@ -57,7 +57,7 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type" | "cla
       <IconButton
         label={shown ? "Hide password" : "Show password"}
         onClick={() => setShown(!shown)}
-        className="absolute top-0 right-0"
+        className="absolute inset-y-0 right-0 my-auto"
       >
         {shown ? <EyeOff /> : <Eye />}
       </IconButton>

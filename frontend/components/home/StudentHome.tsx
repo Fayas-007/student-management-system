@@ -85,7 +85,7 @@ export function StudentHome() {
 
   return (
     <>
-      <HomeHero name={student.data?.firstName} actions={actions}>
+      <HomeHero photo="books" name={student.data?.firstName} actions={actions}>
         {!due
           ? "Your deadlines, courses and marks."
           : due.length === 0
@@ -169,7 +169,7 @@ export function StudentHome() {
               {(c) => <CourseCard course={c} assignments={all ?? []} />}
             </HomeSection>
 
-            <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 @2xl:grid-cols-2">
               <HomePanel
                 title="Latest marks"
                 icon={CircleCheck}

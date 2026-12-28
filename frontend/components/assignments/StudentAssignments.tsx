@@ -99,7 +99,7 @@ export function StudentAssignments() {
               header: "Due",
               sort: (a) => new Date(a.dueAt).getTime(),
               cell: (a) => (
-                <span className="block py-1">
+                <span className="block py-1 in-[table]:whitespace-nowrap">
                   {formatDateTime(a.dueAt)}
                   {tab === "todo" && (
                     <span className={isPastDue(a) ? "block text-ui text-danger" : "block text-ui text-muted"}>

@@ -1,17 +1,46 @@
-import { GraduationCap } from "lucide-react";
 import Link from "next/link";
+import { cx } from "@/lib/cx";
+
+// The logo "Open pages": an N made from folded book pages. The shapes come from the logo
+// files in public/brand and must stay as they are. The colours change with the theme, see
+// --logo in globals.css.
+function Pages() {
+  return (
+    <g transform="scale(.85)">
+      <polygon points="20,36 56,18 56,124 20,142" fill="var(--logo)" />
+      <polygon points="104,36 140,18 140,124 104,142" fill="var(--logo)" />
+      <polygon points="56,18 104,88 104,142 56,72" fill="var(--logo-fold)" />
+    </g>
+  );
+}
+
+// The letters e, x, o, r, a
+const exora =
+  "M232.272 93.368Q227.232 93.368 223.38 91.64Q219.528 89.912 216.972 86.996Q214.416 84.08 213.084 80.444Q211.752 76.808 211.752 72.992V71.552Q211.752 67.592 213.084 63.956Q214.416 60.32 216.936 57.44Q219.456 54.56 223.236 52.868Q227.016 51.176 231.84 51.176Q238.176 51.176 242.532 54.02Q246.888 56.864 249.192 61.436Q251.496 66.008 251.496 71.408V75.296H216.576V68.744H244.512L240.768 71.768Q240.768 68.24 239.76 65.72Q238.752 63.2 236.772 61.868Q234.792 60.536 231.84 60.536Q228.816 60.536 226.728 61.904Q224.64 63.272 223.56 65.9Q222.48 68.528 222.48 72.344Q222.48 75.872 223.488 78.5Q224.496 81.128 226.656 82.568Q228.816 84.008 232.272 84.008Q235.44 84.008 237.456 82.784Q239.472 81.56 240.192 79.76H250.776Q249.912 83.72 247.392 86.816Q244.872 89.912 241.056 91.64Q237.24 93.368 232.272 93.368ZM252.736 92.0 264.976 70.832 264.688 72.632 253.168 52.544H265.624L272.752 65.936H273.904L280.6 52.544H292.336L281.32 72.776L281.608 71.264L294.568 92.0H282.04L273.544 77.672H272.392L264.4 92.0ZM317.624 93.368Q312.44 93.368 308.408 91.748Q304.376 90.128 301.604 87.32Q298.832 84.512 297.392 80.876Q295.952 77.24 295.952 73.208V71.552Q295.952 67.448 297.428 63.74Q298.904 60.032 301.748 57.224Q304.592 54.416 308.624 52.796Q312.656 51.176 317.624 51.176Q322.736 51.176 326.732 52.796Q330.728 54.416 333.536 57.224Q336.344 60.032 337.856 63.74Q339.368 67.448 339.368 71.552V73.208Q339.368 77.24 337.928 80.876Q336.488 84.512 333.716 87.32Q330.944 90.128 326.912 91.748Q322.88 93.368 317.624 93.368ZM317.624 83.648Q321.008 83.648 323.24 82.208Q325.472 80.768 326.66 78.176Q327.848 75.584 327.848 72.416Q327.848 69.032 326.624 66.476Q325.4 63.92 323.132 62.408Q320.864 60.896 317.624 60.896Q314.456 60.896 312.152 62.408Q309.848 63.92 308.66 66.476Q307.472 69.032 307.472 72.416Q307.472 75.584 308.624 78.176Q309.776 80.768 312.08 82.208Q314.384 83.648 317.624 83.648ZM345.432 92.0V52.544H354.576V69.464H354.36Q354.36 61.112 357.924 56.576Q361.488 52.04 368.256 52.04H369.768V61.976H366.888Q362.136 61.976 359.544 64.532Q356.952 67.088 356.952 71.912V92.0ZM397.576 92.0V80.336H395.632V67.664Q395.632 64.64 394.192 63.128Q392.752 61.616 389.584 61.616Q388.0 61.616 385.408 61.688Q382.816 61.76 380.08 61.904Q377.344 62.048 375.112 62.192V52.472Q376.768 52.328 379.0 52.184Q381.232 52.04 383.608 51.968Q385.984 51.896 388.072 51.896Q394.12 51.896 398.26 53.624Q402.4 55.352 404.56 58.844Q406.72 62.336 406.72 67.808V92.0ZM384.976 93.008Q380.728 93.008 377.524 91.496Q374.32 89.984 372.52 87.14Q370.72 84.296 370.72 80.336Q370.72 76.016 372.952 73.244Q375.184 70.472 379.216 69.14Q383.248 67.808 388.504 67.808H396.928V74.216H388.432Q385.408 74.216 383.788 75.692Q382.168 77.168 382.168 79.688Q382.168 82.064 383.788 83.54Q385.408 85.016 388.432 85.016Q390.376 85.016 391.924 84.332Q393.472 83.648 394.48 81.992Q395.488 80.336 395.632 77.384L398.368 80.264Q398.008 84.368 396.388 87.176Q394.768 89.984 391.924 91.496Q389.08 93.008 384.976 93.008Z";
+
+// Only the N, for small places
+export function LogoMark({ className }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="13 13 110 110" className={cx("shrink-0", className)}>
+      <Pages />
+    </svg>
+  );
+}
+
+// The N is the first letter of the name
+export function Logo({ className }: { className?: string }) {
+  return (
+    <svg role="img" aria-label="Nexora" viewBox="13 13 428 110" className={cx("shrink-0", className)}>
+      <Pages />
+      <path transform="translate(-211.8 -30.2) scale(1.6)" d={exora} fill="var(--logo-name)" />
+    </svg>
+  );
+}
 
 export function Wordmark({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
   return (
-    <Link
-      href={href}
-      aria-label={compact ? "Nexora" : undefined}
-      className="group inline-flex items-center gap-2.5 rounded-control text-xl font-semibold tracking-tight text-ink max-md:h-10"
-    >
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-control bg-accent text-on-accent transition-transform duration-200 group-hover:-rotate-6">
-        <GraduationCap aria-hidden className="size-5" />
-      </span>
-      {!compact && "Nexora"}
+    <Link href={href} aria-label="Nexora" className="inline-flex items-center rounded-control max-md:h-10">
+      {compact ? <LogoMark className="size-9" /> : <Logo className="h-9 max-md:h-8" />}
     </Link>
   );
 }

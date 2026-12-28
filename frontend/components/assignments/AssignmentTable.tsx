@@ -117,7 +117,7 @@ function DueCell({ assignment: a }: { assignment: Assignment }) {
   const open = a.status === "PUBLISHED" && !isPastDue(a);
 
   return (
-    <span className="block">
+    <span className="block in-[table]:whitespace-nowrap">
       {formatDateTime(a.dueAt)}
       {open && (
         <span className={cx("block text-ui", isDueWithin(a, 2) ? "text-warn" : "text-muted")}>

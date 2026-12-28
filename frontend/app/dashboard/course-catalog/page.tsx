@@ -41,6 +41,7 @@ export default function CourseCatalogPage() {
     <>
       <PageHeader
         title="Course catalog"
+        photo="shelves"
         count={shown?.length}
         description="Every course that the institute teaches. To join one, ask the office."
       />
@@ -72,9 +73,9 @@ export default function CourseCatalogPage() {
       <div className="space-y-6">
         {groups.map((d) => (
           <Panel key={d.id ?? "none"} title={d.name} icon={Building2} tone={toneOf(d.name)}>
-            <ul className="grid md:grid-cols-2">
+            <ul className="grid @2xl:grid-cols-2">
               {d.courses.map((c) => (
-                <li key={c.id} className="flex items-start gap-3 border-t border-line p-4 transition-colors first:border-t-0 hover:bg-paper md:odd:border-r md:nth-2:border-t-0">
+                <li key={c.id} className="flex items-start gap-3 border-t border-line p-4 transition-colors first:border-t-0 hover:bg-paper @2xl:odd:border-r @2xl:nth-2:border-t-0">
                   <CourseCode code={c.code} />
                   <div className="min-w-0 flex-1 text-sm">
                     <div className="flex items-baseline justify-between gap-4">

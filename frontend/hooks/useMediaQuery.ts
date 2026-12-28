@@ -14,6 +14,11 @@ export function useMediaQuery(query: string) {
   );
 }
 
+// Matches Tailwind's max-lg: the menu shows only its icons.
+export function useIsNarrow() {
+  return useMediaQuery("(width < 64rem)");
+}
+
 // Matches Tailwind's max-md.
 export function useIsPhone() {
   return useMediaQuery("(width < 48rem)");

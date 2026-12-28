@@ -19,14 +19,14 @@ export function GradeSummary({ results }: { results: OfferingResults }) {
   return (
     <div className="mb-6">
       <Panel title="How the course did" icon={ChartColumn} tone="violet">
-        <div className="grid gap-x-8 gap-y-5 p-4 md:grid-cols-[14rem_minmax(0,1fr)]">
-          <dl className="grid grid-cols-3 gap-3 md:grid-cols-1">
+        <div className="grid gap-x-8 gap-y-5 p-4 @2xl:grid-cols-[14rem_minmax(0,1fr)]">
+          <dl className="grid grid-cols-3 gap-3 @2xl:grid-cols-1">
             {[
               ["Average", `${average}%`],
               ["Highest", `${Math.max(...totals)}%`],
               ["Lowest", `${Math.min(...totals)}%`],
             ].map(([label, value]) => (
-              <div key={label} className="flex flex-col-reverse md:flex-row md:items-baseline md:justify-between">
+              <div key={label} className="flex flex-col-reverse @2xl:flex-row @2xl:items-baseline @2xl:justify-between">
                 <dt className="text-sm text-muted">{label}</dt>
                 <dd className="text-xl font-semibold tabular-nums">{value}</dd>
               </div>

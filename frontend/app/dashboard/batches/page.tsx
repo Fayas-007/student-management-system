@@ -189,7 +189,7 @@ function BatchTime({ batch: b }: { batch: Batch }) {
   const passed = Math.round(Math.min(length, Math.max(0, day(today()) - day(b.startDate))));
 
   return (
-    <span className="block w-44 py-1">
+    <span className="block w-44 max-w-full py-1">
       <Progress value={passed} max={length} label={`Time passed for batch ${b.name}`} />
       <span className="mt-1 block text-ui text-muted">
         Ends {formatDate(b.expectedEndDate)}

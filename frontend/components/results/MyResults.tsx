@@ -22,7 +22,7 @@ export function MyResults() {
 
   return (
     <>
-      <PageHeader title="Results" description="Your published results, and your marks in exams and quizzes." />
+      <PageHeader title="Results" photo="cap" description="Your published results, and your marks in exams and quizzes." />
 
       {!data && error && (
         <Panel>
@@ -37,7 +37,7 @@ export function MyResults() {
       )}
       {data && (
         <div className="space-y-8">
-          <div className="grid items-stretch gap-6 lg:grid-cols-2">
+          <div className="grid items-stretch gap-6 @3xl:grid-cols-2">
             <Panel title="GPA" icon={Award} tone="violet">
               <div className="flex items-center gap-6 p-5 max-sm:gap-4">
                 <Ring size={136} max={4} parts={[{ value: data.gpa ?? 0, tone: "violet" }]}>

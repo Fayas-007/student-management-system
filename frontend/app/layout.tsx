@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   title: "Nexora",
   description:
     "Courses, assignments and results for the students, teachers and administrators of one institute.",
+  openGraph: { title: "Nexora", description: "Student management system", siteName: "Nexora", type: "website" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

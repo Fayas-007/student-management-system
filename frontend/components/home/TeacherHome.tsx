@@ -87,7 +87,7 @@ export function TeacherHome() {
 
   return (
     <>
-      <HomeHero name={teacher.data?.firstName} actions={actions}>
+      <HomeHero photo="hall" name={teacher.data?.firstName} actions={actions}>
         {waiting === undefined
           ? "Your courses, and the work that waits for marks."
           : waiting > 0
@@ -148,7 +148,7 @@ export function TeacherHome() {
               )}
             </HomeSection>
 
-            <div className="grid items-start gap-6 lg:grid-cols-2 xl:max-2xl:grid-cols-1">
+            <div className="grid items-start gap-6 @min-[54rem]:grid-cols-2">
               <HomePanel
                 title="To mark, oldest first"
                 icon={PencilLine}

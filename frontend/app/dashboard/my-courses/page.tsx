@@ -33,6 +33,7 @@ export default function MyCoursesPage() {
     <>
       <PageHeader
         title="My courses"
+        photo="writing"
         count={data ? credits.size : undefined}
         description={data && credits.size > 0 ? `${count(total, "credit")} together` : undefined}
       />
@@ -42,7 +43,7 @@ export default function MyCoursesPage() {
         </Panel>
       )}
       {!data && !error && (
-        <div role="status" aria-label="Loading" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div role="status" aria-label="Loading" className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @4xl:grid-cols-3">
           <Skeleton className="h-40" />
           <Skeleton className="h-40" />
           <Skeleton className="h-40" />
@@ -59,7 +60,7 @@ export default function MyCoursesPage() {
         {groups.map((group) => (
           <section key={group.title}>
             <h2 className="mb-3 text-base font-semibold">{group.title}</h2>
-            <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-4 @lg:grid-cols-2 @4xl:grid-cols-3">
               {group.courses.map((c) => (
                 <CourseCard key={c.offering.id} course={c} assignments={data?.assignments ?? []} />
               ))}

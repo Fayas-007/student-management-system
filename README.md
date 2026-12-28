@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="frontend/public/brand/nexora-dark.svg">
+  <img src="frontend/public/brand/nexora-light.svg" alt="Nexora" width="280">
+</picture>
+
 # NEXORA – Student Management System
 
 NEXORA is a full-stack Student Management System developed as part of an onboarding project. It provides one place for an institute to manage people, programs and courses, and for teachers and students to work with assignments, exams and results.
@@ -117,7 +122,6 @@ student-management-system/
 ├── backend/              # Spring Boot REST API
 ├── docs/                 # Design brief and project notes
 ├── docker-compose.yml    # Multi-container configuration
-├── CLAUDE.md             # Rules for AI coding tools
 └── README.md
 ```
 

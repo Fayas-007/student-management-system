@@ -158,7 +158,7 @@ export function AdminHome() {
 
   return (
     <>
-      <HomeHero actions={actions}>
+      <HomeHero photo="readingRoom" actions={actions}>
         {!list
           ? "What needs your attention today, and the numbers of the institute."
           : list.length === 0
@@ -207,7 +207,7 @@ export function AdminHome() {
               )}
             </HomePanel>
 
-            <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="grid items-start gap-6 @2xl:grid-cols-2">
               <Panel title="People" icon={Users} tone="blue" action={<MoreLink href="/dashboard/people">See all</MoreLink>}>
                 {!data ? <Loading error={error} reload={reload} /> : <PeopleRing data={data} />}
               </Panel>

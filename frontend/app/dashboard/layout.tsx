@@ -3,8 +3,8 @@
 import { usePathname, useRouter } from "next/navigation";
 import { Suspense, useEffect } from "react";
 import { AppShell } from "@/components/shell/AppShell";
+import { LogoMark } from "@/components/shell/Wordmark";
 import { ButtonLink } from "@/components/ui/Button";
-import { Spinner } from "@/components/ui/Spinner";
 import { EmptyState } from "@/components/ui/States";
 import { useStoredValue } from "@/hooks/useStoredValue";
 import { mayOpen, type Role } from "@/lib/navigation";
@@ -22,8 +22,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (!token || !role) {
     return (
-      <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center text-muted">
-        <Spinner className="size-5" />
+      <div role="status" aria-label="Loading" className="flex min-h-dvh items-center justify-center">
+        <LogoMark className="size-12 animate-pulse" />
       </div>
     );
   }

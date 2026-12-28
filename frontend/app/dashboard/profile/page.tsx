@@ -59,7 +59,7 @@ export default function ProfilePage() {
       {(p) => (
         <>
           <PageHeader title="My profile" description="Something is wrong or missing? Ask the office to change it." />
-          <div className="grid items-start gap-6 lg:grid-cols-2">
+          <div className="grid items-start gap-6 @3xl:grid-cols-2">
             <section className="overflow-hidden rounded-panel border border-line bg-surface">
               <div className={cx("relative h-24 overflow-hidden", cover[toneOf(p.name || p.email)])}>
                 <StudyPattern moving className="text-white/15 dark:text-white/5" />

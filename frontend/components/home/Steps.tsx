@@ -42,7 +42,7 @@ export function Steps({ title, steps, storageKey }: { title: string; steps: Step
           Hide
         </Button>
       </div>
-      <ol className="grid gap-x-4 p-2 md:grid-cols-2">
+      <ol className="grid gap-x-4 p-2 @xl:grid-cols-2">
         {steps.map((step, i) => {
           const content = (
             <>

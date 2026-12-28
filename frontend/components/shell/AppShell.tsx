@@ -5,6 +5,7 @@ import { ReactNode, useState } from "react";
 import NotificationBell from "@/components/notifications/NotificationBell";
 import { IconButton } from "@/components/ui/Button";
 import { Modal } from "@/components/ui/Modal";
+import { useIsNarrow } from "@/hooks/useMediaQuery";
 import { useMenuCounts } from "@/hooks/useMenuCounts";
 import { useMyName } from "@/hooks/useMyName";
 import { setStoredValue, useStoredValue } from "@/hooks/useStoredValue";
@@ -22,7 +23,11 @@ import { Wordmark } from "./Wordmark";
 const RAIL_KEY = "sidebar";
 
 export function AppShell({ role, children }: { role: Role; children: ReactNode }) {
-  const rail = useStoredValue(RAIL_KEY) === "rail";
+  // In a small window the page needs the room: the menu shows only its icons, and the button
+  // opens the whole menu over the page.
+  const narrow = useIsNarrow();
+  const collapsed = useStoredValue(RAIL_KEY) === "rail";
+  const rail = narrow || collapsed;
   const counts = useMenuCounts(role);
   const { name, email } = useMyName(role);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -72,9 +77,9 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
               <MenuIcon />
             </IconButton>
             <IconButton
-              label={rail ? "Expand sidebar" : "Collapse sidebar"}
-              aria-expanded={!rail}
-              onClick={() => setStoredValue(RAIL_KEY, rail ? "full" : "rail")}
+              label={narrow ? "Open menu" : rail ? "Expand sidebar" : "Collapse sidebar"}
+              aria-expanded={narrow ? undefined : !rail}
+              onClick={() => (narrow ? setDrawerOpen(true) : setStoredValue(RAIL_KEY, rail ? "full" : "rail"))}
               className="-ml-2 max-md:hidden"
             >
               {rail ? <PanelLeftOpen /> : <PanelLeftClose />}
@@ -98,7 +103,8 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
               role === "STUDENT" && "max-md:pb-24"
             )}
           >
-            {children}
+            {/* The pages choose their columns by this width (@lg, @2xl), not by the window. */}
+            <div className="@container">{children}</div>
           </main>
         </div>
       </div>

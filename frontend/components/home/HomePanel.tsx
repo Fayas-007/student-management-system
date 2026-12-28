@@ -79,11 +79,14 @@ export function HomeRow({
       className="group flex min-h-15 items-center justify-between gap-3 px-4 py-2.5 text-sm -outline-offset-2 transition-colors hover:bg-paper"
     >
       {start}
-      <span className="min-w-0 flex-1">
-        <span className="block font-medium break-words group-hover:text-accent">{title}</span>
-        {detail && <span className="block text-ui break-words text-muted">{detail}</span>}
+      {/* A long end, such as a date with a time, goes under the title where there is no room. */}
+      <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-0.5">
+        <span className="min-w-0 flex-1 basis-32">
+          <span className="block font-medium break-words group-hover:text-accent">{title}</span>
+          {detail && <span className="block text-ui break-words text-muted">{detail}</span>}
+        </span>
+        {end && <span className="text-right text-ui max-sm:text-left">{end}</span>}
       </span>
-      {end && <span className="shrink-0 text-right text-ui max-sm:max-w-28">{end}</span>}
       <ChevronRight
         aria-hidden
         className="size-4 shrink-0 -translate-x-1 text-muted opacity-0 transition-[transform,opacity] group-hover:translate-x-0 group-hover:opacity-100 max-md:hidden"
@@ -147,7 +150,7 @@ export function HomeSection<T>({
         </Panel>
       )}
       {!data && !error && (
-        <div role="status" aria-label="Loading" className="grid gap-4 sm:grid-cols-2">
+        <div role="status" aria-label="Loading" className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
           <Skeleton className="h-44 rounded-panel" />
           <Skeleton className="h-44 rounded-panel" />
         </div>
@@ -170,7 +173,7 @@ export function HomeSection<T>({
         </div>
       )}
       {data && data.length > 0 && (
-        <ul className="grid gap-4 sm:grid-cols-2">
+        <ul className="grid grid-cols-1 gap-4 @lg:grid-cols-2">
           {data.slice(0, limit).map((row) => (
             <li key={rowKey(row)}>{children(row)}</li>
           ))}
