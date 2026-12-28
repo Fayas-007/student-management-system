@@ -1,11 +1,19 @@
 package com.fayas.backend.dto.request;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+
+// The course is not sent: it always comes from the chosen offering.
 public class EnrollmentRequest {
 
+    @NotNull(message = "is required")
     private Long studentId;
-    private Long courseId;
-    private String grade;
+
+    @NotNull(message = "is required")
     private Long offeringId;
+
+    @Size(max = 5)
+    private String grade;
 
     public Long getStudentId() {
         return studentId;
@@ -13,14 +21,6 @@ public class EnrollmentRequest {
 
     public void setStudentId(Long studentId) {
         this.studentId = studentId;
-    }
-
-    public Long getCourseId() {
-        return courseId;
-    }
-
-    public void setCourseId(Long courseId) {
-        this.courseId = courseId;
     }
 
     public String getGrade() {

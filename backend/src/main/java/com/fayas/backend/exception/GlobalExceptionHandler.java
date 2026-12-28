@@ -1,5 +1,8 @@
 package com.fayas.backend.exception;
 
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.validation.FieldError;
+import java.sql.SQLException;
 import java.time.OffsetDateTime;
 import java.util.stream.Collectors;
 
@@ -14,6 +17,7 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
 
 /**
  * One place that turns exceptions into clean JSON errors.
@@ -52,10 +56,33 @@ public class GlobalExceptionHandler {
         String message = ex.getBindingResult()
                 .getFieldErrors()
                 .stream()
-                .map(e -> e.getField() + ": " + e.getDefaultMessage())
+                .map(this::describe)
                 .collect(Collectors.joining(", "));
 
         return build(HttpStatus.BAD_REQUEST, message);
+    }
+
+    // Our own messages are full sentences ("Email is required"). The standard
+    // ones ("must not be null") need the field name in front.
+    private String describe(FieldError e) {
+
+        if (e.isBindingFailure()) {
+            return e.getField() + " has the wrong format";
+        }
+
+        String message = String.valueOf(e.getDefaultMessage());
+
+        return Character.isUpperCase(message.charAt(0))
+                ? message
+                : e.getField() + ": " + message;
+    }
+
+    // A letter where a number belongs, e.g. /api/students/abc -> 400
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(
+            MethodArgumentTypeMismatchException ex) {
+
+        return build(HttpStatus.BAD_REQUEST, ex.getName() + " has the wrong format");
     }
 
     // Broken or missing JSON body -> 400
@@ -66,16 +93,40 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.BAD_REQUEST, "Malformed request body");
     }
 
-    // Unique constraint hit (e.g. two people register the same email at once)
+    // PostgreSQL error code for a foreign key violation
+    private static final String FOREIGN_KEY_VIOLATION = "23503";
+
+    // Foreign key hit (e.g. deleting a department that has courses), or
+    // unique constraint hit (e.g. two people register the same email at once)
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleConflict(
             DataIntegrityViolationException ex) {
 
         log.warn("Data integrity violation", ex);
 
+        if (ex.getMostSpecificCause() instanceof SQLException sql
+                && FOREIGN_KEY_VIOLATION.equals(sql.getSQLState())) {
+
+            return build(
+                    HttpStatus.CONFLICT,
+                    "This record is linked to other records. Remove those links first."
+            );
+        }
+
         return build(
                 HttpStatus.CONFLICT,
                 "That value already exists or is not allowed"
+        );
+    }
+
+    // Upload over the limits in application.properties -> 413
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiError> handleTooLarge(
+            MaxUploadSizeExceededException ex) {
+
+        return build(
+                HttpStatus.CONTENT_TOO_LARGE,
+                "The upload is too large. One file can be at most 10 MB."
         );
     }
 

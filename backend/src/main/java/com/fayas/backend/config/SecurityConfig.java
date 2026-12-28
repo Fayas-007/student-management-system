@@ -88,7 +88,8 @@ public class SecurityConfig {
                                                 // ====================================================
 
                                                 .requestMatchers(
-                                                                "/api/users/**")
+                                                                "/api/users/**",
+                                                                "/api/stats")
                                                 .hasRole("ADMIN")
 
                                                 // ====================================================
@@ -133,23 +134,17 @@ public class SecurityConfig {
                                                 .requestMatchers(
                                                                 HttpMethod.POST,
                                                                 "/api/courses/**")
-                                                .hasAnyRole(
-                                                                "ADMIN",
-                                                                "TEACHER")
+                                                .hasRole("ADMIN")
 
                                                 .requestMatchers(
                                                                 HttpMethod.PUT,
                                                                 "/api/courses/**")
-                                                .hasAnyRole(
-                                                                "ADMIN",
-                                                                "TEACHER")
+                                                .hasRole("ADMIN")
 
                                                 .requestMatchers(
                                                                 HttpMethod.DELETE,
                                                                 "/api/courses/**")
-                                                .hasAnyRole(
-                                                                "ADMIN",
-                                                                "TEACHER")
+                                                .hasRole("ADMIN")
 
                                                 // ====================================================
                                                 // ENROLLMENTS
@@ -178,18 +173,28 @@ public class SecurityConfig {
                                                                 HttpMethod.DELETE,
                                                                 "/api/enrollments/**")
                                                 .hasRole("ADMIN")
-                                                // TEACHERS (admin only)
+                                                // TEACHERS: a teacher reads their own profile, the rest is admin only
+                                                .requestMatchers(HttpMethod.GET, "/api/teachers/me")
+                                                .hasRole("TEACHER")
+
                                                 .requestMatchers("/api/teachers/**")
                                                 .hasRole("ADMIN")
 
-                                                // BATCHES AND TERMS: everyone reads, admin changes
+                                                // PROGRAMS (with their curriculum) AND TERMS: everyone reads, admin changes
                                                 .requestMatchers(
                                                                 HttpMethod.GET,
-                                                                "/api/batches/**",
+                                                                "/api/programs/**",
                                                                 "/api/terms/**")
                                                 .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
 
+                                                // BATCHES: staff read, admin changes
                                                 .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/batches/**")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                .requestMatchers(
+                                                                "/api/programs/**",
                                                                 "/api/batches/**",
                                                                 "/api/terms/**")
                                                 .hasRole("ADMIN")
@@ -208,6 +213,74 @@ public class SecurityConfig {
                                                                 "/api/offerings",
                                                                 "/api/offerings/**")
                                                 .hasRole("ADMIN")
+
+                                                // ====================================================
+                                                // ASSIGNMENTS AND SUBMISSIONS
+                                                // ====================================================
+
+                                                // Whose offering or enrollment it is gets checked in CourseworkAccess.
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/assignments/*/submissions")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                .requestMatchers(
+                                                                HttpMethod.PUT,
+                                                                "/api/assignments/*/submission")
+                                                .hasRole("STUDENT")
+
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/assignments",
+                                                                "/api/assignments/**")
+                                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+
+                                                .requestMatchers(
+                                                                "/api/assignments",
+                                                                "/api/assignments/**")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                // Marks and feedback.
+                                                .requestMatchers("/api/submissions/**")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                // ====================================================
+                                                // EXAMS AND RESULTS
+                                                // ====================================================
+
+                                                // A student sees only their own published results.
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/results/mine")
+                                                .hasRole("STUDENT")
+
+                                                // Whose offering it is gets checked in CourseworkAccess.
+                                                .requestMatchers(
+                                                                "/api/assessments",
+                                                                "/api/assessments/**",
+                                                                "/api/results/**")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                // Uploaded files: FileService checks who may download which file.
+                                                .requestMatchers("/api/files/**")
+                                                .authenticated()
+
+                                                // ====================================================
+                                                // ANNOUNCEMENTS AND NOTIFICATIONS
+                                                // ====================================================
+
+                                                // AnnouncementService checks for whom an announcement is, and who may change it.
+                                                .requestMatchers(
+                                                                HttpMethod.GET,
+                                                                "/api/announcements/**")
+                                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+
+                                                .requestMatchers("/api/announcements/**")
+                                                .hasAnyRole("ADMIN", "TEACHER")
+
+                                                // Everyone has their own list.
+                                                .requestMatchers("/api/notifications/**")
+                                                .authenticated()
 
                                                 // ====================================================
                                                 // STUDENT SELF-SERVICE

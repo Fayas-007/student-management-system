@@ -1,268 +1,224 @@
 "use client";
 
-import Link from "next/link";
+import {
+  Award,
+  BookOpen,
+  Check,
+  FileText,
+  GraduationCap,
+  type LucideIcon,
+  Presentation,
+  Settings2,
+  Upload,
+} from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { Wordmark } from "@/components/shell/Wordmark";
+import { ButtonLink } from "@/components/ui/Button";
+import { StudyPattern } from "@/components/ui/StudyPattern";
 import { useAuthRedirect } from "@/hooks/useAuthRedirect";
+import { cx } from "@/lib/cx";
+import { type AreaTone, cover, text as textTone, tile } from "@/lib/tones";
+import students from "@/public/student-hero.png";
+import campus from "@/public/uni-background.jpeg";
+
+const roles: { name: string; icon: LucideIcon; tone: AreaTone; can: string[] }[] = [
+  {
+    name: "Students",
+    icon: GraduationCap,
+    tone: "blue",
+    can: [
+      "See your courses, with the term and the teacher",
+      "Hand in assignments as text or files",
+      "Read your marks and the teacher's feedback",
+    ],
+  },
+  {
+    name: "Teachers",
+    icon: Presentation,
+    tone: "violet",
+    can: [
+      "Set assignments with a due date and files",
+      "See who has handed in, and who is late",
+      "Mark the work and write feedback",
+    ],
+  },
+  {
+    name: "Administrators",
+    icon: Settings2,
+    tone: "orange",
+    can: [
+      "Add people, programs, batches and terms",
+      "Offer courses and choose their teachers",
+      "Enroll a whole batch in a course at once",
+    ],
+  },
+];
+
+const steps: { title: string; text: string; icon: LucideIcon; tone: AreaTone }[] = [
+  {
+    title: "A course is offered",
+    text: "An administrator chooses the term, the teacher and the batch.",
+    icon: BookOpen,
+    tone: "teal",
+  },
+  { title: "Work is set", text: "The teacher publishes an assignment with a due date.", icon: FileText, tone: "orange" },
+  { title: "Students hand it in", text: "They can replace their answer until the due date.", icon: Upload, tone: "blue" },
+  { title: "It is marked", text: "Marks and feedback go back to each student.", icon: Award, tone: "violet" },
+];
 
 export default function Home() {
-  const checkingAuth = useAuthRedirect();
-
-  if (checkingAuth) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-[#2563EB] text-lg font-bold text-white">
-            N
-          </div>
-
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-[#DCE1E8] border-t-[#2563EB]" />
-        </div>
-      </main>
-    );
-  }
+  // Someone who is already signed in goes straight to the dashboard.
+  useAuthRedirect();
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#f5f3ee] text-[#111111]">
-
-      {/* =========================
-          HEADER
-      ========================== */}
-      <header className="absolute inset-x-0 top-0 z-30">
-        <div className="mx-auto flex h-[80px] max-w-[1500px] items-center justify-between px-7 lg:px-12">
-
-          {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-[#111111] text-sm font-semibold text-white">
-              N
-            </div>
-
-            <span className="text-lg font-semibold tracking-[-0.03em]">
-              NEXORA
-            </span>
-          </Link>
-
-          {/* Header Actions */}
-          <div className="flex items-center gap-2.5">
-
-            {/* Sign In */}
-            <Link
-              href="/login"
-              className="flex h-[42px] items-center justify-center rounded-lg bg-white px-5 text-sm font-medium text-[#111111] shadow-sm ring-1 ring-[#d0d0d0] transition hover:bg-[#f7f7f7]"
-            >
+    <div className="flex flex-1 flex-col bg-surface dark:bg-paper">
+      <header className="sticky top-0 z-20 border-b border-line bg-surface dark:bg-paper">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6 max-sm:px-4">
+          <Wordmark />
+          <nav aria-label="Account" className="flex gap-2">
+            <ButtonLink href="/login" variant="quiet">
               Sign in
-            </Link>
-
-            {/* Get Started */}
-            <Link
-              href="/register"
-              className="flex h-[42px] items-center justify-center rounded-lg bg-[#111111] px-5 text-sm font-medium text-white transition hover:bg-[#292929]"
-            >
-              Get started
-            </Link>
-
-          </div>
-
+            </ButtonLink>
+            <ButtonLink href="/register" variant="primary" className="max-sm:hidden">
+              Create account
+            </ButtonLink>
+          </nav>
         </div>
       </header>
 
-
-      {/* =========================
-          HERO
-      ========================== */}
-      <section className="relative h-screen min-h-[700px] overflow-hidden">
-
-        {/* =========================
-            RIGHT SIDE IMAGE
-        ========================== */}
-        <div className="absolute inset-y-0 -right-[50px] z-0 hidden w-[60%] lg:block">
-
-          <Image
-            src="/hero.png"
-            alt="Student management system dashboard"
-            fill
-            priority
-            sizes="60vw"
-            className="object-cover object-center"
-          />
-
-          {/* Fade image into page background */}
-          <div className="absolute inset-y-0 left-0 w-[38%] bg-gradient-to-r from-[#f5f3ee] via-[#f5f3ee]/75 to-transparent" />
-
-        </div>
-
-
-        {/* =========================
-            LEFT CONTENT
-        ========================== */}
-        <div className="relative z-10 flex h-full items-center">
-
-          <div className="mx-auto w-full max-w-[1500px] px-7 lg:px-12">
-
-            <div className="max-w-[760px] translate-y-[35px] lg:ml-[1vw] xl:ml-[2vw]">
-
-              {/* Eyebrow */}
-              <p className="mb-5 text-xs font-medium uppercase tracking-[0.32em] text-[#666666] sm:text-sm">
-                Student Management System
-              </p>
-
-
-              {/* Main Heading */}
-              <h1 className="text-[52px] font-semibold leading-[0.98] tracking-[-0.055em] sm:text-[64px] lg:text-[clamp(60px,5vw,84px)]">
-
-                Simplify academic
-                <br />
-
-                management,
-                <br />
-
-                <span className="text-[#5d5d5d]">
-                  empower your institution.
-                </span>
-
+      <main className="@container flex-1">
+        <section className="grid bg-deep lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+          <div className="relative flex items-center overflow-hidden px-6 py-14 max-sm:px-4 max-sm:py-10 lg:pr-10 lg:pl-[max(1.5rem,calc(50cqw-34.5rem))]">
+            <StudyPattern moving className="text-white/10 dark:text-white/6" />
+            <div className="relative w-full max-w-md animate-rise">
+              <h1 className="text-3xl font-semibold text-balance text-on-deep">
+                Courses, assignments and results for your institute
               </h1>
-
-
-              {/* Description */}
-              <p className="mt-6 max-w-[620px] text-base leading-7 text-[#5c5c5c] sm:text-lg sm:leading-8">
-                Manage students, courses, enrollments and academic
-                information through a modern, reliable and easy-to-use
-                platform.
+              <p className="mt-4 text-base text-on-deep-muted">
+                Nexora is where students, teachers and administrators work together, from the first enrollment to the
+                final mark.
               </p>
-
-
-              {/* =========================
-                    HERO BUTTONS
-                ========================= */}
-              <div className="mt-8 flex items-center gap-3">
-
-                {/* PRIMARY CTA */}
-                <Link
-                  href="/register"
-                  className="group relative flex h-[46px] min-w-[158px] items-center justify-center gap-3 overflow-hidden rounded-[8px] bg-[#111111] px-6 text-[14px] font-medium tracking-[-0.01em] text-white shadow-[0_4px_14px_rgba(0,0,0,0.20)] transition-all duration-300 hover:-translate-y-[1px] hover:bg-[#000000] hover:shadow-[0_7px_20px_rgba(0,0,0,0.25)]"
-                >
-                  <span className="relative z-10">
-                    Get started
-                  </span>
-
-                  <span className="relative z-10 text-[16px] font-normal leading-none transition-transform duration-300 group-hover:translate-x-1">
-                    →
-                  </span>
-
-                  {/* subtle shine */}
-                  <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/[0.08] to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                </Link>
-
-
-                {/* SECONDARY CTA */}
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/login"
-                  className="flex h-[46px] min-w-[148px] items-center justify-center rounded-[8px] bg-white px-6 text-[14px] font-medium tracking-[-0.01em] text-[#111111] shadow-[0_2px_7px_rgba(0,0,0,0.06)] ring-1 ring-[#d2d0cc] transition-all duration-200 hover:-translate-y-[1px] hover:bg-[#fafafa] hover:ring-[#bdbab5]"
+                  className="inline-flex h-11 items-center rounded-control bg-surface px-5 text-sm font-medium text-accent transition-colors hover:bg-accent-soft focus-visible:outline-white"
                 >
                   Sign in
                 </Link>
-
+                <Link
+                  href="/register"
+                  className="inline-flex h-11 items-center rounded-control border border-on-deep-muted px-5 text-sm font-medium text-on-deep transition-colors hover:bg-white/10 focus-visible:outline-white"
+                >
+                  Create account
+                </Link>
               </div>
-
-
-              {/* =========================
-                  FEATURE STRIP
-              ========================== */}
-              <div
-                id="features"
-                className="mt-8 flex max-w-[700px] border-t border-[#c8c5bf] pt-5"
-              >
-
-                {/* Student */}
-                <div className="flex flex-1 items-center gap-3">
-
-                  <span className="text-2xl">
-                    ♙
-                  </span>
-
-                  <div>
-                    <p className="text-sm font-medium">
-                      Student
-                    </p>
-
-                    <p className="text-sm text-[#777777]">
-                      Management
-                    </p>
-                  </div>
-
-                </div>
-
-
-                {/* Divider */}
-                <div className="mx-4 w-px bg-[#c8c5bf]" />
-
-
-                {/* Course */}
-                <div className="flex flex-1 items-center gap-3">
-
-                  <span className="text-2xl">
-                    ▢
-                  </span>
-
-                  <div>
-                    <p className="text-sm font-medium">
-                      Course
-                    </p>
-
-                    <p className="text-sm text-[#777777]">
-                      Management
-                    </p>
-                  </div>
-
-                </div>
-
-
-                {/* Divider */}
-                <div className="mx-4 w-px bg-[#c8c5bf]" />
-
-
-                {/* Academic */}
-                <div className="flex flex-1 items-center gap-3">
-
-                  <span className="text-2xl">
-                    ▤
-                  </span>
-
-                  <div>
-                    <p className="text-sm font-medium">
-                      Academic
-                    </p>
-
-                    <p className="text-sm text-[#777777]">
-                      Insights
-                    </p>
-                  </div>
-
-                </div>
-
-              </div>
-
-
-              {/* =========================
-                  BOTTOM CAPTION
-              ========================== */}
-              <div className="mt-5 flex items-center gap-3">
-
-                <div className="h-px w-7 bg-[#999999]" />
-
-                <p className="text-[10px] uppercase tracking-[0.24em] text-[#777777]">
-                  Built for a better academic experience
-                </p>
-
-              </div>
-
             </div>
-
           </div>
+          <div className="relative min-h-64 sm:min-h-96 lg:min-h-[34rem]">
+            <Image
+              src={students}
+              alt="Four students walking and talking in front of a glass building"
+              fill
+              preload
+              placeholder="blur"
+              sizes="(width < 64rem) 100vw, 60vw"
+              className="object-cover dark:brightness-75 object-[48%_30%]"
+            />
+          </div>
+        </section>
 
+        <section className="mx-auto max-w-6xl px-6 py-16 max-sm:px-4 max-sm:py-12">
+          <h2 className="text-2xl font-semibold">What you can do here</h2>
+          <div className="mt-8 grid gap-5 md:grid-cols-3">
+            {roles.map(({ name, icon: Icon, tone, can }) => (
+              <div
+                key={name}
+                className="group overflow-hidden rounded-panel border border-line bg-surface transition-[transform,box-shadow] duration-200 hover:-translate-y-1 hover:shadow-lift"
+              >
+                <div className={cx("relative flex h-24 items-end gap-3 overflow-hidden px-6 py-4 text-white", cover[tone])}>
+                  <StudyPattern className="text-white/12 dark:text-white/5 transition-transform duration-500 group-hover:scale-110" />
+                  <Icon aria-hidden className="relative size-6" />
+                  <h3 className="relative text-base font-semibold">{name}</h3>
+                </div>
+                <ul className="space-y-3 px-6 py-5 text-sm">
+                  {can.map((text) => (
+                    <li key={text} className="flex gap-3">
+                      <Check aria-hidden className={cx("mt-0.5 size-4 shrink-0", textTone[tone], "dark:text-accent")} />
+                      {text}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="relative overflow-hidden border-y border-line bg-paper">
+          <StudyPattern moving className="text-accent/8 dark:hidden" />
+          <div className="relative mx-auto max-w-6xl px-6 py-16 max-sm:px-4 max-sm:py-12">
+            <h2 className="text-2xl font-semibold">How a course runs</h2>
+            <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map((step, i) => (
+                <li key={step.title} className="rounded-panel border border-line bg-surface p-5">
+                  <span className={cx("flex size-10 items-center justify-center rounded-control", tile[step.tone])}>
+                    <step.icon aria-hidden className="size-5" />
+                  </span>
+                  <p className="mt-4 text-sm font-semibold">
+                    {i + 1}. {step.title}
+                  </p>
+                  <p className="mt-1.5 text-sm text-muted">{step.text}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        <section className="grid lg:grid-cols-2">
+          <div className="relative h-64 lg:h-96">
+            <Image
+              src={campus}
+              alt="Students crossing the courtyard of a university"
+              fill
+              sizes="(width < 64rem) 100vw, 50vw"
+              className="object-cover dark:brightness-75 object-[55%_60%]"
+            />
+          </div>
+          <div className="flex items-center px-6 py-12 max-sm:px-4 lg:px-14">
+            <div className="max-w-md">
+              <BookOpen aria-hidden className="size-7 text-accent" />
+              <h2 className="mt-4 text-2xl font-semibold">New student?</h2>
+              <p className="mt-3 text-base text-muted">
+                Create an account with your email and enter the code we send you. The institute then puts you in your
+                batch and courses.
+              </p>
+              <p className="mt-3 text-base text-muted">Teachers get their account from an administrator.</p>
+              <ButtonLink href="/register" variant="primary" className="mt-6">
+                Create account
+              </ButtonLink>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="bg-deep text-sm text-on-deep-muted">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-7 max-sm:px-4">
+          <p>
+            <span className="font-semibold text-on-deep">Nexora</span>, student management
+          </p>
+          <nav aria-label="Footer" className="flex gap-6">
+            <Link href="/login" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">
+              Sign in
+            </Link>
+            <Link href="/register" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">
+              Create account
+            </Link>
+            <Link href="/forgot-password" className="py-1 hover:text-on-deep hover:underline focus-visible:outline-white">
+              Forgot password
+            </Link>
+          </nav>
         </div>
-
-      </section>
-
-    </main>
+      </footer>
+    </div>
   );
 }

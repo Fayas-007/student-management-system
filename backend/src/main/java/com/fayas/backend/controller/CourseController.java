@@ -1,5 +1,8 @@
 package com.fayas.backend.controller;
 
+import com.fayas.backend.dto.response.PageResponse;
+import com.fayas.backend.dto.request.PageParams;
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
@@ -23,6 +26,14 @@ public class CourseController {
         return courseService.getAllCourses();
     }
 
+    // With ?page=... : one page, see PageParams
+    @GetMapping(params = "page")
+    public PageResponse<CourseResponse> getCourses(
+            PageParams params,
+            @RequestParam(required = false) Long departmentId) {
+        return courseService.getCourses(params, departmentId);
+    }
+
     @GetMapping("/{id}")
     public CourseResponse getCourseById(@PathVariable Long id) {
         return courseService.getCourseById(id);
@@ -36,14 +47,14 @@ public class CourseController {
 
     @PostMapping
     public CourseResponse createCourse(
-            @RequestBody CourseRequest request) {
+            @Valid @RequestBody CourseRequest request) {
         return courseService.createCourse(request);
     }
 
     @PutMapping("/{id}")
     public CourseResponse updateCourse(
             @PathVariable Long id,
-            @RequestBody CourseRequest request) {
+            @Valid @RequestBody CourseRequest request) {
         return courseService.updateCourse(id, request);
     }
 

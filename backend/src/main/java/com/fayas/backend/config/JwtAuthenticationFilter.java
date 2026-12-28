@@ -53,7 +53,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             User user = userRepository.findByEmail(email)
                     .orElse(null);
 
-            if (user != null) {
+            // An account that waits for approval counts as not logged in.
+            if (user != null && user.isApproved()) {
 
                 String role = user.getRole();
 
@@ -67,6 +68,9 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                                         )
                                 )
                         );
+
+                // The services use this account: see SignedInUser.
+                authentication.setDetails(user);
 
                 SecurityContextHolder
                         .getContext()

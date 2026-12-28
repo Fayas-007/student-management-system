@@ -1,9 +1,16 @@
 package com.fayas.backend.service;
 
+import org.springframework.data.domain.Page;
+import com.fayas.backend.repository.IdCount;
 
+import java.util.Map;
+import com.fayas.backend.dto.response.PageResponse;
+import com.fayas.backend.dto.request.PageParams;
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
@@ -16,13 +23,17 @@ import com.fayas.backend.dto.response.StructureResponses.TeacherResponse;
 import com.fayas.backend.dto.response.StructureResponses.TermResponse;
 import com.fayas.backend.entity.Batch;
 import com.fayas.backend.entity.Department;
+import com.fayas.backend.entity.Program;
 import com.fayas.backend.entity.Teacher;
 import com.fayas.backend.entity.Term;
+import com.fayas.backend.entity.User;
 import com.fayas.backend.repository.BatchRepository;
 import com.fayas.backend.repository.DepartmentRepository;
+import com.fayas.backend.repository.ProgramRepository;
 import com.fayas.backend.repository.StudentRepository;
 import com.fayas.backend.repository.TeacherRepository;
 import com.fayas.backend.repository.TermRepository;
+import com.fayas.backend.repository.UserRepository;
 
 @Service
 public class StructureService {
@@ -32,19 +43,25 @@ public class StructureService {
     private final TermRepository termRepository;
     private final DepartmentRepository departmentRepository;
     private final StudentRepository studentRepository;
+    private final ProgramRepository programRepository;
+    private final UserRepository userRepository;
 
     public StructureService(
             TeacherRepository teacherRepository,
             BatchRepository batchRepository,
             TermRepository termRepository,
             DepartmentRepository departmentRepository,
-            StudentRepository studentRepository) {
+            StudentRepository studentRepository,
+            ProgramRepository programRepository,
+            UserRepository userRepository) {
 
         this.teacherRepository = teacherRepository;
         this.batchRepository = batchRepository;
         this.termRepository = termRepository;
         this.departmentRepository = departmentRepository;
         this.studentRepository = studentRepository;
+        this.programRepository = programRepository;
+        this.userRepository = userRepository;
     }
 
     // ===================== TEACHERS =====================
@@ -54,6 +71,16 @@ public class StructureService {
                 .sorted((a, b) -> a.getFirstName().compareToIgnoreCase(b.getFirstName()))
                 .map(this::toResponse)
                 .toList();
+    }
+
+    // The logged-in teacher's own profile.
+    public TeacherResponse getMyTeacherProfile(Authentication authentication) {
+
+        User user = SignedInUser.of(authentication, userRepository);
+
+        return teacherRepository.findByUserId(user.getId())
+                .map(this::toResponse)
+                .orElseThrow(() -> notFound("Teacher profile not found"));
     }
 
     public TeacherResponse updateTeacher(Long id, TeacherUpdate r) {
@@ -72,11 +99,33 @@ public class StructureService {
 
     // ===================== BATCHES =====================
 
-    public List<BatchResponse> getBatches() {
-        return batchRepository.findAll().stream()
+    // programId is optional: empty means every batch.
+    public List<BatchResponse> getBatches(Long programId) {
+
+        List<Batch> batches = programId == null
+                ? batchRepository.findAll()
+                : batchRepository.findByProgramId(programId);
+
+        Map<Long, Long> students = studentsIn(batches);
+
+        return batches.stream()
                 .sorted((a, b) -> a.getName().compareToIgnoreCase(b.getName()))
-                .map(this::toResponse)
+                .map(b -> toResponse(b, students))
                 .toList();
+    }
+
+    private static final Map<String, List<String>> BATCH_SORT_COLUMNS = Map.of(
+            "name", List.of("b.name"),
+            "program", List.of("p.code", "b.name"),
+            "startDate", List.of("b.startDate"),
+            "status", List.of("b.status", "b.name"));
+
+    public PageResponse<BatchResponse> getBatches(PageParams params, Long programId, String status) {
+        Page<Batch> page = batchRepository.search(params.pattern(), programId, status,
+                params.toPageable(BATCH_SORT_COLUMNS, "name", "b.id"));
+        Map<Long, Long> students = studentsIn(page.getContent());
+
+        return PageResponse.of(page, b -> toResponse(b, students));
     }
 
     public BatchResponse createBatch(BatchRequest r) {
@@ -101,16 +150,31 @@ public class StructureService {
 
     private void applyBatch(Batch b, BatchRequest r) {
 
+        Program program = programRepository.findById(r.programId())
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.BAD_REQUEST, "Program not found"));
+
+        boolean sameProgram = b.getProgram() != null
+                && b.getProgram().getId().equals(program.getId());
+
+        if ("ARCHIVED".equals(program.getStatus()) && !sameProgram) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This program is archived. Choose an active program.");
+        }
+
+        // The department always comes from the program.
+        Department department = program.getDepartment();
         String name = r.name().trim();
 
-        batchRepository.findByDepartmentIdAndNameIgnoreCase(r.departmentId(), name)
+        batchRepository.findByDepartmentIdAndNameIgnoreCase(department.getId(), name)
                 .filter(other -> !other.getId().equals(b.getId()))
                 .ifPresent(other -> {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
                             "This department already has a batch with that name");
                 });
 
-        b.setDepartment(findDepartment(r.departmentId()));
+        b.setProgram(program);
+        b.setDepartment(department);
         b.setName(name);
         b.setStartDate(r.startDate());
         b.setStatus(r.status() == null ? "ACTIVE" : r.status());
@@ -147,10 +211,13 @@ public class StructureService {
 
     @Transactional
     public TermResponse makeCurrent(Long id) {
+
+        // Clear first, then load. A term loaded before the bulk update would
+        // still look current, and Hibernate would not save the change.
+        termRepository.clearCurrent();
+
         Term t = termRepository.findById(id)
                 .orElseThrow(() -> notFound("Term not found"));
-
-        termRepository.clearCurrent();
         t.setCurrent(true);
 
         return toResponse(termRepository.save(t));
@@ -203,11 +270,33 @@ public class StructureService {
                 t.getJobTitle());
     }
 
+    // Batch id -> number of students.
+    private Map<Long, Long> studentsIn(List<Batch> batches) {
+        return batches.isEmpty() ? Map.of()
+                : IdCount.toMap(studentRepository.countByBatches(
+                        batches.stream().map(Batch::getId).toList()));
+    }
+
     private BatchResponse toResponse(Batch b) {
+        return toResponse(b, studentsIn(List.of(b)));
+    }
+
+    private BatchResponse toResponse(Batch b, Map<Long, Long> students) {
+
+        Program p = b.getProgram();
+
+        LocalDate expectedEndDate = p == null || b.getStartDate() == null
+                ? null
+                : b.getStartDate().plusMonths(p.getDurationMonths());
+
         return new BatchResponse(
                 b.getId(), b.getDepartment().getId(), b.getDepartment().getName(),
                 b.getName(), b.getStartDate(), b.getStatus(),
-                studentRepository.countByBatchId(b.getId()));
+                students.getOrDefault(b.getId(), 0L),
+                p == null ? null : p.getId(),
+                p == null ? null : p.getCode(),
+                p == null ? null : p.getName(),
+                expectedEndDate);
     }
 
     private TermResponse toResponse(Term t) {

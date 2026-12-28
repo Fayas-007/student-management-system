@@ -1,5 +1,8 @@
 package com.fayas.backend.controller;
 
+import com.fayas.backend.dto.response.PageResponse;
+import com.fayas.backend.dto.request.PageParams;
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
@@ -24,6 +27,16 @@ public class UserController {
         return userService.getAllUsers();
     }
 
+    // With ?page=... : one page, see PageParams
+    @GetMapping(params = "page")
+    public PageResponse<UserResponse> getUsers(
+            PageParams params,
+            @RequestParam(required = false) String role,
+            @RequestParam(required = false) String state) {
+
+        return userService.getUsers(params, role, state);
+    }
+
     @GetMapping("/{id}")
     public UserResponse getUserById(@PathVariable Long id) {
         return userService.getUserById(id);
@@ -31,7 +44,7 @@ public class UserController {
 
     @PostMapping
     public UserResponse createUser(
-            @RequestBody UserRequest request) {
+            @Valid @RequestBody UserRequest request) {
 
         return userService.createUser(request);
     }
@@ -39,7 +52,7 @@ public class UserController {
     @PutMapping("/{id}")
     public UserResponse updateUser(
             @PathVariable Long id,
-            @RequestBody UserRequest request,
+            @Valid @RequestBody UserRequest request,
             Authentication authentication) {
 
         return userService.updateUser(
@@ -47,6 +60,12 @@ public class UserController {
                 request,
                 authentication
         );
+    }
+
+    // Lets someone in who made their own account.
+    @PostMapping("/{id}/approve")
+    public UserResponse approveUser(@PathVariable Long id) {
+        return userService.approveUser(id);
     }
 
     @DeleteMapping("/{id}")

@@ -2,6 +2,7 @@ package com.fayas.backend.dto.response;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
 
 public final class StructureResponses {
 
@@ -16,7 +17,9 @@ public final class StructureResponses {
 
         public record BatchResponse(
                         Long id, Long departmentId, String departmentName, String name,
-                        LocalDate startDate, String status, long studentCount) {
+                        LocalDate startDate, String status, long studentCount,
+                        Long programId, String programCode, String programName,
+                        LocalDate expectedEndDate) {
         }
 
         public record TermResponse(
@@ -32,7 +35,16 @@ public final class StructureResponses {
                         LocalDate startDate, LocalDate endDate, Integer durationWeeks) {
         }
 
+        // skipped: codes of courses this batch already has in that term.
+        public record CurriculumOfferingsResponse(
+                        List<OfferingResponse> created, List<String> skipped) {
+        }
+
         public record MyCourseResponse(
                         OfferingResponse offering, String grade, OffsetDateTime enrolledAt) {
+        }
+
+        public record EnrollBatchResponse(
+                        int totalStudents, int enrolled, int alreadyEnrolled, int skippedFull) {
         }
 }

@@ -1,27 +1,48 @@
 package com.fayas.backend.dto.request;
 
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Email;
 import java.time.LocalDate;
+import java.util.Optional;
 
 import jakarta.validation.constraints.NotBlank;
 
 public class UserRequest {
 
+    @Size(max = 100, message = "First name must be at most 100 characters")
     private String firstName;
 
+    @Size(max = 100, message = "Last name must be at most 100 characters")
     private String lastName;
 
-    @NotBlank
+    @NotBlank(message = "Email is required")
+    @Email(message = "Enter a valid email address")
+    @Size(max = 150, message = "Email must be at most 150 characters")
     private String email;
 
+    // BCrypt reads at most 72 bytes. The minimum is checked in UserService,
+    // because an empty password on edit means "keep it".
+    @Size(max = 72, message = "Password must be at most 72 characters")
     private String password;
 
     private String role;
 
+    @Size(max = 20, message = "Phone must be at most 20 characters")
     private String phone;
 
+    @Past(message = "Date of birth must be in the past")
     private LocalDate dateOfBirth;
 
+    @Size(max = 1000, message = "Address must be at most 1000 characters")
     private String address;
+
+    // Teacher profile only. Not sent = keep it, sent as null = no department.
+    private Optional<Long> departmentId;
+
+    // Teacher profile only. Not sent = keep it, sent empty = clear it.
+    @Size(max = 100, message = "Job title must be at most 100 characters")
+    private String jobTitle;
 
     // First Name
     public String getFirstName() {
@@ -93,5 +114,23 @@ public class UserRequest {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    // Department (teacher)
+    public Optional<Long> getDepartmentId() {
+        return departmentId;
+    }
+
+    public void setDepartmentId(Optional<Long> departmentId) {
+        this.departmentId = departmentId;
+    }
+
+    // Job title (teacher)
+    public String getJobTitle() {
+        return jobTitle;
+    }
+
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
     }
 }

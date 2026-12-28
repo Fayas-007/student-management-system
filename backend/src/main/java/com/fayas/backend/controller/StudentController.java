@@ -1,5 +1,8 @@
 package com.fayas.backend.controller;
 
+import com.fayas.backend.dto.response.PageResponse;
+import com.fayas.backend.dto.request.PageParams;
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.security.core.Authentication;
@@ -24,6 +27,17 @@ public class StudentController {
     @GetMapping
     public List<StudentResponse> getAllStudents() {
         return studentService.getAllStudents();
+    }
+
+    // With ?page=... : one page, see PageParams
+    @GetMapping(params = "page")
+    public PageResponse<StudentResponse> getStudents(
+            PageParams params,
+            @RequestParam(required = false) Long batchId,
+            @RequestParam(required = false) Long programId,
+            @RequestParam(defaultValue = "false") boolean noBatch) {
+
+        return studentService.getStudents(params, batchId, programId, noBatch);
     }
 
     // Get logged-in student's profile
@@ -53,7 +67,7 @@ public class StudentController {
     // Create student
     @PostMapping
     public StudentResponse createStudent(
-            @RequestBody StudentRequest request) {
+            @Valid @RequestBody StudentRequest request) {
 
         return studentService.createStudent(request);
     }

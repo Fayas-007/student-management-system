@@ -2,50 +2,25 @@ package com.fayas.backend.dto.request;
 
 import java.time.LocalDate;
 
-public class StudentRequest {
-    
-    private String firstName;
-    private String lastName;
-    private String email;
-    private String phone;
-    private LocalDate dateOfBirth;
-    private String address;
-    
-    public String getFirstName() {
-        return firstName;
-    }
-    public void setFirstName(String firstName) {
-        this.firstName = firstName;
-    }
-    public String getLastName() {
-        return lastName;
-    }
-    public void setLastName(String lastName) {
-        this.lastName = lastName;
-    }
-    public String getEmail() {
-        return email;
-    }
-    public void setEmail(String email) {
-        this.email = email;
-    }
-    public String getPhone() {
-        return phone;
-    }
-    public void setPhone(String phone) {
-        this.phone = phone;
-    }
-    public LocalDate getDateOfBirth() {
-        return dateOfBirth;
-    }
-    public void setDateOfBirth(LocalDate dateOfBirth) {
-        this.dateOfBirth = dateOfBirth;
-    }
-    public String getAddress() {
-        return address;
-    }
-    public void setAddress(String address) {
-        this.address = address;
-    }
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Size;
 
+public record StudentRequest(
+        @NotBlank(message = "First name is required")
+        @Size(max = 100, message = "First name must be at most 100 characters") String firstName,
+
+        @NotBlank(message = "Last name is required")
+        @Size(max = 100, message = "Last name must be at most 100 characters") String lastName,
+
+        @NotBlank(message = "Email is required")
+        @Email(message = "Enter a valid email address")
+        @Size(max = 150, message = "Email must be at most 150 characters") String email,
+
+        @Size(max = 20, message = "Phone must be at most 20 characters") String phone,
+
+        @Past(message = "Date of birth must be in the past") LocalDate dateOfBirth,
+
+        @Size(max = 1000, message = "Address must be at most 1000 characters") String address) {
 }

@@ -1,15 +1,23 @@
 package com.fayas.backend.service;
 
+import java.util.Map;
+import com.fayas.backend.dto.response.PageResponse;
+import com.fayas.backend.dto.request.PageParams;
+import java.util.Comparator;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import com.fayas.backend.dto.request.StudentRequest;
 import com.fayas.backend.dto.response.CourseResponse;
 import com.fayas.backend.dto.response.StudentResponse;
+import com.fayas.backend.entity.Batch;
 import com.fayas.backend.entity.Course;
 import com.fayas.backend.entity.Enrollment;
 import com.fayas.backend.entity.Student;
@@ -26,17 +34,20 @@ public class StudentService {
         private final UserRepository userRepository;
         private final EnrollmentRepository enrollmentRepository;
         private final BatchRepository batchRepository;
+        private final StudentWorkGuard workGuard;
 
         public StudentService(
                         StudentRepository studentRepository,
                         UserRepository userRepository,
                         EnrollmentRepository enrollmentRepository,
-                        BatchRepository batchRepository) {
+                        BatchRepository batchRepository,
+                        StudentWorkGuard workGuard) {
 
                 this.studentRepository = studentRepository;
                 this.userRepository = userRepository;
                 this.enrollmentRepository = enrollmentRepository;
                 this.batchRepository = batchRepository;
+                this.workGuard = workGuard;
         }
 
         // ============================================================
@@ -45,10 +56,29 @@ public class StudentService {
 
         public List<StudentResponse> getAllStudents() {
 
-                return studentRepository.findAll()
+                return studentRepository.findAllApproved()
                                 .stream()
                                 .map(this::toResponse)
                                 .toList();
+        }
+
+        // ============================================================
+        // ONE PAGE OF STUDENTS
+        // ============================================================
+
+        private static final Map<String, List<String>> SORT_COLUMNS = Map.of(
+                        "name", List.of("s.firstName", "s.lastName"),
+                        "email", List.of("s.email"),
+                        "batch", List.of("b.name", "s.firstName"),
+                        "createdAt", List.of("s.createdAt"));
+
+        public PageResponse<StudentResponse> getStudents(
+                        PageParams params, Long batchId, Long programId, boolean noBatch) {
+
+                return PageResponse.of(
+                                studentRepository.search(params.pattern(), batchId, programId, noBatch,
+                                                params.toPageable(SORT_COLUMNS, "name", "s.id")),
+                                this::toResponse);
         }
 
         // ============================================================
@@ -58,12 +88,7 @@ public class StudentService {
         public StudentResponse getMyProfile(
                         Authentication authentication) {
 
-                String email = authentication.getName();
-
-                User user = userRepository
-                                .findByEmail(email)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "User not found"));
+                User user = SignedInUser.of(authentication, userRepository);
 
                 Student student = studentRepository
                                 .findByUserId(user.getId())
@@ -80,14 +105,7 @@ public class StudentService {
         public List<CourseResponse> getMyCourses(
                         Authentication authentication) {
 
-                // Get logged-in user's email from JWT authentication
-                String email = authentication.getName();
-
-                // Find the User
-                User user = userRepository
-                                .findByEmail(email)
-                                .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "User not found"));
+                User user = SignedInUser.of(authentication, userRepository);
 
                 // Find the Student connected to this User
                 Student student = studentRepository
@@ -110,6 +128,8 @@ public class StudentService {
 
                                         return course;
                                 })
+                                // A retaken course has several enrollments: list it once.
+                                .distinct()
                                 .map(this::toCourseResponse)
                                 .toList();
         }
@@ -137,12 +157,12 @@ public class StudentService {
 
                 Student student = new Student();
 
-                student.setFirstName(request.getFirstName());
-                student.setLastName(request.getLastName());
-                student.setEmail(request.getEmail());
-                student.setPhone(request.getPhone());
-                student.setDateOfBirth(request.getDateOfBirth());
-                student.setAddress(request.getAddress());
+                student.setFirstName(request.firstName().trim());
+                student.setLastName(request.lastName().trim());
+                student.setEmail(request.email().trim().toLowerCase());
+                student.setPhone(request.phone());
+                student.setDateOfBirth(request.dateOfBirth());
+                student.setAddress(request.address());
 
                 Student savedStudent = studentRepository.save(student);
 
@@ -159,6 +179,14 @@ public class StudentService {
                         throw new ResponseStatusException(
                                         HttpStatus.NOT_FOUND, "Student not found");
                 }
+
+                if (enrollmentRepository.existsByStudentId(id)) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.CONFLICT,
+                                        "This student still has enrollments. Remove them first, then delete the student.");
+                }
+
+                workGuard.requireNoWorkOfStudent(id, "delete the student");
 
                 studentRepository.deleteById(id);
         }
@@ -179,6 +207,64 @@ public class StudentService {
 
                 return toResponse(studentRepository.save(student));
         }
+        // ============================================================
+        // STUDENTS OF ONE BATCH
+        // ============================================================
+
+        public List<StudentResponse> getBatchStudents(Long batchId) {
+
+                findBatch(batchId);
+
+                return studentRepository.findByBatchId(batchId)
+                                .stream()
+                                .sorted(Comparator.comparing(
+                                                s -> s.getFirstName() + " " + s.getLastName(),
+                                                String.CASE_INSENSITIVE_ORDER))
+                                .map(this::toResponse)
+                                .toList();
+        }
+
+        // Adds the students to the batch, and moves the ones who are in
+        // another batch. All of them or none.
+        @Transactional
+        public List<StudentResponse> assignToBatch(Long batchId, List<Long> studentIds) {
+
+                Batch batch = findBatch(batchId);
+
+                Set<Long> ids = new HashSet<>(studentIds);
+                List<Student> students = studentRepository.findAllById(ids);
+
+                if (students.size() != ids.size()) {
+                        throw new ResponseStatusException(
+                                        HttpStatus.BAD_REQUEST,
+                                        "One or more students were not found. Nothing was changed.");
+                }
+
+                students.forEach(s -> s.setBatch(batch));
+                studentRepository.saveAllAndFlush(students);
+
+                return getBatchStudents(batchId);
+        }
+
+        public void removeFromBatch(Long batchId, Long studentId) {
+
+                Student student = studentRepository.findById(studentId)
+                                .filter(s -> s.getBatch() != null
+                                                && s.getBatch().getId().equals(batchId))
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "This student is not in this batch"));
+
+                student.setBatch(null);
+                studentRepository.save(student);
+        }
+
+        private Batch findBatch(Long id) {
+
+                return batchRepository.findById(id)
+                                .orElseThrow(() -> new ResponseStatusException(
+                                                HttpStatus.NOT_FOUND, "Batch not found"));
+        }
+
         // ============================================================
         // STUDENT → STUDENT RESPONSE
         // ============================================================

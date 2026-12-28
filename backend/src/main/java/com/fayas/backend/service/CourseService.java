@@ -1,5 +1,8 @@
 package com.fayas.backend.service;
 
+import java.util.Map;
+import com.fayas.backend.dto.response.PageResponse;
+import com.fayas.backend.dto.request.PageParams;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -11,10 +14,14 @@ import com.fayas.backend.dto.request.CourseRequest;
 import com.fayas.backend.dto.response.CourseResponse;
 import com.fayas.backend.entity.Course;
 import com.fayas.backend.entity.Department;
+import com.fayas.backend.repository.AssessmentMarkRepository;
 import com.fayas.backend.repository.CourseOfferingRepository;
 import com.fayas.backend.repository.CourseRepository;
 import com.fayas.backend.repository.DepartmentRepository;
 import com.fayas.backend.repository.EnrollmentRepository;
+import com.fayas.backend.repository.FinalResultRepository;
+import com.fayas.backend.repository.ProgramCourseRepository;
+import com.fayas.backend.repository.SubmissionRepository;
 
 @Service
 public class CourseService {
@@ -23,17 +30,29 @@ public class CourseService {
     private final DepartmentRepository departmentRepository;
     private final EnrollmentRepository enrollmentRepository;
     private final CourseOfferingRepository offeringRepository;
+    private final SubmissionRepository submissionRepository;
+    private final ProgramCourseRepository programCourseRepository;
+    private final AssessmentMarkRepository assessmentMarkRepository;
+    private final FinalResultRepository finalResultRepository;
 
     public CourseService(
             CourseRepository courseRepository,
             DepartmentRepository departmentRepository,
             EnrollmentRepository enrollmentRepository,
-            CourseOfferingRepository offeringRepository) {
+            CourseOfferingRepository offeringRepository,
+            SubmissionRepository submissionRepository,
+            ProgramCourseRepository programCourseRepository,
+            AssessmentMarkRepository assessmentMarkRepository,
+            FinalResultRepository finalResultRepository) {
 
         this.courseRepository = courseRepository;
         this.departmentRepository = departmentRepository;
         this.enrollmentRepository = enrollmentRepository;
         this.offeringRepository = offeringRepository;
+        this.submissionRepository = submissionRepository;
+        this.programCourseRepository = programCourseRepository;
+        this.assessmentMarkRepository = assessmentMarkRepository;
+        this.finalResultRepository = finalResultRepository;
     }
 
     public List<CourseResponse> getAllCourses() {
@@ -42,6 +61,19 @@ public class CourseService {
                 .stream()
                 .map(this::toResponse)
                 .toList();
+    }
+
+    private static final Map<String, List<String>> SORT_COLUMNS = Map.of(
+            "code", List.of("c.code"),
+            "name", List.of("c.name"),
+            "credits", List.of("c.credits", "c.code"),
+            "createdAt", List.of("c.createdAt"));
+
+    public PageResponse<CourseResponse> getCourses(PageParams params, Long departmentId) {
+        return PageResponse.of(
+                courseRepository.search(params.pattern(), departmentId,
+                        params.toPageable(SORT_COLUMNS, "code", "c.id")),
+                this::toResponse);
     }
 
     public CourseResponse getCourseById(Long id) {
@@ -65,9 +97,7 @@ public class CourseService {
 
     public CourseResponse createCourse(CourseRequest request) {
 
-        validate(request);
-
-        String code = request.getCode().trim().toUpperCase();
+        String code = request.code().trim().toUpperCase();
 
         if (courseRepository.findByCode(code).isPresent()) {
             throw new ResponseStatusException(
@@ -75,7 +105,7 @@ public class CourseService {
         }
 
         Department department = departmentRepository
-                .findById(request.getDepartmentId())
+                .findById(request.departmentId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Department not found"));
 
@@ -83,25 +113,23 @@ public class CourseService {
 
         course.setDepartment(department);
         course.setCode(code);
-        course.setName(request.getName().trim());
+        course.setName(request.name().trim());
         course.setDescription(
-                request.getDescription() != null
-                        ? request.getDescription().trim()
+                request.description() != null
+                        ? request.description().trim()
                         : null);
-        course.setCredits(request.getCredits());
+        course.setCredits(request.credits());
 
         return toResponse(courseRepository.save(course));
     }
 
     public CourseResponse updateCourse(Long id, CourseRequest request) {
 
-        validate(request);
-
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Course not found"));
 
-        String code = request.getCode().trim().toUpperCase();
+        String code = request.code().trim().toUpperCase();
 
         if (!code.equals(course.getCode())) {
 
@@ -114,17 +142,17 @@ public class CourseService {
         }
 
         Department department = departmentRepository
-                .findById(request.getDepartmentId())
+                .findById(request.departmentId())
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Department not found"));
 
         course.setDepartment(department);
-        course.setName(request.getName().trim());
+        course.setName(request.name().trim());
         course.setDescription(
-                request.getDescription() != null
-                        ? request.getDescription().trim()
+                request.description() != null
+                        ? request.description().trim()
                         : null);
-        course.setCredits(request.getCredits());
+        course.setCredits(request.credits());
 
         return toResponse(courseRepository.save(course));
     }
@@ -136,6 +164,29 @@ public class CourseService {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Course not found"));
 
+        // Deleting the offerings would also delete the students' work.
+        if (submissionRepository.existsByAssignmentOfferingCourseId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Students have submitted work in this course, so it cannot be deleted.");
+        }
+
+        if (programCourseRepository.existsByCourseId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "This course is in the curriculum of a program. Remove it there first.");
+        }
+
+        if (assessmentMarkRepository.existsByAssessmentOfferingCourseId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Students have exam marks in this course, so it cannot be deleted.");
+        }
+
+        // Deleting the enrollments would also delete these grades.
+        if (enrollmentRepository.existsGradeInCourse(id)
+                || finalResultRepository.existsByEnrollmentOfferingCourseId(id)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT,
+                    "Students have grades in this course, so it cannot be deleted.");
+        }
+
         // Delete all enrollments belonging to this course first
         enrollmentRepository.deleteByCourseId(id);
 
@@ -146,40 +197,14 @@ public class CourseService {
         courseRepository.delete(course);
     }
 
-    private void validate(CourseRequest request) {
-
-        if (request.getDepartmentId() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Department is required");
-        }
-
-        if (request.getCode() == null || request.getCode().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Course code is required");
-        }
-
-        if (request.getName() == null || request.getName().isBlank()) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Course name is required");
-        }
-
-        if (request.getCredits() == null) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Credits are required");
-        }
-
-        if (request.getCredits() < 1 || request.getCredits() > 10) {
-            throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Credits must be between 1 and 10");
-        }
-    }
-
     private CourseResponse toResponse(Course course) {
 
         CourseResponse response = new CourseResponse();
 
         response.setId(course.getId());
-        response.setDepartmentId(course.getDepartment().getId());
+        // The database allows a course without a department.
+        response.setDepartmentId(
+                course.getDepartment() == null ? null : course.getDepartment().getId());
         response.setCode(course.getCode());
         response.setName(course.getName());
         response.setDescription(course.getDescription());

@@ -1,161 +1,96 @@
 "use client";
 
-import { FormEvent, Suspense, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-
+import { FormEvent, Suspense, useState } from "react";
+import AuthCard, { AuthLoading } from "@/components/AuthCard";
+import { CodeInput } from "@/components/CodeInput";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { Input, PasswordInput } from "@/components/ui/Input";
+import { TextLink } from "@/components/ui/TextLink";
+import { useForm } from "@/hooks/useForm";
 import { api } from "@/lib/api";
-import AuthCard, {
-    Alert,
-    buttonClass,
-    inputClass,
-    labelClass,
-} from "@/components/AuthCard";
+import { errorMessage } from "@/lib/errors";
+import { codeProblem, emailProblem, newPasswordProblem, repeatProblem } from "@/lib/validate";
 
 function ResetForm() {
-    const router = useRouter();
-    const params = useSearchParams();
+  const router = useRouter();
+  const sentTo = useSearchParams().get("email") ?? "";
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
 
-    const [email, setEmail] = useState(params.get("email") ?? "");
-    const [code, setCode] = useState("");
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
+  const form = useForm({ email: sentTo, code: "", password: "", repeat: "" }, (v) => ({
+    email: emailProblem(v.email),
+    code: codeProblem(v.code),
+    password: newPasswordProblem(v.password),
+    repeat: repeatProblem(v.repeat, v.password),
+  }));
 
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!form.check(e.currentTarget)) return;
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    const { email, code, password } = form.values;
+    setError("");
+    setBusy(true);
 
-        setError("");
-
-        if (newPassword.length < 8) {
-            setError("Password must be at least 8 characters.");
-            return;
-        }
-
-        if (newPassword !== confirmPassword) {
-            setError("Passwords do not match.");
-            return;
-        }
-
-        setLoading(true);
-
-        try {
-            await api("/api/auth/reset-password", {
-                method: "POST",
-                body: JSON.stringify({
-                    email: email.trim(),
-                    code: code.trim(),
-                    newPassword,
-                }),
-            });
-
-            router.push("/login?reset=1");
-        } catch (e) {
-            setError(
-                e instanceof Error ? e.message : "Could not reset password."
-            );
-        } finally {
-            setLoading(false);
-        }
+    try {
+      await api("/api/auth/reset-password", {
+        method: "POST",
+        body: JSON.stringify({ email: email.trim(), code, newPassword: password }),
+      });
+      router.push("/login?reset=1");
+    } catch (e) {
+      setError(errorMessage(e, "Could not change the password. Try again."));
+      setBusy(false);
     }
+  }
 
-    return (
-        <AuthCard
-            title="Reset password"
-            subtitle="Enter the code from your email and choose a new password."
-        >
-            <form onSubmit={handleSubmit} className="space-y-5">
-                <div>
-                    <label htmlFor="email" className={labelClass}>
-                        Email address
-                    </label>
-                    <input
-                        id="email"
-                        type="email"
-                        value={email}
-                        onChange={(event) => setEmail(event.target.value)}
-                        required
-                        className={inputClass}
-                    />
-                </div>
+  return (
+    <AuthCard
+      title="Choose a new password"
+      // The server never says whether an account exists, so neither do we.
+      subtitle={sentTo ? `If ${sentTo} has an account, a 6-digit code is in its inbox.` : "Enter the 6-digit code from the email."}
+      footer={<TextLink href="/login">Back to sign in</TextLink>}
+    >
+      <form noValidate onSubmit={submit} className="space-y-5">
+        {error && <Alert>{error}</Alert>}
 
-                <div>
-                    <label htmlFor="code" className={labelClass}>
-                        Reset code
-                    </label>
-                    <input
-                        id="code"
-                        inputMode="numeric"
-                        autoComplete="one-time-code"
-                        maxLength={6}
-                        value={code}
-                        onChange={(event) =>
-                            setCode(event.target.value.replace(/\D/g, ""))
-                        }
-                        placeholder="123456"
-                        required
-                        className={`${inputClass} text-center text-lg tracking-[0.4em]`}
-                    />
-                </div>
+        {!sentTo && (
+          <Field label="Email" error={form.errors.email}>
+            <Input type="email" autoComplete="email" {...form.text("email")} />
+          </Field>
+        )}
 
-                <div>
-                    <label htmlFor="newPassword" className={labelClass}>
-                        New password
-                    </label>
-                    <input
-                        id="newPassword"
-                        type="password"
-                        value={newPassword}
-                        onChange={(event) => setNewPassword(event.target.value)}
-                        autoComplete="new-password"
-                        required
-                        className={inputClass}
-                    />
-                </div>
+        <Field label="Code" error={form.errors.code}>
+          <CodeInput
+            value={form.values.code}
+            onChange={(code) => form.set("code", code)}
+            onBlur={() => form.values.code && form.visit("code")}
+          />
+        </Field>
 
-                <div>
-                    <label htmlFor="confirmPassword" className={labelClass}>
-                        Confirm new password
-                    </label>
-                    <input
-                        id="confirmPassword"
-                        type="password"
-                        value={confirmPassword}
-                        onChange={(event) =>
-                            setConfirmPassword(event.target.value)
-                        }
-                        autoComplete="new-password"
-                        required
-                        className={inputClass}
-                    />
-                </div>
+        <Field label="New password" hint="At least 8 characters." error={form.errors.password}>
+          <PasswordInput autoComplete="new-password" {...form.text("password")} />
+        </Field>
 
-                {error && <Alert kind="error">{error}</Alert>}
+        <Field label="Repeat the password" error={form.errors.repeat}>
+          <PasswordInput autoComplete="new-password" {...form.text("repeat")} />
+        </Field>
 
-                <button
-                    type="submit"
-                    disabled={loading || code.length !== 6}
-                    className={buttonClass}
-                >
-                    {loading ? "Resetting..." : "Reset password"}
-                </button>
-
-                <div className="text-center text-sm">
-                    <Link href="/login" className="text-[#64748B]">
-                        Back to sign in
-                    </Link>
-                </div>
-            </form>
-        </AuthCard>
-    );
+        <Button type="submit" variant="primary" loading={busy} className="w-full">
+          Change password
+        </Button>
+      </form>
+    </AuthCard>
+  );
 }
 
 export default function ResetPasswordPage() {
-    return (
-        <Suspense fallback={null}>
-            <ResetForm />
-        </Suspense>
-    );
+  return (
+    <Suspense fallback={<AuthLoading />}>
+      <ResetForm />
+    </Suspense>
+  );
 }

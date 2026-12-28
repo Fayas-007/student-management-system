@@ -1,26 +1,325 @@
 @import "tailwindcss";
 
+/* For the few places where the dark theme needs more than other colours: dark:hidden */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Design tokens. Change a colour here and it changes everywhere.
+   Status colours (danger, warn, ok) are for status only, never decoration. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+
+  --paper: #f5f7f8;
+  /* The menu on the left */
+  --rail: #ffffff;
+  --surface: #ffffff;
+  --wash: #eef2f4;
+  --line: #e1e5e9;
+  --line-strong: #c9d1d8;
+  --ink: #1e2a32;
+  --muted: #5b6872;
+  --subtle: #7a8791;
+  --accent: #0b6e6e;
+  --accent-hover: #085858;
+  --accent-soft: #e3f1f0;
+  --on-accent: #ffffff;
+  /* Large solid areas behind white text: the home page and the footer. */
+  --deep: #0a4748;
+  --on-deep: #ffffff;
+  --on-deep-muted: #bcd9d7;
+  /* One colour for each area of the site, see lib/tones.ts. */
+  --blue: #2f5fb8;
+  --blue-soft: #e6eefb;
+  --violet: #6b49b5;
+  --violet-soft: #f0ebfb;
+  --orange: #a34c0a;
+  --orange-soft: #fdeee1;
+  --rose: #ad2f5f;
+  --rose-soft: #fce9f0;
+  --slate: #4a5b78;
+  --slate-soft: #e9eef5;
+  /* The same colours as large areas behind white text */
+  --cover-teal: #0b6e6e;
+  --cover-blue: #2f5fb8;
+  --cover-violet: #6b49b5;
+  --cover-orange: #a34c0a;
+  --cover-rose: #ad2f5f;
+  --cover-slate: #4a5b78;
+  --danger: #b42318;
+  --danger-hover: #8f1b12;
+  --danger-soft: #fcecea;
+  --warn: #8a5a00;
+  --warn-soft: #fbf1dc;
+  --ok: #1a7f4b;
+  --ok-soft: #ebf7f0;
+  --scrim: rgb(30 42 50 / 0.4);
+  /* paper with the scrim over it */
+  --paper-dimmed: #9fa5a9;
+}
+
+/* lib/theme.ts sets data-theme, from the choice in the top bar or the device. */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Black and calm. The greys have no tint, and teal is the only accent. Amber, red and
+     green are for status. Panels and fields are each one step lighter than the page. */
+  --paper: #000000;
+  --rail: #000000;
+  --surface: #121212;
+  --wash: #1f1f1f;
+  --line: #2a2a2a;
+  --line-strong: #666666;
+  --ink: #ededed;
+  --muted: #a6a6a6;
+  --subtle: #7d7d7d;
+  --accent: #56cabf;
+  --accent-hover: #7adbd2;
+  --accent-soft: #112a28;
+  --on-accent: #06231f;
+  --deep: #0d2928;
+  --on-deep: #ededed;
+  --on-deep-muted: #a8c2bf;
+  /* The areas have no colour here. These are only for the parts of a chart. */
+  --blue: #b8b8b8;
+  --blue-soft: #1f1f1f;
+  --violet: #56cabf;
+  --violet-soft: #1f1f1f;
+  --orange: #757575;
+  --orange-soft: #1f1f1f;
+  --rose: #b8b8b8;
+  --rose-soft: #1f1f1f;
+  --slate: #757575;
+  --slate-soft: #1f1f1f;
+  --cover-teal: #1f1f1f;
+  --cover-blue: #1f1f1f;
+  --cover-violet: #1f1f1f;
+  --cover-orange: #1f1f1f;
+  --cover-rose: #1f1f1f;
+  --cover-slate: #1f1f1f;
+  --danger: #f59a92;
+  --danger-hover: #f8b5af;
+  --danger-soft: #331715;
+  --warn: #e6bc68;
+  --warn-soft: #2c2210;
+  --ok: #7ccf9f;
+  --ok-soft: #12291c;
+  --scrim: rgb(0 0 0 / 0.7);
+  --paper-dimmed: #000000;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-public-sans), system-ui, sans-serif;
+
+  --color-paper: var(--paper);
+  --color-rail: var(--rail);
+  --color-surface: var(--surface);
+  --color-wash: var(--wash);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  /* Below AA contrast for text: icons and other decoration only. */
+  --color-subtle: var(--subtle);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-on-accent: var(--on-accent);
+  --color-deep: var(--deep);
+  --color-on-deep: var(--on-deep);
+  --color-on-deep-muted: var(--on-deep-muted);
+  --color-blue: var(--blue);
+  --color-blue-soft: var(--blue-soft);
+  --color-violet: var(--violet);
+  --color-violet-soft: var(--violet-soft);
+  --color-orange: var(--orange);
+  --color-orange-soft: var(--orange-soft);
+  --color-rose: var(--rose);
+  --color-rose-soft: var(--rose-soft);
+  --color-slate: var(--slate);
+  --color-slate-soft: var(--slate-soft);
+  --color-cover-teal: var(--cover-teal);
+  --color-cover-blue: var(--cover-blue);
+  --color-cover-violet: var(--cover-violet);
+  --color-cover-orange: var(--cover-orange);
+  --color-cover-rose: var(--cover-rose);
+  --color-cover-slate: var(--cover-slate);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+
+  /* 12 (xs), 14 (sm), 16 (base), 20 (xl), 24 (2xl) and 30 (3xl) are Tailwind's own. */
+  --text-ui: 13px;
+  --text-ui--line-height: 20px;
+
+  --radius-control: 6px;
+  --radius-panel: 10px;
+
+  /* Only for things that float: menus, sheets, dialogs, toasts. */
+  --shadow-float: 0 8px 24px rgb(30 42 50 / 0.14), 0 1px 3px rgb(30 42 50 / 0.08);
+
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: ease-out;
+
+  --shadow-lift: 0 6px 16px rgb(30 42 50 / 0.1);
+  /* For the parts of a page, one after the other: style={{ animationDelay }} */
+  --animate-rise: rise 360ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-drift: drift 60s linear infinite;
+  --animate-grow: grow 600ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-draw: draw 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-turn: turn 300ms ease-out;
+  --animate-fade-in: fade-in 150ms ease-out;
+  --animate-fade-out: fade-out 150ms ease-out forwards;
+  --animate-sheet-in: sheet-in 200ms ease-out;
+  --animate-sheet-out: sheet-out 200ms ease-out forwards;
+  --animate-drawer-in: drawer-in 200ms ease-out;
+  --animate-drawer-out: drawer-out 200ms ease-out forwards;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* One tile of the drawings, so that the end looks like the start */
+@keyframes drift {
+  to {
+    transform: translateX(300px);
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* A part of a ring, drawn from its start */
+@keyframes draw {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+
+@keyframes turn {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes drawer-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawer-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@layer base {
+  html {
+    background: var(--paper);
+    /* Stops the page jumping sideways when a sheet or dialog locks the scroll. */
+    scrollbar-gutter: stable;
+  }
+
+  html:has(dialog:modal) {
+    overflow: hidden;
+    /* The scrollbar's strip is outside the backdrop, so it is dimmed here. */
+    background: var(--paper-dimmed);
+  }
+
+  body {
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  ::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  dialog::backdrop {
+    background: var(--scrim);
+    animation: fade-in 150ms ease-out;
+  }
+
+  dialog[data-state="closed"]::backdrop {
+    animation: fade-out 150ms ease-out forwards;
+  }
+}
+
+/* 1ms rather than none: closing a dialog waits for its animation to end. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::backdrop {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* On a dark teal area, such as the sidebar, the same components use light colours. */
+.on-deep {
+  --surface: var(--deep);
+  --ink: #e4f0ef;
+  --muted: #a9cbc9;
+  --subtle: #a9cbc9;
+  --line: #2b6263;
+  --wash: #12595a;
+  --accent: #ffffff;
+  --accent-soft: #1b6a6a;
+  color: var(--ink);
+}
+
+[data-theme="dark"] .on-deep {
+  --line: #2f7374;
+  --wash: #1c6869;
+  --accent-soft: #1c6869;
 }

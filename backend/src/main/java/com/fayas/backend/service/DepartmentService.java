@@ -56,10 +56,14 @@ public class DepartmentService {
     public DepartmentResponse createDepartment(
             DepartmentRequest request) {
 
+        if (departmentRepository.existsByNameIgnoreCase(request.name().trim())) {
+            throw duplicateName();
+        }
+
         Department department = new Department();
 
-        department.setName(request.getName());
-        department.setDescription(request.getDescription());
+        department.setName(request.name().trim());
+        department.setDescription(request.description());
 
         Department savedDepartment =
                 departmentRepository.save(department);
@@ -81,8 +85,12 @@ public class DepartmentService {
                         new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Department not found"));
 
-        department.setName(request.getName());
-        department.setDescription(request.getDescription());
+        if (departmentRepository.existsByNameIgnoreCaseAndIdNot(request.name().trim(), id)) {
+            throw duplicateName();
+        }
+
+        department.setName(request.name().trim());
+        department.setDescription(request.description());
 
         Department updatedDepartment =
                 departmentRepository.save(department);
@@ -102,6 +110,11 @@ public class DepartmentService {
         }
 
         departmentRepository.deleteById(id);
+    }
+
+    private ResponseStatusException duplicateName() {
+        return new ResponseStatusException(
+                HttpStatus.CONFLICT, "A department with that name already exists");
     }
 
     // ============================================================

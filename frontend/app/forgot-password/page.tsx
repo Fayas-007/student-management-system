@@ -1,85 +1,56 @@
 "use client";
 
-import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
-
+import { FormEvent, useState } from "react";
+import AuthCard from "@/components/AuthCard";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { Input } from "@/components/ui/Input";
+import { TextLink } from "@/components/ui/TextLink";
+import { useForm } from "@/hooks/useForm";
 import { api } from "@/lib/api";
-import AuthCard, {
-    Alert,
-    buttonClass,
-    inputClass,
-    labelClass,
-} from "@/components/AuthCard";
+import { errorMessage } from "@/lib/errors";
+import { emailProblem } from "@/lib/validate";
 
 export default function ForgotPasswordPage() {
-    const router = useRouter();
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const form = useForm({ email: "" }, (v) => ({ email: emailProblem(v.email) }));
 
-    const [email, setEmail] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!form.check(e.currentTarget)) return;
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+    const email = form.values.email.trim();
+    setError("");
+    setBusy(true);
 
-        setError("");
-        setLoading(true);
-
-        try {
-            await api("/api/auth/forgot-password", {
-                method: "POST",
-                body: JSON.stringify({ email: email.trim() }),
-            });
-
-            router.push(
-                "/reset-password?email=" + encodeURIComponent(email.trim())
-            );
-        } catch (e) {
-            setError(
-                e instanceof Error ? e.message : "Something went wrong."
-            );
-        } finally {
-            setLoading(false);
-        }
+    try {
+      await api("/api/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+      router.push(`/reset-password?email=${encodeURIComponent(email)}`);
+    } catch (e) {
+      setError(errorMessage(e, "Could not send the code. Try again."));
+      setBusy(false);
     }
+  }
 
-    return (
-        <AuthCard
-            title="Forgot password"
-            subtitle="Enter your email and we'll send you a 6-digit reset code."
-        >
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="email" className={labelClass}>
-                    Email address
-                </label>
-
-                <input
-                    id="email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
-                    autoComplete="email"
-                    required
-                    className={inputClass}
-                />
-
-                {error && <Alert kind="error">{error}</Alert>}
-
-                <button
-                    type="submit"
-                    disabled={loading}
-                    className={buttonClass}
-                >
-                    {loading ? "Sending..." : "Send reset code"}
-                </button>
-
-                <div className="mt-6 text-center text-sm">
-                    <Link href="/login" className="text-[#64748B]">
-                        Back to sign in
-                    </Link>
-                </div>
-            </form>
-        </AuthCard>
-    );
+  return (
+    <AuthCard
+      title="Forgot password"
+      subtitle="We send a 6-digit code to your email. With it you can choose a new password."
+      footer={<TextLink href="/login">Back to sign in</TextLink>}
+    >
+      <form noValidate onSubmit={submit} className="space-y-5">
+        {error && <Alert>{error}</Alert>}
+        <Field label="Email" error={form.errors.email}>
+          <Input type="email" autoComplete="email" {...form.text("email")} />
+        </Field>
+        <Button type="submit" variant="primary" loading={busy} className="w-full">
+          Send the code
+        </Button>
+      </form>
+    </AuthCard>
+  );
 }

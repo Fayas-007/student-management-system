@@ -15,7 +15,7 @@ import jakarta.persistence.UniqueConstraint;
 
 @Entity
 @Table(name = "enrollments", uniqueConstraints = {
-        @UniqueConstraint(columnNames = { "student_id", "course_id" })
+        @UniqueConstraint(columnNames = { "student_id", "offering_id" })
 })
 public class Enrollment {
 

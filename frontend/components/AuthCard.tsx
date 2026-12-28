@@ -1,71 +1,89 @@
-import Link from "next/link";
-import { ReactNode } from "react";
+import { Award, BookOpen, FileText, type LucideIcon, Megaphone } from "lucide-react";
+import Image from "next/image";
+import type { ReactNode } from "react";
+import { Wordmark } from "@/components/shell/Wordmark";
+import { Spinner } from "@/components/ui/Spinner";
+import { StudyPattern } from "@/components/ui/StudyPattern";
+import { cx } from "@/lib/cx";
+import { type AreaTone, tile } from "@/lib/tones";
+import campus from "@/public/uni-background.jpeg";
 
-export const inputClass =
-    "h-12 w-full rounded-xl border border-[#DCE1E8] bg-white px-4 text-sm text-[#0F172A] outline-none transition placeholder:text-[#94A3B8] focus:border-[#2563EB] focus:ring-4 focus:ring-[#2563EB]/10";
+const parts: { label: string; icon: LucideIcon; tone: AreaTone }[] = [
+  { label: "Courses", icon: BookOpen, tone: "teal" },
+  { label: "Assignments", icon: FileText, tone: "orange" },
+  { label: "Results", icon: Award, tone: "violet" },
+  { label: "News", icon: Megaphone, tone: "rose" },
+];
 
-export const buttonClass =
-    "mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#2563EB] px-5 text-sm font-semibold text-white shadow-[0_6px_16px_rgba(37,99,235,0.18)] transition hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-60";
-
-export const labelClass =
-    "mb-2 block text-sm font-semibold text-[#334155]";
-
-export function Alert({
-    kind,
-    children,
+// The page used to sign in, register, verify and reset a password: a picture of the
+// campus next to the form. On phones the picture is a strip above it.
+export default function AuthCard({
+  title,
+  subtitle,
+  footer,
+  children,
 }: {
-    kind: "error" | "info";
-    children: ReactNode;
+  title: string;
+  subtitle?: ReactNode;
+  // Under the form, for example a link to the other form
+  footer?: ReactNode;
+  children: ReactNode;
 }) {
-    const styles =
-        kind === "error"
-            ? "border-[#FECACA] bg-[#FEF2F2] text-[#B91C1C]"
-            : "border-[#BFDBFE] bg-[#EFF6FF] text-[#1D4ED8]";
-
-    return (
-        <div className={`mt-5 rounded-xl border px-4 py-3 ${styles}`}>
-            <p className="text-sm font-medium leading-5">{children}</p>
+  return (
+    <main className="grid flex-1 bg-surface dark:bg-paper max-lg:grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(32rem,40%)]">
+      <div className="lg:col-start-1 lg:row-start-1">
+        <div className="lg:sticky lg:top-0">
+          <div className="relative h-44 lg:h-dvh">
+            <Image
+              src={campus}
+              alt=""
+              fill
+              preload
+              placeholder="blur"
+              sizes="(width < 64rem) 100vw, 60vw"
+              className="object-cover dark:brightness-75 object-[60%_60%]"
+            />
+            <div className="absolute inset-x-8 bottom-8 max-w-xl animate-rise overflow-hidden rounded-panel bg-deep px-7 py-6 text-on-deep max-lg:hidden">
+              <StudyPattern moving className="text-white/10 dark:text-white/6" />
+              <p className="relative text-xl font-semibold">Your courses, deadlines and marks in one place</p>
+              <p className="relative mt-2 text-sm text-on-deep-muted">
+                Students hand in their work here, teachers mark it, and results are published when they are ready.
+              </p>
+              <ul className="relative mt-5 grid grid-cols-4 gap-3 text-center text-ui font-medium text-ink">
+                {parts.map(({ label, icon: Icon, tone }) => (
+                  <li key={label} className="flex flex-col items-center gap-2 rounded-panel bg-surface px-2 py-3">
+                    <span className={cx("flex size-9 items-center justify-center rounded-control", tile[tone])}>
+                      <Icon aria-hidden className="size-5" />
+                    </span>
+                    {label}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
-    );
+      </div>
+
+      <div className="flex flex-col items-center px-4 py-10 sm:px-8 lg:col-start-2 lg:row-start-1 lg:justify-center">
+        <div className="w-full max-w-[400px]">
+          <Wordmark />
+          <h1 className="mt-8 text-2xl font-semibold text-ink max-lg:mt-6">{title}</h1>
+          {subtitle && <p className="mt-1.5 text-sm break-words text-muted">{subtitle}</p>}
+          <div className="mt-7">{children}</div>
+          {footer && (
+            <p className="mt-7 border-t border-line pt-5 text-center text-sm text-muted">{footer}</p>
+          )}
+        </div>
+      </div>
+    </main>
+  );
 }
 
-export default function AuthCard({
-    title,
-    subtitle,
-    children,
-}: {
-    title: string;
-    subtitle: string;
-    children: ReactNode;
-}) {
-    return (
-        <main className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-5 py-10">
-            <div className="w-full max-w-[430px]">
-                <Link href="/" className="mb-8 inline-flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2563EB] text-sm font-bold text-white">
-                        N
-                    </div>
-                    <div>
-                        <span className="block text-lg font-bold tracking-[-0.03em] text-[#0F172A]">
-                            NEXORA
-                        </span>
-                        <span className="block text-[9px] font-semibold uppercase tracking-[0.16em] text-[#94A3B8]">
-                            Student Management
-                        </span>
-                    </div>
-                </Link>
-
-                <h1 className="text-[34px] font-bold leading-[1.1] tracking-[-0.035em] text-[#0F172A]">
-                    {title}
-                </h1>
-                <p className="mt-3 text-[15px] leading-6 text-[#64748B]">
-                    {subtitle}
-                </p>
-
-                <div className="mt-8 rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-[0_8px_30px_rgba(15,23,42,0.05)] sm:p-7">
-                    {children}
-                </div>
-            </div>
-        </main>
-    );
+// Shown for a moment while we check whether the user is already signed in.
+export function AuthLoading() {
+  return (
+    <main role="status" aria-label="Loading" className="flex flex-1 items-center justify-center text-muted">
+      <Spinner className="size-5" />
+    </main>
+  );
 }

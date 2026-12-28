@@ -1,5 +1,8 @@
 package com.fayas.backend.dto.request;
 
+import java.nio.charset.StandardCharsets;
+
+import jakarta.validation.constraints.AssertTrue;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 import jakarta.validation.constraints.Email;
@@ -31,4 +34,10 @@ public record RegisterRequest(
         @Size(min = 8, max = 72, message = "Password must be 8 to 72 characters")
         String password
 ) {
+
+    // BCrypt fails above 72 bytes, and one letter can have more than one byte.
+    @AssertTrue(message = "Password is too long")
+    public boolean isPasswordShortEnough() {
+        return password == null || password.getBytes(StandardCharsets.UTF_8).length <= 72;
+    }
 }

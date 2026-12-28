@@ -17,6 +17,11 @@ public class Batch {
     @JoinColumn(name = "department_id")
     private Department department;
 
+    // Empty only on batches made before programs existed.
+    @ManyToOne
+    @JoinColumn(name = "program_id")
+    private Program program;
+
     @Column(nullable = false, length = 50)
     private String name;
 
@@ -47,6 +52,14 @@ public class Batch {
 
     public void setDepartment(Department department) {
         this.department = department;
+    }
+
+    public Program getProgram() {
+        return program;
+    }
+
+    public void setProgram(Program program) {
+        this.program = program;
     }
 
     public String getName() {

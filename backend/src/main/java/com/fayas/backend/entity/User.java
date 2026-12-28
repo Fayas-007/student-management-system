@@ -31,6 +31,11 @@ public class User {
 	@Column(nullable = false)
 	private boolean emailVerified = false;
 
+	// False only for people who made their own account, until an administrator
+	// approves it. Nobody gets a login token before that.
+	@Column(nullable = false)
+	private boolean approved = true;
+
 	@Column(nullable = false, updatable = false)
 	private OffsetDateTime createdAt;
 
@@ -92,6 +97,14 @@ public class User {
 
 	public void setEmailVerified(boolean emailVerified) {
 		this.emailVerified = emailVerified;
+	}
+
+	public boolean isApproved() {
+		return approved;
+	}
+
+	public void setApproved(boolean approved) {
+		this.approved = approved;
 	}
 
 	public String getAuthProvider() {

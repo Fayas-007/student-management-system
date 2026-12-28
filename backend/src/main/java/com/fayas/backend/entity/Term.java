@@ -23,7 +23,7 @@ public class Term {
     private LocalDate endDate;
 
     @Column(name = "is_current", nullable = false)
-    private boolean current = false;
+    private boolean currentTerm = false;
 
     @Column(nullable = false, updatable = false)
     private OffsetDateTime createdAt;
@@ -66,11 +66,11 @@ public class Term {
     }
 
     public boolean isCurrent() {
-        return current;
+        return currentTerm;
     }
 
     public void setCurrent(boolean current) {
-        this.current = current;
+        this.currentTerm = current;
     }
 
     public OffsetDateTime getCreatedAt() {

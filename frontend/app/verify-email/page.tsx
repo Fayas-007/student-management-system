@@ -1,177 +1,124 @@
 "use client";
 
-import { FormEvent, Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
-
+import { FormEvent, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import AuthCard, { AuthLoading } from "@/components/AuthCard";
+import { CodeInput } from "@/components/CodeInput";
+import { Alert } from "@/components/ui/Alert";
+import { Button } from "@/components/ui/Button";
+import { Field } from "@/components/ui/Field";
+import { TextLink } from "@/components/ui/TextLink";
+import { useForm } from "@/hooks/useForm";
 import { api } from "@/lib/api";
-import AuthCard, {
-    Alert,
-    buttonClass,
-    inputClass,
-    labelClass,
-} from "@/components/AuthCard";
+import { errorMessage } from "@/lib/errors";
+import { type LoginResponse, mustWait, saveSession, waitingPage } from "@/lib/session";
+import { codeProblem } from "@/lib/validate";
 
-type LoginResponse = {
-    token: string;
-    refreshToken: string;
-    email: string;
-    role: string;
-};
+type Message = { tone: "danger" | "ok"; text: string } | null;
 
 function VerifyForm() {
-    const router = useRouter();
-    const params = useSearchParams();
-    const email = params.get("email") ?? "";
+  const router = useRouter();
+  const params = useSearchParams();
+  const email = params.get("email") ?? "";
+  const sendNow = params.get("resend") === "1";
 
-    const [code, setCode] = useState("");
-    const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
-    const [info, setInfo] = useState("");
-    const [cooldown, setCooldown] = useState(0);
-    const autoResent = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<Message>(null);
+  const [cooldown, setCooldown] = useState(0);
+  const sent = useRef(false);
 
-    useEffect(() => {
-        if (cooldown <= 0) return;
+  const form = useForm({ code: "" }, (v) => ({ code: codeProblem(v.code) }));
 
-        const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [cooldown]);
 
-        return () => clearTimeout(timer);
-    }, [cooldown]);
-
-    async function resend() {
-        setError("");
-        setInfo("");
-
-        try {
-            await api("/api/auth/resend-code", {
-                method: "POST",
-                body: JSON.stringify({ email }),
-            });
-
-            setInfo("A new code has been sent to your email.");
-        } catch (e) {
-            setError(
-                e instanceof Error ? e.message : "Could not resend the code."
-            );
-        }
-
-        setCooldown(60);
+  const resend = useCallback(async () => {
+    try {
+      await api("/api/auth/resend-code", { method: "POST", body: JSON.stringify({ email }) });
+      setMessage({ tone: "ok", text: "We sent a new code to your email." });
+      setCooldown(60);
+    } catch (e) {
+      setMessage({ tone: "danger", text: errorMessage(e, "Could not send a new code. Try again.") });
     }
+  }, [email]);
 
-    // Coming from login with an unverified account: send a fresh code once.
-    useEffect(() => {
-        if (params.get("resend") === "1" && email && !autoResent.current) {
-            autoResent.current = true;
-            resend();
-        }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+  // Coming from sign-in with an unverified account: send a new code once.
+  useEffect(() => {
+    if (!sendNow || !email || sent.current) return;
+    sent.current = true;
+    void resend();
+  }, [sendNow, email, resend]);
 
-    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
+  async function submit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!form.check(e.currentTarget)) return;
 
-        setError("");
-        setInfo("");
-        setLoading(true);
+    setMessage(null);
+    setBusy(true);
 
-        try {
-            const result = await api<LoginResponse>("/api/auth/verify-email", {
-                method: "POST",
-                body: JSON.stringify({ email, code: code.trim() }),
-            });
+    try {
+      saveSession(
+        await api<LoginResponse>("/api/auth/verify-email", {
+          method: "POST",
+          body: JSON.stringify({ email, code: form.values.code }),
+        })
+      );
+      router.push("/dashboard");
+    } catch (e) {
+      if (mustWait(e)) {
+        router.push(waitingPage);
+        return;
+      }
 
-            localStorage.setItem("token", result.token);
-            localStorage.setItem("refreshToken", result.refreshToken);
-            localStorage.setItem("email", result.email);
-            localStorage.setItem("role", result.role);
-
-            router.push("/dashboard");
-        } catch (e) {
-            setError(
-                e instanceof Error ? e.message : "Verification failed."
-            );
-        } finally {
-            setLoading(false);
-        }
+      setMessage({ tone: "danger", text: errorMessage(e, "Could not check the code. Try again.") });
+      setBusy(false);
     }
+  }
 
-    if (!email) {
-        return (
-            <AuthCard
-                title="Verify your email"
-                subtitle="We couldn't tell which account to verify."
-            >
-                <Link
-                    href="/login"
-                    className="text-sm font-semibold text-[#2563EB]"
-                >
-                    Back to sign in
-                </Link>
-            </AuthCard>
-        );
-    }
+  const back = <TextLink href="/login">Back to sign in</TextLink>;
 
+  if (!email) {
     return (
-        <AuthCard
-            title="Verify your email"
-            subtitle={`Enter the 6-digit code we sent to ${email}.`}
-        >
-            <form onSubmit={handleSubmit}>
-                <label htmlFor="code" className={labelClass}>
-                    Verification code
-                </label>
-
-                <input
-                    id="code"
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    value={code}
-                    onChange={(event) =>
-                        setCode(event.target.value.replace(/\D/g, ""))
-                    }
-                    placeholder="123456"
-                    required
-                    className={`${inputClass} text-center text-lg tracking-[0.4em]`}
-                />
-
-                {error && <Alert kind="error">{error}</Alert>}
-                {info && <Alert kind="info">{info}</Alert>}
-
-                <button
-                    type="submit"
-                    disabled={loading || code.length !== 6}
-                    className={buttonClass}
-                >
-                    {loading ? "Verifying..." : "Verify and continue"}
-                </button>
-
-                <div className="mt-6 flex items-center justify-between text-sm">
-                    <button
-                        type="button"
-                        onClick={resend}
-                        disabled={cooldown > 0}
-                        className="font-semibold text-[#2563EB] disabled:cursor-not-allowed disabled:text-[#94A3B8]"
-                    >
-                        {cooldown > 0
-                            ? `Resend code (${cooldown}s)`
-                            : "Resend code"}
-                    </button>
-
-                    <Link href="/login" className="text-[#64748B]">
-                        Back to sign in
-                    </Link>
-                </div>
-            </form>
-        </AuthCard>
+      <AuthCard title="Verify your email">
+        <p className="text-sm">
+          This link does not say which account to verify. Sign in with your email and password, and we send a new code.
+        </p>
+        <p className="mt-4 text-sm">{back}</p>
+      </AuthCard>
     );
+  }
+
+  return (
+    <AuthCard title="Verify your email" subtitle={`Enter the 6-digit code we sent to ${email}.`} footer={back}>
+      <form noValidate onSubmit={submit} className="space-y-5">
+        {message && <Alert tone={message.tone}>{message.text}</Alert>}
+
+        <Field label="Code" error={form.errors.code}>
+          <CodeInput
+            value={form.values.code}
+            onChange={(code) => form.set("code", code)}
+            onBlur={() => form.values.code && form.visit("code")}
+          />
+        </Field>
+
+        <Button type="submit" variant="primary" loading={busy} className="w-full">
+          Verify and continue
+        </Button>
+        <Button variant="quiet" onClick={resend} disabled={cooldown > 0} className="w-full tabular-nums">
+          {cooldown > 0 ? `Send a new code in ${cooldown} s` : "Send a new code"}
+        </Button>
+      </form>
+    </AuthCard>
+  );
 }
 
 export default function VerifyEmailPage() {
-    return (
-        <Suspense fallback={null}>
-            <VerifyForm />
-        </Suspense>
-    );
+  return (
+    <Suspense fallback={<AuthLoading />}>
+      <VerifyForm />
+    </Suspense>
+  );
 }

@@ -9,12 +9,14 @@ import com.fayas.backend.dto.response.LoginResponse;
 import com.fayas.backend.dto.response.UserResponse;
 import com.fayas.backend.entity.Student;
 import com.fayas.backend.entity.User;
+import com.fayas.backend.exception.AccountNotApprovedException;
 import com.fayas.backend.repository.StudentRepository;
 import com.fayas.backend.repository.UserRepository;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import com.fayas.backend.dto.request.GoogleLoginRequest;
 import java.util.UUID;
@@ -30,6 +32,7 @@ public class AuthService {
     private final RefreshTokenService refreshTokenService;
     private final VerificationService verificationService;
     private final GoogleTokenVerifier googleTokenVerifier;
+    private final NotificationService notificationService;
 
     public AuthService(
             UserRepository userRepository,
@@ -38,7 +41,8 @@ public class AuthService {
             JwtService jwtService,
             RefreshTokenService refreshTokenService,
             VerificationService verificationService,
-            GoogleTokenVerifier googleTokenVerifier) {
+            GoogleTokenVerifier googleTokenVerifier,
+            NotificationService notificationService) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
@@ -47,8 +51,11 @@ public class AuthService {
         this.refreshTokenService = refreshTokenService;
         this.verificationService = verificationService;
         this.googleTokenVerifier = googleTokenVerifier;
+        this.notificationService = notificationService;
     }
 
+    // The account, the profile and the code are saved together or not at all.
+    @Transactional
     public UserResponse register(RegisterRequest request) {
 
         String email = request.email().trim().toLowerCase();
@@ -56,6 +63,11 @@ public class AuthService {
         if (userRepository.findByEmail(email).isPresent()) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Email already exists");
+        }
+
+        // An admin or an old import can have made a student without an account.
+        if (studentRepository.existsByEmail(email)) {
+            throw alreadyInStudentList();
         }
 
         User user = new User();
@@ -67,6 +79,7 @@ public class AuthService {
         // SECURITY: public registration always creates a STUDENT.
         user.setRole("STUDENT");
         user.setEmailVerified(false);
+        user.setApproved(false);
 
         User savedUser = userRepository.save(user);
 
@@ -87,6 +100,8 @@ public class AuthService {
         response.setEmail(savedUser.getEmail());
         response.setRole(savedUser.getRole());
         response.setCreatedAt(savedUser.getCreatedAt());
+        response.setApproved(savedUser.isApproved());
+        response.setEmailVerified(savedUser.isEmailVerified());
 
         return response;
     }
@@ -125,10 +140,9 @@ public class AuthService {
         verificationService.verify(
                 user, VerificationService.VERIFY_EMAIL, request.code());
 
-        user.setEmailVerified(true);
-        userRepository.save(user);
+        confirmEmail(user);
 
-        // Verified: log them straight in.
+        // Verified: log them straight in, if the account is approved.
         return buildLoginResponse(user);
     }
 
@@ -163,13 +177,14 @@ public class AuthService {
 
         user.setPasswordHash(passwordEncoder.encode(request.newPassword()));
         // They proved they own the mailbox.
-        user.setEmailVerified(true);
-        userRepository.save(user);
+        confirmEmail(user);
 
         // Force every device to log in again.
         refreshTokenService.revokeAll(user.getId());
     }
 
+    // noRollbackFor so a new account is saved although it has to wait.
+    @Transactional(noRollbackFor = AccountNotApprovedException.class)
     public LoginResponse googleLogin(GoogleLoginRequest request) {
 
         GoogleTokenVerifier.GoogleProfile profile = googleTokenVerifier.verify(request.idToken());
@@ -185,18 +200,30 @@ public class AuthService {
             user.setRole("STUDENT");
             user.setAuthProvider("GOOGLE");
             user.setGoogleId(profile.subject());
-            user.setEmailVerified(true);
-            user = userRepository.save(user);
 
-            Student student = new Student();
+            // The office can have added this student without an account.
+            Student student = studentRepository.findByEmail(profile.email()).orElse(null);
+
+            if (student != null && student.getUser() != null) {
+                throw alreadyInStudentList();
+            }
+
+            // SECURITY: someone the office does not know has to wait.
+            user.setApproved(student != null);
+
+            if (student == null) {
+                student = new Student();
+                student.setFirstName(
+                        profile.givenName() != null
+                                ? profile.givenName()
+                                : profile.email().split("@")[0]);
+                student.setLastName(
+                        profile.familyName() != null ? profile.familyName() : "");
+                student.setEmail(profile.email());
+            }
+
+            userRepository.save(user);
             student.setUser(user);
-            student.setFirstName(
-                    profile.givenName() != null
-                            ? profile.givenName()
-                            : profile.email().split("@")[0]);
-            student.setLastName(
-                    profile.familyName() != null ? profile.familyName() : "");
-            student.setEmail(user.getEmail());
             studentRepository.save(student);
 
         } else {
@@ -208,9 +235,15 @@ public class AuthService {
                         HttpStatus.UNAUTHORIZED, "Google sign-in failed");
             }
 
-            user.setEmailVerified(true);
-            userRepository.save(user);
+            // SECURITY: anyone can register with someone else's email. Only the
+            // owner gets here, so a password from before must stop working.
+            if (!user.isApproved() && !user.isEmailVerified()) {
+                user.setPasswordHash(
+                        passwordEncoder.encode(UUID.randomUUID().toString()));
+            }
         }
+
+        confirmEmail(user);
 
         return buildLoginResponse(user);
     }
@@ -246,6 +279,8 @@ public class AuthService {
         response.setEmail(user.getEmail());
         response.setRole(user.getRole());
         response.setCreatedAt(user.getCreatedAt());
+        response.setApproved(user.isApproved());
+        response.setEmailVerified(user.isEmailVerified());
 
         return response;
     }
@@ -258,12 +293,39 @@ public class AuthService {
                 .or(() -> userRepository.findByEmail(raw));
     }
 
+    // The administrators hear about a waiting account only now: before this,
+    // the email address could be anybody's.
+    private void confirmEmail(User user) {
+
+        boolean first = !user.isEmailVerified();
+
+        user.setEmailVerified(true);
+        userRepository.save(user);
+
+        if (first && !user.isApproved()) {
+            notificationService.accountWaiting(user,
+                    studentRepository.findByUserId(user.getId())
+                            .map(s -> (s.getFirstName() + " " + s.getLastName()).trim())
+                            .orElse(user.getEmail()));
+        }
+    }
+
+    private ResponseStatusException alreadyInStudentList() {
+        return new ResponseStatusException(HttpStatus.CONFLICT,
+                "This email is already in the student list. Please contact the administrator.");
+    }
+
     private ResponseStatusException invalidCode() {
         return new ResponseStatusException(
                 HttpStatus.BAD_REQUEST, "Invalid or expired code");
     }
 
+    // The only place that gives out login tokens.
     private LoginResponse buildLoginResponse(User user) {
+
+        if (!user.isApproved()) {
+            throw new AccountNotApprovedException();
+        }
 
         LoginResponse response = new LoginResponse();
 

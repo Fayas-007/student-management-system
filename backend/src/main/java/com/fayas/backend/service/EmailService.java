@@ -46,10 +46,33 @@ public class EmailService {
                 + "\n\nIt expires in 10 minutes."
                 + "\nIf you didn't request this, you can ignore this email.");
 
+        send(sender, message);
+    }
+
+    public void sendApproved(String to) {
+
+        JavaMailSender sender = mailSender.getIfAvailable();
+
+        if (from.isBlank() || sender == null) {
+            log.warn("MAIL NOT CONFIGURED. Not told by email that the account is approved: {}", to);
+            return;
+        }
+
+        SimpleMailMessage message = new SimpleMailMessage();
+        message.setFrom(from);
+        message.setTo(to);
+        message.setSubject("Your NEXORA account is approved");
+        message.setText("Your NEXORA account is approved. You can sign in now.");
+
+        send(sender, message);
+    }
+
+    private void send(JavaMailSender sender, SimpleMailMessage message) {
+
         try {
             sender.send(message);
         } catch (Exception e) {
-            log.error("Failed to send email to {}", to, e);
+            log.error("Failed to send email to {}", message.getTo(), e);
         }
     }
 }

@@ -10,12 +10,21 @@ public class UserResponse {
     private String role;
     private OffsetDateTime createdAt;
 
+    // False: made by the person themselves, and not approved yet.
+    private boolean approved;
+    private boolean emailVerified;
+
     private Long studentId;
     private String firstName;
     private String lastName;
     private String phone;
     private LocalDate dateOfBirth;
     private String address;
+
+    // Teacher profile
+    private Long teacherId;
+    private Long departmentId;
+    private String jobTitle;
 
     // JWT token
     private String token;
@@ -54,6 +63,22 @@ public class UserResponse {
 
     public void setCreatedAt(OffsetDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public boolean isApproved() {
+        return approved;
+    }
+
+    public void setApproved(boolean approved) {
+        this.approved = approved;
+    }
+
+    public boolean isEmailVerified() {
+        return emailVerified;
+    }
+
+    public void setEmailVerified(boolean emailVerified) {
+        this.emailVerified = emailVerified;
     }
 
     // Student ID
@@ -108,6 +133,33 @@ public class UserResponse {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    // Teacher ID
+    public Long getTeacherId() {
+        return teacherId;
+    }
+
+    public void setTeacherId(Long teacherId) {
+        this.teacherId = teacherId;
+    }
+
+    // Department (teacher)
+    public Long getDepartmentId() {
+        return departmentId;
+    }
+
+    public void setDepartmentId(Long departmentId) {
+        this.departmentId = departmentId;
+    }
+
+    // Job title (teacher)
+    public String getJobTitle() {
+        return jobTitle;
+    }
+
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
     }
 
     // Token

@@ -6,6 +6,10 @@ services:
     container_name: sms-backend-container
     env_file:
       - ./backend/.env
+    environment:
+      STORAGE_PATH: /data/files
+    volumes:
+      - uploaded-files:/data/files
     ports:
       - "8080:8080"
 
@@ -20,3 +24,6 @@ services:
       - "3000:3000"
     depends_on:
       - backend
+
+volumes:
+  uploaded-files:

@@ -1,8 +1,10 @@
 package com.fayas.backend.dto.request;
 
 import java.time.LocalDate;
+import java.util.List;
 
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -22,10 +24,14 @@ public final class StructureRequests {
         }
 
         public record BatchRequest(
-                        @NotNull Long departmentId,
+                        @NotNull Long programId,
                         @NotBlank @Size(max = 50) String name,
                         LocalDate startDate,
                         @Pattern(regexp = "ACTIVE|GRADUATED") String status) {
+        }
+
+        public record BatchStudentsRequest(
+                        @NotEmpty List<@NotNull Long> studentIds) {
         }
 
         public record TermRequest(
@@ -35,6 +41,15 @@ public final class StructureRequests {
         }
 
         public record StudentBatchRequest(Long batchId) {
+        }
+
+        public record EnrollBatchRequest(Long batchId) {
+        }
+
+        public record CurriculumOfferingsRequest(
+                        @NotNull Long batchId,
+                        @NotNull @Min(1) Integer semester,
+                        @NotNull Long termId) {
         }
 
         public record OfferingRequest(

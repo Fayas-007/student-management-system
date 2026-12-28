@@ -3,14 +3,10 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
+import { Alert } from "@/components/ui/Alert";
 import { api } from "@/lib/api";
-
-type LoginResponse = {
-    token: string;
-    refreshToken: string;
-    email: string;
-    role: string;
-};
+import { errorMessage } from "@/lib/errors";
+import { type LoginResponse, mustWait, saveSession, waitingPage } from "@/lib/session";
 
 declare global {
     interface Window {
@@ -48,18 +44,15 @@ export default function GoogleButton() {
                             }
                         );
 
-                        localStorage.setItem("token", result.token);
-                        localStorage.setItem("refreshToken", result.refreshToken);
-                        localStorage.setItem("email", result.email);
-                        localStorage.setItem("role", result.role);
-
+                        saveSession(result);
                         router.push("/dashboard");
                     } catch (e) {
-                        setError(
-                            e instanceof Error
-                                ? e.message
-                                : "Google sign-in failed."
-                        );
+                        if (mustWait(e)) {
+                            router.push(waitingPage);
+                            return;
+                        }
+
+                        setError(errorMessage(e, "Google sign-in failed. Try again."));
                     }
                 },
             });
@@ -67,7 +60,8 @@ export default function GoogleButton() {
             window.google.accounts.id.renderButton(buttonRef.current, {
                 theme: "outline",
                 size: "large",
-                width: 360,
+                // Google allows 200 to 400. A phone has less room than that.
+                width: Math.max(200, Math.min(400, buttonRef.current.clientWidth)),
                 text: "continue_with",
             });
         }
@@ -98,22 +92,18 @@ export default function GoogleButton() {
     }
 
     return (
-        <div className="mt-6">
-            <div className="mb-5 flex items-center gap-3">
-                <div className="h-px flex-1 bg-[#EEF1F5]" />
-                <span className="text-xs font-semibold uppercase tracking-[0.12em] text-[#94A3B8]">
-                    or
-                </span>
-                <div className="h-px flex-1 bg-[#EEF1F5]" />
+        <div className="mt-5">
+            <div className="mb-5 flex items-center gap-3 text-ui text-muted">
+                <span className="h-px flex-1 bg-line" />
+                or
+                <span className="h-px flex-1 bg-line" />
             </div>
 
             <div ref={buttonRef} className="flex justify-center" />
 
             {error && (
-                <div className="mt-4 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3">
-                    <p className="text-sm font-medium leading-5 text-[#B91C1C]">
-                        {error}
-                    </p>
+                <div className="mt-4">
+                    <Alert>{error}</Alert>
                 </div>
             )}
         </div>

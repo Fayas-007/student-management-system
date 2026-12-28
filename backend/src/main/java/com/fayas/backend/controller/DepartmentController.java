@@ -1,5 +1,6 @@
 package com.fayas.backend.controller;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.web.bind.annotation.*;
@@ -32,7 +33,7 @@ public class DepartmentController {
 
     @PostMapping
     public DepartmentResponse createDepartment(
-            @RequestBody DepartmentRequest request) {
+            @Valid @RequestBody DepartmentRequest request) {
 
         return departmentService.createDepartment(request);
     }
@@ -40,7 +41,7 @@ public class DepartmentController {
     @PutMapping("/{id}")
     public DepartmentResponse updateDepartment(
             @PathVariable Long id,
-            @RequestBody DepartmentRequest request) {
+            @Valid @RequestBody DepartmentRequest request) {
 
         return departmentService.updateDepartment(id, request);
     }

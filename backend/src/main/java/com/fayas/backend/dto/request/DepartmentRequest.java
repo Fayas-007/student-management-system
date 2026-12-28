@@ -1,24 +1,11 @@
 package com.fayas.backend.dto.request;
 
-public class DepartmentRequest {
-    
-    private String name;
-    
-    private String description;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
-    public String getName() {
-        return name;
-    }
+public record DepartmentRequest(
+        @NotBlank(message = "Department name is required")
+        @Size(max = 100, message = "Department name must be at most 100 characters") String name,
 
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
+        @Size(max = 5000, message = "Description must be at most 5000 characters") String description) {
 }

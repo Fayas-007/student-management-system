@@ -1,3 +1,5 @@
+import { cached, clearCache } from "./cache";
+
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 
 // If several requests hit 401 together they must share ONE refresh call.
@@ -5,13 +7,21 @@ const BASE_URL = process.env.NEXT_PUBLIC_API_URL;
 let refreshPromise: Promise<boolean> | null = null;
 
 export function clearSession() {
+    clearCache();
     localStorage.removeItem("token");
     localStorage.removeItem("refreshToken");
     localStorage.removeItem("email");
     localStorage.removeItem("role");
 }
 
-async function refreshAccessToken(): Promise<boolean> {
+async function refreshAccessToken(usedToken: string | null): Promise<boolean> {
+    // Another tab has refreshed in the meantime: use its new token.
+    const token = localStorage.getItem("token");
+
+    if (token && token !== usedToken) {
+        return true;
+    }
+
     const refreshToken = localStorage.getItem("refreshToken");
 
     if (!refreshToken) {
@@ -40,9 +50,20 @@ async function refreshAccessToken(): Promise<boolean> {
     }
 }
 
-function refreshOnce(): Promise<boolean> {
+// All tabs share the refresh token, so they refresh one after the other.
+async function refreshInTurn(usedToken: string | null): Promise<boolean> {
+    // Browsers have locks only on https and on localhost.
+    if (!navigator.locks) {
+        return refreshAccessToken(usedToken);
+    }
+
+    return await navigator.locks.request(
+        "nexora-refresh", () => refreshAccessToken(usedToken));
+}
+
+function refreshOnce(usedToken: string | null): Promise<boolean> {
     if (!refreshPromise) {
-        refreshPromise = refreshAccessToken().finally(() => {
+        refreshPromise = refreshInTurn(usedToken).finally(() => {
             refreshPromise = null;
         });
     }
@@ -50,13 +71,19 @@ function refreshOnce(): Promise<boolean> {
     return refreshPromise;
 }
 
-function send(path: string, options: RequestInit): Promise<Response> {
-    const token = localStorage.getItem("token");
+function send(
+    path: string,
+    options: RequestInit,
+    token: string | null
+): Promise<Response> {
 
     return fetch(`${BASE_URL}${path}`, {
         ...options,
         headers: {
-            "Content-Type": "application/json",
+            // For a form with files the browser sets the type itself.
+            ...(options.body instanceof FormData
+                ? {}
+                : { "Content-Type": "application/json" }),
 
             ...(token
                 ? {
@@ -69,11 +96,11 @@ function send(path: string, options: RequestInit): Promise<Response> {
     });
 }
 
-export async function api<T>(
-    path: string,
-    options: RequestInit = {}
-): Promise<T> {
-    let res = await send(path, options);
+// Sends the request, refreshes the token once on 401, and throws an Error
+// with the server's message when it fails.
+async function request(path: string, options: RequestInit): Promise<Response> {
+    const usedToken = localStorage.getItem("token");
+    let res = await send(path, options, usedToken);
 
     // Login/register 401 means "wrong credentials", not "expired token".
     const isCredentialCall =
@@ -81,10 +108,10 @@ export async function api<T>(
         path.startsWith("/api/auth/register");
 
     if (res.status === 401 && !isCredentialCall) {
-        const refreshed = await refreshOnce();
+        const refreshed = await refreshOnce(usedToken);
 
         if (refreshed) {
-            res = await send(path, options);
+            res = await send(path, options, localStorage.getItem("token"));
         }
 
         if (!refreshed || res.status === 401) {
@@ -98,9 +125,8 @@ export async function api<T>(
         }
     }
 
-    const text = await res.text();
-
     if (!res.ok) {
+        const text = await res.text();
         let message = `Request failed (${res.status})`;
 
         if (text) {
@@ -122,5 +148,52 @@ export async function api<T>(
         throw new Error(message);
     }
 
+    return res;
+}
+
+export async function api<T>(
+    path: string,
+    options: RequestInit = {}
+): Promise<T> {
+    // After a change the pages must ask again. Reading a notification changes no page.
+    const changes =
+        (options.method ?? "GET") !== "GET" &&
+        !path.startsWith("/api/notifications");
+
+    try {
+        const res = await request(path, options);
+        const text = await res.text();
+
+        return (text ? JSON.parse(text) : null) as T;
+    } finally {
+        if (changes) {
+            clearCache();
+        }
+    }
+}
+
+// For the data of a page. Only inside useLoad(): it may give the last answer first, and
+// useLoad() then shows the new one when it arrives. A form that starts with loaded values
+// must use api(), so that it never starts with old ones.
+export async function read<T>(path: string): Promise<T> {
+    const user = localStorage.getItem("email");
+    const text = await cached(`${user} ${path}`, async () =>
+        (await request(path, {})).text()
+    );
+
     return (text ? JSON.parse(text) : null) as T;
+}
+
+// Files need the login token, so a plain link cannot be used.
+export async function download(path: string, fileName: string): Promise<void> {
+    const res = await request(path, {});
+    const url = URL.createObjectURL(await res.blob());
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    link.click();
+
+    // Give the browser time to start the download first.
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
 }
