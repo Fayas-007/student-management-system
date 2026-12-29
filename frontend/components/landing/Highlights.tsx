@@ -208,7 +208,7 @@ function TwoThemes() {
   const [at, setAt] = useState(50);
 
   return (
-    <Card icon={SunMoon} tone="gold" title="White or black, as you like" text="Nexora follows your device, or you choose. Drag the line to compare." className="md:col-span-2">
+    <Card icon={SunMoon} tone="gold" title="White or black, as you like" text="Nexora starts in light, and one click makes it dark. Drag the line to compare." className="md:col-span-2">
       <div className="relative -mr-6 overflow-hidden rounded-tl-panel border-t border-l border-line has-focus-visible:outline-2 has-focus-visible:outline-accent max-sm:-mr-5">
         <div className="relative aspect-[16/7] max-sm:aspect-[4/3]">
           <Image src={studentLight} alt="The home page of a student in white" fill unoptimized className="object-cover object-left-top" />
