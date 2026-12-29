@@ -68,7 +68,7 @@
   --paper-dimmed: #9fa5a9;
 }
 
-/* lib/theme.ts sets data-theme, from the choice in the top bar or the device. */
+/* lib/theme.ts sets data-theme, from the choice in the top bar. Light is the default. */
 [data-theme="dark"] {
   color-scheme: dark;
 

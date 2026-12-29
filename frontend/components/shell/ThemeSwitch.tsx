@@ -3,14 +3,12 @@
 import { Moon, Sun } from "lucide-react";
 import { flushSync } from "react-dom";
 import { IconButton } from "@/components/ui/Button";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { setStoredValue, useStoredValue } from "@/hooks/useStoredValue";
 import { applyTheme } from "@/lib/theme";
 
 // Light or dark. The page fades from one to the other where the browser can do that.
 export function ThemeSwitch() {
-  const deviceIsDark = useMediaQuery("(prefers-color-scheme: dark)");
-  const dark = (useStoredValue("theme") ?? (deviceIsDark ? "dark" : "light")) === "dark";
+  const dark = useStoredValue("theme") === "dark";
   const Icon = dark ? Sun : Moon;
 
   function change() {

@@ -1,4 +1,7 @@
+"use client";
+
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { cx } from "@/lib/cx";
 
 // The logo "Open pages": an N made from folded book pages. The shapes come from the logo
@@ -37,9 +40,23 @@ export function Logo({ className }: { className?: string }) {
   );
 }
 
+// The logo as a link. On the page that it leads to, it goes back to the top.
 export function Wordmark({ href = "/", compact = false }: { href?: string; compact?: boolean }) {
+  const here = usePathname() === href;
+
   return (
-    <Link href={href} aria-label="Nexora" className="inline-flex items-center rounded-control max-md:h-10">
+    <Link
+      href={href}
+      onNavigate={(event) => {
+        if (!here) return;
+        event.preventDefault();
+        // Takes "#questions" and the like out of the address.
+        window.history.replaceState(null, "", href);
+        window.scrollTo(0, 0);
+      }}
+      aria-label="Nexora"
+      className="inline-flex items-center rounded-control max-md:h-10"
+    >
       {compact ? <LogoMark className="size-9" /> : <Logo className="h-9 max-md:h-8" />}
     </Link>
   );

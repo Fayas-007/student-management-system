@@ -11,7 +11,7 @@ import { Highlights } from "@/components/landing/Highlights";
 import { Questions } from "@/components/landing/Questions";
 import { RoleShowcase } from "@/components/landing/RoleShowcase";
 import { ThemeSwitch } from "@/components/shell/ThemeSwitch";
-import { Logo, Wordmark } from "@/components/shell/Wordmark";
+import { Wordmark } from "@/components/shell/Wordmark";
 import { ButtonLink } from "@/components/ui/Button";
 import { Depth, Spot } from "@/components/ui/Depth";
 import { StudyPattern } from "@/components/ui/StudyPattern";
@@ -113,7 +113,7 @@ export default function Home() {
         <div className="mx-auto flex max-w-[84rem] flex-wrap items-center justify-between gap-x-8 gap-y-3 px-6 py-7 max-sm:px-4">
           {/* The logo for a dark background, in both themes */}
           <p data-theme="dark" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-on-deep-muted">
-            <Logo className="h-9" />
+            <Wordmark />
             Student management system
           </p>
           <nav aria-label="Footer" className="flex flex-wrap gap-x-6">
