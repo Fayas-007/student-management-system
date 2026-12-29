@@ -12,9 +12,10 @@ import { read } from "@/lib/api";
 import { byDueDate, isDueWithin, isPastDue, isToDo } from "@/lib/assignments";
 import { type CalendarEvent, dueEvents, termEvents } from "@/lib/calendar";
 import { cx } from "@/lib/cx";
-import { isCurrent } from "@/lib/courses";
+import { isCurrent, withoutLeftovers } from "@/lib/courses";
 import { formatDateTime, formatRelative } from "@/lib/format";
 import { examKinds } from "@/lib/labels";
+import { currentPrograms } from "@/lib/studies";
 import type { Assignment, MyCourse, MyResults, Student, Term } from "@/lib/types";
 import { HomeCalendar } from "./HomeCalendar";
 import { HomeHero } from "./HomeHero";
@@ -26,7 +27,7 @@ const DAYS = 7;
 
 const loadStudent = () => read<Student>("/api/students/me");
 const loadAssignments = () => read<Assignment[]>("/api/assignments");
-const loadCourses = () => read<MyCourse[]>("/api/offerings/mine");
+const loadCourses = () => read<MyCourse[]>("/api/offerings/mine").then(withoutLeftovers);
 const loadResults = () => read<MyResults>("/api/results/mine");
 const loadTerms = () => read<Term[]>("/api/terms");
 
@@ -64,6 +65,8 @@ export function StudentHome() {
   const marked = all?.filter((a) => a.mySubmission?.status === "GRADED");
   const current = courses.data?.filter(isCurrent) ?? null;
 
+  const studies = student.data && currentPrograms(student.data).flatMap((p) => p.programName ?? []).join(" and ");
+
   const events = useMemo(
     () => [...termEvents(terms.data ?? []), ...dueEvents(all ?? []), ...examEvents(results.data?.exams ?? [])],
     [terms.data, all, results.data]
@@ -71,7 +74,7 @@ export function StudentHome() {
 
   return (
     <>
-      <HomeHero photo="books" name={student.data?.firstName} href={due?.length ? "/dashboard/assignments" : undefined}>
+      <HomeHero photo="books" name={student.data?.firstName} about={studies && `Your program: ${studies}`} href={due?.length ? "/dashboard/assignments" : undefined}>
         {!due
           ? "Your deadlines, subjects and marks."
           : due.length === 0
@@ -86,7 +89,7 @@ export function StudentHome() {
             failed={Boolean(assignments.error || courses.error || results.error)}
             items={[
               { label: "To hand in", value: toDo?.length, href: "/dashboard/assignments" },
-              { label: "Subjects now", value: current?.length, href: "/dashboard/my-subjects" },
+              { label: "Subjects this semester", value: current?.length, href: "/dashboard/my-subjects" },
               { label: "Work with marks", value: marked?.length, href: "/dashboard/assignments" },
               {
                 label: "GPA",
@@ -142,7 +145,7 @@ export function StudentHome() {
             </HomePanel>
 
             <HomeSection
-              title="Your subjects"
+              title="Your subjects this semester"
               href="/dashboard/my-subjects"
               state={{ ...courses, data: current }}
               limit={6}

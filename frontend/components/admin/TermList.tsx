@@ -55,7 +55,7 @@ export function TermList({
                 </div>
                 {!t.current && (
                   <span className="mt-0.5 text-ui text-muted max-sm:hidden">
-                    {t.startDate > today() ? `Starts ${formatRelative(t.startDate)}` : t.endDate < today() ? "Finished" : "Runs now"}
+                    {t.startDate > today() ? `Starts ${formatRelative(t.startDate)}` : t.endDate < today() ? "Over" : "Runs now"}
                   </span>
                 )}
                 <div className={cx("relative -mt-1.5 -mr-2", t.current && "[&_button]:text-on-deep [&_button:hover]:bg-white/10")}>

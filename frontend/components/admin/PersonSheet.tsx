@@ -241,7 +241,7 @@ function PersonForm({ open, person, departments, onClose, onSaved, choices, erro
 
           <h3 className="border-t border-line pt-5 text-base font-semibold">Studies now</h3>
           {finished.length > 0 && (
-            <p className="text-sm text-muted">Finished here: {finished.map((p) => p.programName).join(", ")}.</p>
+            <p className="text-sm text-muted">Completed here: {finished.map((p) => p.programName).join(", ")}.</p>
           )}
           <ProgramFields
             values={form.values}

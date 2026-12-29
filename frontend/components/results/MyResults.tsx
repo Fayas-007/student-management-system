@@ -20,7 +20,7 @@ export function MyResults() {
 
   return (
     <>
-      <PageHeader title="Results" description="Your published results, and your marks in exams and quizzes." />
+      <PageHeader title="Results" description="The final results of your subjects, and your marks in exams and quizzes." />
 
       {!data && error && (
         <Panel>
@@ -90,7 +90,7 @@ export function MyResults() {
           </div>
 
           <section>
-            <h2 className="mb-3 text-base font-semibold">Final results</h2>
+            <h2 className="mb-3 text-base font-semibold">Final results of your subjects</h2>
             <DataTable
               label="Final results"
               rows={data.results}

@@ -1,5 +1,6 @@
 import { read } from "./api";
-import type { ProgramCourse, Student, StudentProgram } from "./types";
+import { isCurrent } from "./courses";
+import type { MyCourse, ProgramCourse, Student, StudentProgram } from "./types";
 
 // The programs that a student follows now. A program is finished when its batch graduated.
 export const currentPrograms = (student: Student) => student.programs.filter((p) => !p.finished);
@@ -44,4 +45,14 @@ export function groupByProgram<T>(
   }
 
   return others.length ? [...groups, { curriculum: null, items: others }] : groups;
+}
+
+// The subjects of a program in three groups. A repeated subject is one subject, and the
+// running attempt counts. later: the student has not started them.
+export function programParts(curriculum: Curriculum | null, courses: MyCourse[]) {
+  const taken = new Set(courses.map((c) => c.offering.courseId));
+  const now = new Set(courses.filter(isCurrent).map((c) => c.offering.courseId)).size;
+  const later = (curriculum?.courses ?? []).filter((c) => !taken.has(c.courseId)).sort((a, b) => a.semester - b.semester);
+
+  return { past: taken.size - now, now, later, total: taken.size + later.length };
 }

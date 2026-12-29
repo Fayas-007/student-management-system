@@ -184,7 +184,7 @@ function StudiesCell({ student }: { student: Student }) {
   const now = currentPrograms(student);
 
   if (now.length === 0) {
-    return student.programs.length ? <span className="text-muted">Finished</span> : <Badge tone="warn">No program</Badge>;
+    return student.programs.length ? <span className="text-muted">Completed</span> : <Badge tone="warn">No program</Badge>;
   }
 
   return (

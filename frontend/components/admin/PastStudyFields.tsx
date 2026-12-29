@@ -84,7 +84,7 @@ export function PastStudyFields({
             <Field label="Institute" optional error={errors.institute}>
               <Input maxLength={150} value={p.institute} onChange={(e) => change(p.key, { institute: e.target.value })} />
             </Field>
-            <Field label="Finished in" optional error={errors.finishedYear}>
+            <Field label="Completed in" optional error={errors.finishedYear}>
               <Input inputMode="numeric" maxLength={4} placeholder="2022" className="w-24" value={p.finishedYear} onChange={(e) => change(p.key, { finishedYear: e.target.value })} />
             </Field>
           </div>

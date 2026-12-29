@@ -21,11 +21,14 @@ function greeting() {
 export function HomeHero({
   name,
   photo,
+  about,
   href,
   children,
 }: {
   name?: string;
   photo: PhotoName;
+  // One line under the name
+  about?: string | null;
   // The page where the user can do something about the text
   href?: string;
   children: ReactNode;
@@ -51,6 +54,7 @@ export function HomeHero({
           </>
         )}
       </h1>
+      {about && <p className="mt-3 text-base font-medium text-ink @2xl:text-lg">{about}</p>}
       <div className="mt-4 text-base text-muted @2xl:text-lg">
         {href ? (
           <Link href={href} className="group inline-flex items-center gap-2 font-medium text-ink transition-colors hover:text-accent max-md:min-h-10">

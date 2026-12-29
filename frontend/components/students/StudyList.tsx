@@ -32,7 +32,7 @@ export function StudyList({ student, links, className }: { student: Student; lin
               {p.programId && !p.batchId && p.title && ", no batch yet"}
             </>
           }
-          note={p.finished ? "Finished here" : "Now"}
+          note={p.finished ? "Completed" : "Now"}
         />
       ))}
       {past.map((p) => (
