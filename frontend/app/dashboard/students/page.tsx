@@ -24,25 +24,31 @@ import { read } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { batchLabel, fullName } from "@/lib/labels";
 import { countOf } from "@/lib/stats";
-import type { Batch, Student } from "@/lib/types";
+import { currentPrograms, programDetail } from "@/lib/studies";
+import type { Batch, Program, Student } from "@/lib/types";
 
 const loadBatches = () => read<Batch[]>("/api/batches");
+
+const loadPrograms = () => read<Program[]>("/api/programs");
 
 const loadNoBatch = () => countOf("/api/students", "noBatch=true");
 
 export default function StudentsPage() {
   const router = useRouter();
   const admin = useRole() === "ADMIN";
-  const [filters, setFilters] = useUrlFilters({ search: "", batch: "" });
+  const [filters, setFilters] = useUrlFilters({ search: "", program: "", batch: "" });
   const students = usePagedList<Student>("/api/students", {
     search: filters.search,
     filters: {
       batchId: filters.batch === "none" ? "" : filters.batch,
       noBatch: filters.batch === "none" ? "true" : "",
+      programId: filters.program === "none" ? "" : filters.program,
+      noProgram: filters.program === "none" ? "true" : "",
     },
     defaultSort: { key: "name" },
   });
   const batches = useLoad(loadBatches);
+  const programs = useLoad(loadPrograms);
   const noBatch = useLoad(loadNoBatch);
   const [selected, setSelected] = useState<Set<string | number>>(new Set());
   const mover = useSheet<number[]>();
@@ -53,8 +59,8 @@ export default function StudentsPage() {
       <PageHeader
         title="Students"
         count={students.total}
-        description={admin ? "Open a student to see the courses and grades. Choose several to move them to a batch together."
-            : "Open a student to see the contact details, and the grades in your courses."}
+        description={admin ? "What each student studies now. Open one to see the past studies, subjects and grades."
+            : "What each student studies now. Open one to see the past studies, and the grades in your subjects."}
         actions={admin && <ButtonLink href="/dashboard/people?role=STUDENT">Add or edit accounts</ButtonLink>}
       />
 
@@ -64,6 +70,15 @@ export default function StudentsPage() {
 
       <Toolbar>
         <SearchField label="Search name or email" value={filters.search} onChange={(search) => setFilters({ search })} />
+        <FilterChip
+          label="Program"
+          options={[
+            { value: "none", label: "No program" },
+            ...(programs.data ?? []).map((p) => ({ value: String(p.id), label: p.name })),
+          ]}
+          value={filters.program}
+          onChange={(program) => setFilters({ program })}
+        />
         <FilterChip
           label="Batch"
           options={[
@@ -92,9 +107,9 @@ export default function StudentsPage() {
           { key: "phone", header: "Phone", cell: (s) => s.phone || <span className="text-muted">Not set</span> },
           {
             key: "batch",
-            header: "Batch",
+            header: "Studies now",
             sort: true,
-            cell: (s) => (s.batchName ? <Badge tone="accent">{s.batchName}</Badge> : <Badge tone="warn">No batch</Badge>),
+            cell: (s) => <StudiesCell student={s} />,
           },
           { key: "createdAt", header: "Added", sort: true, number: true, cell: (s) => formatDate(s.createdAt) },
         ]}
@@ -115,7 +130,7 @@ export default function StudentsPage() {
         actions={(s) => [
           { label: "See details", icon: UserRound, onSelect: () => viewer.show(s.id) },
           {
-            label: "See courses",
+            label: "See subjects",
             icon: ClipboardList,
             onSelect: () => router.push(`/dashboard/enrollments?search=${encodeURIComponent(s.email)}`),
           },
@@ -123,7 +138,7 @@ export default function StudentsPage() {
         ]}
         empty={
           students.filtered ? (
-            <EmptyState title="No students match">Try another name, or clear the batch filter.</EmptyState>
+            <EmptyState title="No students match">Try another name, or clear the filters.</EmptyState>
           ) : (
             <EmptyState title="No students yet">
               {admin ? "Add them on the Users page." : "An administrator adds the students."}
@@ -161,5 +176,28 @@ export default function StudentsPage() {
         }}
       />
     </>
+  );
+}
+
+// One or two programs, each with its title and batch
+function StudiesCell({ student }: { student: Student }) {
+  const now = currentPrograms(student);
+
+  if (now.length === 0) {
+    return student.programs.length ? <span className="text-muted">Finished</span> : <Badge tone="warn">No program</Badge>;
+  }
+
+  return (
+    <span className="block space-y-1.5 py-1">
+      {now.map((p) => (
+        <span key={`${p.programId}-${p.batchId}`} className="block">
+          <span className="block">{p.programName ?? `Batch ${p.batchName}`}</span>
+          <span className="block text-ui text-muted">
+            {programDetail(p)}
+            {!p.batchId && <span className="text-warn">{p.title ? ", no batch yet" : "No batch yet"}</span>}
+          </span>
+        </span>
+      ))}
+    </span>
   );
 }

@@ -21,7 +21,7 @@ async function findOfferings(search: string): Promise<Found[]> {
     href: `/dashboard/offerings/${o.id}`,
     label: offeringLabel(o),
     detail: o.termName,
-    group: "Course offerings",
+    group: "Subject offerings",
     icon: Presentation,
   }));
 }
@@ -61,10 +61,10 @@ const finders: Record<Role, ((search: string) => Promise<Found[]>)[]> = {
   STUDENT: [
     async () =>
       (await api<MyCourse[]>("/api/offerings/mine")).map(({ offering: o }) => ({
-        href: `/dashboard/my-courses/${o.id}`,
+        href: `/dashboard/my-subjects/${o.id}`,
         label: offeringLabel(o),
         detail: o.termName,
-        group: "My courses",
+        group: "My subjects",
         icon: BookOpen,
       })),
   ],

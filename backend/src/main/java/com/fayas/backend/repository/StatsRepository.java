@@ -20,8 +20,15 @@ public interface StatsRepository extends Repository<User, Long> {
               (select count(*) from users where role = 'TEACHER') as "teachers",
               (select count(*) from users where role = 'ADMIN') as "admins",
               (select count(*) from students s left join users u on u.id = s.user_id
-                where s.batch_id is null and (u.id is null or u.approved))
+                where (u.id is null or u.approved) and not exists (
+                  select 1 from student_programs sp
+                  where sp.student_id = s.id and sp.batch_id is not null))
                 as "studentsWithoutBatch",
+              (select count(*) from students s left join users u on u.id = s.user_id
+                where (u.id is null or u.approved) and not exists (
+                  select 1 from student_programs sp
+                  where sp.student_id = s.id and sp.program_id is not null))
+                as "studentsWithoutProgram",
               (select count(*) from enrollments) as "enrollments",
               (select count(*) from departments) as "departments",
               (select count(*) from programs) as "programs",
@@ -39,6 +46,7 @@ public interface StatsRepository extends Repository<User, Long> {
         long getTeachers();
         long getAdmins();
         long getStudentsWithoutBatch();
+        long getStudentsWithoutProgram();
         long getEnrollments();
         long getDepartments();
         long getPrograms();

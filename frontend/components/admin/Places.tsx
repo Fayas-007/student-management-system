@@ -12,12 +12,12 @@ export function Places({ taken, places, courses }: { taken: number; places: numb
 
   return (
     <section
-      aria-label="Places in open courses"
+      aria-label="Places in open subjects"
       className="mb-6 flex animate-rise flex-wrap items-center gap-x-12 gap-y-5 rounded-panel border border-line bg-surface p-6 max-md:mb-4 max-md:p-4"
     >
       <p>
         <span className="block text-5xl leading-none font-bold tracking-tight tabular-nums">{Math.max(0, places - taken)}</span>
-        <span className="mt-2 block text-sm font-medium">free places in {count(courses, "open course")}</span>
+        <span className="mt-2 block text-sm font-medium">free places in {count(courses, "open subject")}</span>
         <span className="block text-ui text-muted">
           {taken} of {places} are taken
         </span>

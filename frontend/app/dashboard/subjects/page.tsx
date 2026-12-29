@@ -60,14 +60,14 @@ export default function CoursesPage() {
   return (
     <>
       <PageHeader
-        title="Courses"
+        title="Subjects"
         count={courses.total}
-        description="The subjects of the institute. A course runs when it is offered in a term."
+        description="Everything that the institute teaches. A subject runs when it is offered in a term."
         actions={
           admin && (
             <Button variant="primary" onClick={() => editor.show()}>
               <Plus aria-hidden className="size-4" />
-              Add course
+              Add subject
             </Button>
           )
         }
@@ -84,14 +84,14 @@ export default function CoursesPage() {
       </Toolbar>
 
       <DataTable
-        label="Courses"
+        label="Subjects"
         {...courses.table}
         rowKey={(c) => c.id}
         rowName={(c) => `${c.code} ${c.name}`}
         columns={[
           {
             key: "code",
-            header: "Course",
+            header: "Subject",
             sort: true,
             cell: (c) => (
               <CourseCell code={c.code} name={c.name} detail={c.description} />
@@ -129,10 +129,10 @@ export default function CoursesPage() {
         }
         empty={
           courses.filtered ? (
-            <EmptyState title="No courses match">Try another word, or clear the department filter.</EmptyState>
+            <EmptyState title="No subjects match">Try another word, or clear the department filter.</EmptyState>
           ) : (
-            <EmptyState title="No courses yet">
-              {admin ? "Add the first one, then offer it in a term." : "An administrator adds the courses."}
+            <EmptyState title="No subjects yet">
+              {admin ? "Add the first one, then offer it in a term." : "An administrator adds the subjects."}
             </EmptyState>
           )
         }
@@ -151,7 +151,7 @@ export default function CoursesPage() {
         open={deleter.open}
         onClose={deleter.close}
         title={`Delete ${deleter.item?.code} ${deleter.item?.name}?`}
-        confirmLabel="Delete course"
+        confirmLabel="Delete subject"
         onConfirm={async () => {
           await remove(`/api/courses/${deleter.item!.id}`);
           toast(`${deleter.item!.code} deleted`);
@@ -171,12 +171,12 @@ function EnrollmentWarning({ courseId }: { courseId: number }) {
     useCallback(() => read<number>(`/api/courses/${courseId}/enrollment-count`), [courseId])
   );
 
-  if (enrollments.error) return <>Any enrollments in this course are deleted too. </>;
+  if (enrollments.error) return <>Any enrollments in this subject are deleted too. </>;
   if (!enrollments.data) return null;
 
   return (
     <strong className="font-medium text-danger">
-      {count(enrollments.data, "enrollment")} in this course will be deleted too.{" "}
+      {count(enrollments.data, "enrollment")} in this subject will be deleted too.{" "}
     </strong>
   );
 }

@@ -62,9 +62,9 @@ export default function OfferingsPage() {
   return (
     <>
       <PageHeader
-        title="Course offerings"
+        title="Subject offerings"
         count={offerings.total}
-        description={admin ? "A course that runs in a term, with a teacher and its students." : "The courses that you teach."}
+        description={admin ? "A subject that runs in a term, with a teacher and its students." : "The subjects that you teach."}
         actions={
           admin && (
             <>
@@ -74,7 +74,7 @@ export default function OfferingsPage() {
               </Button>
               <Button variant="primary" disabled={!choices.data} onClick={() => editor.show()}>
                 <Plus aria-hidden className="size-4" />
-                Offer a course
+                Offer a subject
               </Button>
             </>
           )
@@ -83,12 +83,12 @@ export default function OfferingsPage() {
 
       {admin && Boolean(numbers?.noTeacher) && filters.teacher !== "none" && (
         <Notice action={<Button onClick={() => setFilters({ search: "", term: "", batch: "", teacher: "none", status: "OPEN" })}>Show</Button>}>
-          {count(numbers!.noTeacher, "open course has", "open courses have")} no teacher.
+          {count(numbers!.noTeacher, "open subject has", "open subjects have")} no teacher.
         </Notice>
       )}
 
       <Toolbar>
-        <SearchField label="Search course" value={filters.search} onChange={(search) => setFilters({ search })} />
+        <SearchField label="Search subject" value={filters.search} onChange={(search) => setFilters({ search })} />
         <FilterChip
           label="Term"
           options={terms.map((t) => ({ value: String(t.id), label: t.name }))}
@@ -124,14 +124,14 @@ export default function OfferingsPage() {
       </Toolbar>
 
       <DataTable
-        label="Course offerings"
+        label="Subject offerings"
         {...offerings.table}
         rowKey={(o) => o.id}
         rowName={(o) => `${offeringLabel(o)}, ${o.termName}`}
         columns={[
           {
             key: "course",
-            header: "Course",
+            header: "Subject",
             sort: true,
             cell: (o) => (
               <CourseCell
@@ -178,12 +178,12 @@ export default function OfferingsPage() {
         }
         empty={
           offerings.filtered ? (
-            <EmptyState title="No offerings match">Try another course, or clear a filter.</EmptyState>
+            <EmptyState title="No offerings match">Try another subject, or clear a filter.</EmptyState>
           ) : (
-            <EmptyState title="No course offerings yet">
+            <EmptyState title="No subject offerings yet">
               {admin
-                ? "Offer one course, or all the courses of a semester at once."
-                : "An administrator chooses the courses that you teach."}
+                ? "Offer one subject, or all the subjects of a semester at once."
+                : "An administrator chooses the subjects that you teach."}
             </EmptyState>
           )
         }

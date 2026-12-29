@@ -19,7 +19,7 @@ export function CourseCard({
 
   return (
     <CoverCard
-      href={`/dashboard/my-courses/${o.id}`}
+      href={`/dashboard/my-subjects/${o.id}`}
       code={o.courseCode}
       corner={o.termName}
       title={o.courseName}

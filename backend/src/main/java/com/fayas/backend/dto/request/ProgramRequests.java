@@ -22,7 +22,8 @@ public final class ProgramRequests {
             @NotBlank(message = "Enter a name")
             @Size(max = 150, message = "Name must be at most 150 characters")
             @Pattern(regexp = Rules.TITLE, message = "Name" + Rules.TITLE_MESSAGE) String name,
-            @Size(max = 30, message = "Level must be at most 30 characters") String level,
+            // The title, one of validation/Titles.
+            @NotBlank(message = "Choose a title") String level,
             @NotNull(message = "Enter the length in months")
             @Min(value = 1, message = "The length must be from 1 to 120 months")
             @Max(value = 120, message = "The length must be from 1 to 120 months") Integer durationMonths,
@@ -32,7 +33,7 @@ public final class ProgramRequests {
 
     // core: true = every student takes it, false = elective. Not sent = core.
     public record AddCourseRequest(
-            @NotNull(message = "Choose a course") Long courseId,
+            @NotNull(message = "Choose a subject") Long courseId,
             @NotNull(message = "Enter the semester")
             @Min(value = 1, message = "Semester must be from 1 to 20")
             @Max(value = 20, message = "Semester must be from 1 to 20") Integer semester,

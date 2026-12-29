@@ -205,7 +205,7 @@ public class OfferingService {
 
         if (curriculum.isEmpty()) {
             throw badRequest("The curriculum of " + batch.getProgram().getCode()
-                    + " has no courses in semester " + request.semester());
+                    + " has no subjects in semester " + request.semester());
         }
 
         List<OfferingResponse> created = new ArrayList<>();
@@ -244,7 +244,7 @@ public class OfferingService {
                 && finalResultRepository.existsByEnrollmentOfferingId(id)) {
 
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "The results of this offering are published, so its course and term cannot change.");
+                    "The results of this offering are published, so its subject and term cannot change.");
         }
 
         // Every enrollment also stores the course.
@@ -252,7 +252,7 @@ public class OfferingService {
                 && enrollmentRepository.countByOfferingId(id) > 0) {
 
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Students are enrolled in this offering, so its course cannot change. Create a new offering instead.");
+                    "Students are enrolled in this offering, so its subject cannot change. Create a new offering instead.");
         }
 
         // The same rule as for one enrollment: a course once per term.
@@ -260,7 +260,7 @@ public class OfferingService {
                 && enrollmentRepository.existsStudentAlreadyInTerm(id, request.termId())) {
 
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "A student of this offering is already enrolled in this course in that term.");
+                    "A student of this offering is already enrolled in this subject in that term.");
         }
 
         apply(offering, request);
@@ -296,7 +296,7 @@ public class OfferingService {
 
         if ("CLOSED".equals(offering.getStatus())) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "This course offering is closed");
+                    HttpStatus.CONFLICT, "This subject offering is closed");
         }
 
         Long batchId = request.batchId() != null
@@ -308,7 +308,7 @@ public class OfferingService {
         }
 
         if (offering.getBatch() != null && !offering.getBatch().getId().equals(batchId)) {
-            throw badRequest("This course is only for batch " + offering.getBatch().getName());
+            throw badRequest("This subject is only for batch " + offering.getBatch().getName());
         }
 
         batchRepository.findById(batchId)
@@ -352,7 +352,7 @@ public class OfferingService {
     private void apply(CourseOffering o, OfferingRequest r) {
 
         Course course = courseRepository.findById(r.courseId())
-                .orElseThrow(() -> badRequest("Course not found"));
+                .orElseThrow(() -> badRequest("Subject not found"));
 
         Term term = termRepository.findById(r.termId())
                 .orElseThrow(() -> badRequest("Term not found"));
@@ -404,7 +404,7 @@ public class OfferingService {
                 .findFirst()
                 .ifPresent(other -> {
                     throw new ResponseStatusException(HttpStatus.CONFLICT,
-                            "This course is already offered in that term for the same batch");
+                            "This subject is already offered in that term for the same batch");
                 });
 
         o.setCourse(course);

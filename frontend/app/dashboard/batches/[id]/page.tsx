@@ -112,7 +112,7 @@ export default function BatchPage() {
               onChange={setTab}
               tabs={[
                 { key: "students", label: "Students", count: students.length },
-                { key: "offerings", label: "Course offerings", count: offerings.length },
+                { key: "offerings", label: "Subject offerings", count: offerings.length },
               ]}
             >
               {tab === "students" ? (
@@ -145,7 +145,7 @@ export default function BatchPage() {
                     ]}
                     empty={
                       <EmptyState title="No students in this batch yet">
-                        Add them here. You can then enroll the whole batch in a course at once.
+                        Add them here. You can then enroll the whole batch in a subject at once.
                       </EmptyState>
                     }
                   />
@@ -159,14 +159,14 @@ export default function BatchPage() {
                     </Button>
                   </div>
                   <DataTable
-                    label="Course offerings"
+                    label="Subject offerings"
                     rows={offerings}
                     rowKey={(o) => o.id}
                     rowName={offeringLabel}
                     columns={[
                       {
                         key: "course",
-                        header: "Course",
+                        header: "Subject",
                         sort: (o) => o.courseName,
                         cell: (o) => (
                           <CourseCell code={o.courseCode} name={o.courseName} href={`/dashboard/offerings/${o.id}`} />
@@ -184,8 +184,8 @@ export default function BatchPage() {
                       },
                     ]}
                     empty={
-                      <EmptyState title="No courses are offered to this batch yet">
-                        Offer a semester to make all its courses at once, from the list in the program.
+                      <EmptyState title="No subjects are offered to this batch yet">
+                        Offer a semester to make all its subjects at once, from the list in the program.
                       </EmptyState>
                     }
                   />

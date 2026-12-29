@@ -10,6 +10,7 @@ import { CourseCell } from "@/components/ui/Cells";
 import { ShowMore, useShowMore } from "@/components/ui/ShowMore";
 import { ErrorState, Skeleton } from "@/components/ui/States";
 import { TextLink } from "@/components/ui/TextLink";
+import { StudyList } from "./StudyList";
 import { useLoad } from "@/hooks/useLoad";
 import { useRole } from "@/hooks/useRole";
 import { read } from "@/lib/api";
@@ -74,20 +75,17 @@ export function StudentSheet({
             </div>
           </div>
 
+          <section>
+            <h3 className="mb-3 text-sm font-semibold">Studies</h3>
+            <StudyList student={data.student} links={admin} className="rounded-panel border border-line p-4" />
+          </section>
+
           <dl className="divide-y divide-line rounded-panel border border-line text-sm">
             <Fact icon={Mail} label="Email">
               <TextLink href={`mailto:${data.student.email}`}>{data.student.email}</TextLink>
             </Fact>
             <Fact icon={Phone} label="Phone">
               {data.student.phone}
-            </Fact>
-            <Fact icon={Layers} label="Batch" missing="No batch">
-              {data.student.batchId &&
-                (admin ? (
-                  <TextLink href={`/dashboard/batches/${data.student.batchId}`}>{data.student.batchName}</TextLink>
-                ) : (
-                  data.student.batchName
-                ))}
             </Fact>
             <Fact icon={Cake} label="Date of birth">
               {data.student.dateOfBirth && formatDate(data.student.dateOfBirth)}
@@ -99,12 +97,12 @@ export function StudentSheet({
 
           <section>
             <h3 className="mb-2 text-sm font-semibold">
-              {admin ? "Courses" : "In your courses"}{" "}
+              {admin ? "Subjects" : "In your subjects"}{" "}
               <span className="font-normal text-muted">{data.courses.length}</span>
             </h3>
             {data.courses.length === 0 ? (
               <p className="rounded-panel border border-line px-4 py-6 text-sm text-muted">
-                Not enrolled in a course yet.
+                Not enrolled in a subject yet.
               </p>
             ) : (
               <ul className="divide-y divide-line rounded-panel border border-line text-sm">
@@ -132,19 +130,17 @@ export function StudentSheet({
 function Fact({
   icon: Icon,
   label,
-  missing = "Not set",
   children,
 }: {
   icon: LucideIcon;
   label: string;
-  missing?: string;
   children: ReactNode;
 }) {
   return (
     <div className="flex items-start gap-3 px-4 py-2.5">
       <Icon aria-hidden className="mt-0.5 size-4 shrink-0 text-accent" />
       <dt className="w-24 shrink-0 text-muted">{label}</dt>
-      <dd className="min-w-0 flex-1 break-words">{children || <span className="text-muted">{missing}</span>}</dd>
+      <dd className="min-w-0 flex-1 break-words">{children || <span className="text-muted">Not set</span>}</dd>
     </div>
   );
 }

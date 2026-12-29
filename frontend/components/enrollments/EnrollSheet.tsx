@@ -64,8 +64,8 @@ function EnrollForm({
     },
     (v) => ({
       studentId: required(v.studentId, "Choose a student."),
-      courseId: required(v.courseId, "Choose a course."),
-      offeringId: required(v.offeringId, "Choose when the course runs."),
+      courseId: required(v.courseId, "Choose a subject."),
+      offeringId: required(v.offeringId, "Choose when the subject runs."),
     })
   );
   const { values } = form;
@@ -83,8 +83,8 @@ function EnrollForm({
       return choices.offerings.find((o) => o.id === e.offeringId)?.termId === offering.termId;
     });
 
-    if (taken) return "already in this course this term";
-    if (student && offering.batchId !== null && offering.batchId !== student.batchId) return "other batch";
+    if (taken) return "already in this subject this term";
+    if (student && offering.batchId !== null && !student.programs.some((p) => p.batchId === offering.batchId)) return "other batch";
     if (offering.status === "CLOSED") return "closed";
     if (offering.capacity !== null && offering.enrolledCount >= offering.capacity) return "full";
   }
@@ -125,7 +125,7 @@ function EnrollForm({
                 options={choices.students.map((s) => ({
                   value: String(s.id),
                   label: fullName(s),
-                  detail: `${s.email}, ${s.batchName ? `batch ${s.batchName}` : "no batch"}`,
+                  detail: `${s.email}, ${s.programs.flatMap((p) => (p.batchName ? `batch ${p.batchName}` : [])).join(" and ") || "no batch"}`,
                 }))}
                 value={values.studentId}
                 onChange={(id) => form.set("studentId", id)}
@@ -137,7 +137,7 @@ function EnrollForm({
 
           {!offeringId && (
             <>
-              <Field label="Course" error={form.errors.courseId}>
+              <Field label="Subject" error={form.errors.courseId}>
                 <Combobox
                   options={[...courses].map(([id, label]) => ({ value: String(id), label }))}
                   value={values.courseId}
@@ -149,12 +149,12 @@ function EnrollForm({
                   }}
                   onBlur={() => form.visit("courseId")}
                   placeholder="Search code or name"
-                  emptyText="No such course is offered"
+                  emptyText="No such subject is offered"
                 />
               </Field>
               <Field label="Term, batch and teacher" error={form.errors.offeringId}>
                 <Select {...form.text("offeringId")} disabled={!values.courseId}>
-                  <option value="">{values.courseId ? "Choose one" : "Choose a course first"}</option>
+                  <option value="">{values.courseId ? "Choose one" : "Choose a subject first"}</option>
                   {offerings.map((o) => {
                     const why = blocked(o);
                     return (
@@ -168,15 +168,15 @@ function EnrollForm({
               </Field>
               {!enrollment && (
                 <p className="text-sm text-muted">
-                  A course that is not in the list has to be offered first, on{" "}
-                  <TextLink href="/dashboard/offerings">Course offerings</TextLink>.
+                  A subject that is not in the list has to be offered first, on{" "}
+                  <TextLink href="/dashboard/offerings">Subject offerings</TextLink>.
                 </p>
               )}
             </>
           )}
 
           {enrollment && (
-            <Field label="Grade" optional hint="A grade of the grade scale, like A or B+. Publishing the results of the course replaces it.">
+            <Field label="Grade" optional hint="A grade of the grade scale, like A or B+. Publishing the results of the subject replaces it.">
               <Input maxLength={5} {...form.text("grade")} className="w-24" />
             </Field>
           )}

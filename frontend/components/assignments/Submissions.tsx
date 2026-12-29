@@ -74,7 +74,7 @@ export function Submissions({
             cell: (r) => (
               <PersonCell
                 name={r.studentName}
-                detail={r.enrolled ? r.studentEmail : "Not in the course any more"}
+                detail={r.enrolled ? r.studentEmail : "Not in the subject any more"}
               />
             ),
           },
@@ -117,7 +117,7 @@ export function Submissions({
               ),
           },
         ]}
-        empty={<EmptyState icon={GraduationCap} tone="blue" title="No students in this course yet">Their work shows up here.</EmptyState>}
+        empty={<EmptyState icon={GraduationCap} tone="blue" title="No students in this subject yet">Their work shows up here.</EmptyState>}
       />
 
       {marker.item && (

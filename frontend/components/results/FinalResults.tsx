@@ -116,7 +116,7 @@ export function FinalResults({
               ),
           },
         ]}
-        empty={<EmptyState icon={GraduationCap} tone="blue" title="No students in this course yet">Their results show up here.</EmptyState>}
+        empty={<EmptyState icon={GraduationCap} tone="blue" title="No students in this subject yet">Their results show up here.</EmptyState>}
       />
 
       <ConfirmDialog

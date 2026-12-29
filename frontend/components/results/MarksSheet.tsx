@@ -123,7 +123,7 @@ export function MarksSheet({
       )}
       {!students.data && !students.error && <Skeleton className="h-64 w-full" />}
       {students.data?.length === 0 && (
-        <EmptyState icon={GraduationCap} tone="blue" title="No students in this course yet">Enroll them first. Then you can enter marks.</EmptyState>
+        <EmptyState icon={GraduationCap} tone="blue" title="No students in this subject yet">Enroll them first. Then you can enter marks.</EmptyState>
       )}
       {students.data && students.data.length > 0 && (
         <ul className="-my-3 divide-y divide-line">

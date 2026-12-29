@@ -38,6 +38,7 @@ public class UserService {
     private final StudentWorkGuard workGuard;
     private final NotificationService notificationService;
     private final EmailService emailService;
+    private final StudyService studyService;
 
     public UserService(
             UserRepository userRepository,
@@ -49,7 +50,8 @@ public class UserService {
             DepartmentRepository departmentRepository,
             StudentWorkGuard workGuard,
             NotificationService notificationService,
-            EmailService emailService) {
+            EmailService emailService,
+            StudyService studyService) {
 
         this.userRepository = userRepository;
         this.studentRepository = studentRepository;
@@ -61,6 +63,7 @@ public class UserService {
         this.workGuard = workGuard;
         this.notificationService = notificationService;
         this.emailService = emailService;
+        this.studyService = studyService;
     }
 
     // =========================
@@ -424,7 +427,15 @@ public class UserService {
             student.setAddress(request.getAddress().trim());
         }
 
-        studentRepository.save(student);
+        Student saved = studentRepository.save(student);
+
+        // Everybody who is a student follows a program.
+        if (request.getPrograms() != null) {
+            studyService.setPrograms(saved, request.getPrograms());
+        } else if (studyService.programsOf(List.of(saved.getId())).isEmpty()) {
+            studyService.setPrograms(saved, List.of());
+        }
+        savePastStudies(saved, request);
     }
 
     // =========================
@@ -456,7 +467,18 @@ public class UserService {
 
         student.setEmail(student.getUser().getEmail());
 
+        if (request.getPrograms() != null) {
+            studyService.setPrograms(student, request.getPrograms());
+        }
+        savePastStudies(student, request);
+
         studentRepository.save(student);
+    }
+
+    private void savePastStudies(Student student, UserRequest request) {
+        if (request.getPastStudies() != null) {
+            studyService.setPastStudies(student, request.getPastStudies());
+        }
     }
 
     // =========================

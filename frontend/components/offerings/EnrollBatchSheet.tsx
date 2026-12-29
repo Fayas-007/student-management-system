@@ -35,8 +35,8 @@ export function EnrollBatchSheet({
       body: JSON.stringify({ batchId: Number(form.values.batchId) }),
     });
 
-    const already = result.alreadyEnrolled ? ` ${result.alreadyEnrolled} took this course already.` : "";
-    const full = result.skippedFull ? ` ${result.skippedFull} did not fit: the course is full.` : "";
+    const already = result.alreadyEnrolled ? ` ${result.alreadyEnrolled} took this subject already.` : "";
+    const full = result.skippedFull ? ` ${result.skippedFull} did not fit: the subject is full.` : "";
     toast(`${count(result.enrolled, "student")} enrolled.${already}${full}`, result.skippedFull ? "warn" : undefined);
     onSaved();
   }
@@ -66,7 +66,7 @@ export function EnrollBatchSheet({
         </Select>
       </Field>
       <Alert tone="info">
-        Students who took this course before are left out. To let someone repeat it, enroll that student alone.
+        Students who took this subject before are left out. To let someone repeat it, enroll that student alone.
       </Alert>
     </FormSheet>
   );

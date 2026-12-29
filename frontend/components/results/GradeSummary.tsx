@@ -17,7 +17,7 @@ export function GradeSummary({ results }: { results: OfferingResults }) {
 
   return (
     <div className="mb-6">
-      <Panel title="How the course did">
+      <Panel title="How the subject did">
         <div className="grid gap-x-8 gap-y-5 p-4 @2xl:grid-cols-[14rem_minmax(0,1fr)]">
           <dl className="grid grid-cols-3 gap-3 @2xl:grid-cols-1">
             {[

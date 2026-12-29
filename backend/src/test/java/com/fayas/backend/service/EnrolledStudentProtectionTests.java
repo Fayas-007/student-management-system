@@ -43,14 +43,16 @@ class EnrolledStudentProtectionTests {
             mock(DepartmentRepository.class),
             mock(StudentWorkGuard.class),
             mock(NotificationService.class),
-            mock(EmailService.class));
+            mock(EmailService.class),
+            mock(StudyService.class));
 
     private final StudentService studentService = new StudentService(
             studentRepository,
             userRepository,
             enrollmentRepository,
             mock(BatchRepository.class),
-            mock(StudentWorkGuard.class));
+            mock(StudentWorkGuard.class),
+            mock(StudyService.class));
 
     private final User user = new User();
 

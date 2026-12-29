@@ -32,19 +32,19 @@ export default function CourseCatalogPage() {
       matches(`${c.code} ${c.name} ${c.description ?? ""}`, filters.search.trim())
   );
   // One group for each department, and one for courses without a department.
-  const groups = [...(data?.departments ?? []), { id: null, name: "Other courses", description: null }]
+  const groups = [...(data?.departments ?? []), { id: null, name: "Other subjects", description: null }]
     .map((d) => ({ ...d, courses: shown?.filter((c) => c.departmentId === d.id) ?? [] }))
     .filter((d) => d.courses.length > 0);
 
   return (
     <>
       <PageHeader
-        title="Course catalog"
+        title="Subject catalog"
         count={shown?.length}
-        description="Every course that the institute teaches. To join one, ask the office."
+        description="Every subject that the institute teaches. To join one, ask the office."
       />
       <Toolbar>
-        <SearchField label="Search courses" value={filters.search} onChange={(search) => setFilters({ search })} />
+        <SearchField label="Search subjects" value={filters.search} onChange={(search) => setFilters({ search })} />
         <FilterChip
           label="Department"
           options={(data?.departments ?? []).map((d) => ({ value: String(d.id), label: d.name }))}
@@ -62,9 +62,9 @@ export default function CourseCatalogPage() {
       {shown?.length === 0 && (
         <Panel>
           {data?.courses.length ? (
-            <EmptyState title="No courses match">Try another word, or clear the department filter.</EmptyState>
+            <EmptyState title="No subjects match">Try another word, or clear the department filter.</EmptyState>
           ) : (
-            <EmptyState title="No courses yet">The institute has not added its courses.</EmptyState>
+            <EmptyState title="No subjects yet">The institute has not added its subjects.</EmptyState>
           )}
         </Panel>
       )}

@@ -65,7 +65,7 @@ export function StudentAssignments() {
             },
             {
               key: "course",
-              header: "Course",
+              header: "Subject",
               sort: (a) => a.courseCode,
               cell: (a) => a.courseName,
             },
@@ -95,7 +95,7 @@ export function StudentAssignments() {
           ]}
           empty={
             tab === "todo" ? (
-              <EmptyState title="Nothing to hand in">New assignments of your courses show up here.</EmptyState>
+              <EmptyState title="Nothing to hand in">New assignments of your subjects show up here.</EmptyState>
             ) : (
               <EmptyState title="Nothing here yet">Work that you hand in moves here, with your marks.</EmptyState>
             )

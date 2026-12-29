@@ -49,7 +49,7 @@ export function TermList({
                   </h2>
                   <p className={cx("mt-1 text-sm", t.current ? "text-on-deep-muted" : "text-muted")}>
                     {formatDate(t.startDate)} to {formatDate(t.endDate)}
-                    {own && `, ${count(own.length, "course")}, ${count(sum(own, (o) => o.enrolledCount), "enrollment")}`}
+                    {own && `, ${count(own.length, "subject")}, ${count(sum(own, (o) => o.enrolledCount), "enrollment")}`}
                   </p>
                   {t.current && <CurrentTime term={t} />}
                 </div>

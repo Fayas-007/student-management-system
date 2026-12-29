@@ -21,7 +21,7 @@ import graduation from "@/public/photos/graduation.webp";
 const sections = [
   { id: "roles", label: "For whom" },
   { id: "features", label: "What it does" },
-  { id: "course", label: "How it works" },
+  { id: "subject", label: "How it works" },
   { id: "questions", label: "Questions" },
 ];
 
@@ -70,7 +70,7 @@ export default function Home() {
           <Highlights />
         </Section>
 
-        <Section id="course" title="How a course runs" text="From the plan of the institute to the mark of each student.">
+        <Section id="subject" title="How a subject runs" text="From the plan of the institute to the mark of each student.">
           <CourseSteps />
         </Section>
 

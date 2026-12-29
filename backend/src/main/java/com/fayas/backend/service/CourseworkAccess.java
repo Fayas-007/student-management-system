@@ -76,7 +76,7 @@ public class CourseworkAccess {
                 || !offering.getTeacher().getId().equals(teacherOf(user).getId())) {
 
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "You do not teach this course offering");
+                    HttpStatus.FORBIDDEN, "You do not teach this subject offering");
         }
     }
 
@@ -86,7 +86,7 @@ public class CourseworkAccess {
                 student.getId(), assignment.getOffering().getId())) {
 
             throw new ResponseStatusException(
-                    HttpStatus.FORBIDDEN, "You are not enrolled in this course offering");
+                    HttpStatus.FORBIDDEN, "You are not enrolled in this subject offering");
         }
 
         // Students must not learn that a draft exists.

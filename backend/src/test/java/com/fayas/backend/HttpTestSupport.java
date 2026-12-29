@@ -88,6 +88,17 @@ abstract class HttpTestSupport {
         return userRepository.save(u);
     }
 
+    // A program to choose for a new student.
+    protected long newProgram(String admin, String key) throws Exception {
+
+        long department = created(send(admin, "POST", "/api/departments",
+                "{\"name\":\"Studies " + key + "\"}"));
+
+        return created(send(admin, "POST", "/api/programs", """
+                {"departmentId":%d,"code":"S-%s","name":"HND in Computing","level":"HND","durationMonths":24}
+                """.formatted(department, key)));
+    }
+
     protected Long saveStudent(User user) {
         Student s = new Student();
         s.setUser(user);

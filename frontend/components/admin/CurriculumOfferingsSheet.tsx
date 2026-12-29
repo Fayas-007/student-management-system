@@ -52,7 +52,7 @@ export function CurriculumOfferingsSheet({
       open={open}
       onClose={onClose}
       title="Offer a semester"
-      description="Makes an offering for every course that the program has in that semester."
+      description="Makes an offering for every subject that the program has in that semester."
       submitLabel="Create offerings"
       check={form.check}
       save={async () => {

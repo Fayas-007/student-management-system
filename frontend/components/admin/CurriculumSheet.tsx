@@ -36,7 +36,7 @@ export function CurriculumSheet({
       core: item?.core === false ? "elective" : "core",
     },
     (v) => ({
-      courseId: required(v.courseId, "Choose a course."),
+      courseId: required(v.courseId, "Choose a subject."),
       semester: wholeNumber(v.semester, 1, 20),
     })
   );
@@ -47,9 +47,9 @@ export function CurriculumSheet({
     <FormSheet
       open={open}
       onClose={onClose}
-      title={item ? `Edit ${item.courseCode}` : "Add course"}
+      title={item ? `Edit ${item.courseCode}` : "Add subject"}
       description={program.name}
-      submitLabel={item ? "Save" : "Add course"}
+      submitLabel={item ? "Save" : "Add subject"}
       saved={`${item?.courseName ?? courses.find((c) => String(c.id) === form.values.courseId)?.name} was ${item ? "saved" : `added to ${program.name}`}`}
       check={form.check}
       changed={form.changed}
@@ -69,10 +69,10 @@ export function CurriculumSheet({
       }}
     >
       {!item && (
-        <Field label="Course" error={form.errors.courseId}>
+        <Field label="Subject" error={form.errors.courseId}>
           <Combobox
             placeholder="Search code or name"
-            emptyText="No course matches. Add it on the Courses page first."
+            emptyText="No subject matches. Add it on the Subjects page first."
             options={courses
               .filter((c) => !used.has(c.id))
               .map((c) => ({ value: String(c.id), label: c.name, detail: c.code }))}

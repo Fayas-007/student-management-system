@@ -8,7 +8,7 @@ import { cx } from "@/lib/cx";
 import { type AreaTone, tile } from "@/lib/tones";
 import lecture from "@/public/photos/lecture.webp";
 
-const title = "Courses, assignments and results for your institute";
+const title = "Subjects, assignments and results for your institute";
 
 // The top of the start page. The words of the title come up one after the other, and small
 // messages like the ones in the app float on the photo.

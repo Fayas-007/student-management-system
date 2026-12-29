@@ -18,9 +18,9 @@ import { loadAnnouncements } from "@/lib/notifications";
 import type { Batch, Offering } from "@/lib/types";
 
 const intro: Record<string, string> = {
-  ADMIN: "Post to everyone, to one course offering or to one batch.",
-  TEACHER: "Post to the course offerings you teach, or to their batches.",
-  STUDENT: "News for you, your courses and your batch.",
+  ADMIN: "Post to everyone, to one subject offering or to one batch.",
+  TEACHER: "Post to the subject offerings you teach, or to their batches.",
+  STUDENT: "News for you, your subjects and your batch.",
 };
 
 const grid = "grid grid-cols-1 gap-4 @4xl:grid-cols-2";
@@ -109,7 +109,7 @@ export default function AnnouncementsPage() {
           <Panel>
             <EmptyState title="No announcements yet">
               {role === "STUDENT"
-                ? "News for your courses and your batch shows up here."
+                ? "News for your subjects and your batch shows up here."
                 : "Post the first one. Everyone it is for gets a notification."}
             </EmptyState>
           </Panel>

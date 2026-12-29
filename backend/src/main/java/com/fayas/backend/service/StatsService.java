@@ -22,7 +22,7 @@ public class StatsService {
         return new StatsResponse(
                 s.getAccounts(), s.getWaitingAccounts(),
                 s.getStudents(), s.getApprovedStudents(),
-                s.getTeachers(), s.getAdmins(), s.getStudentsWithoutBatch(),
+                s.getTeachers(), s.getAdmins(), s.getStudentsWithoutBatch(), s.getStudentsWithoutProgram(),
                 s.getEnrollments(), s.getDepartments(), s.getPrograms(), s.getCourses(),
                 s.getOfferingsWithoutTeacher());
     }

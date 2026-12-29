@@ -48,7 +48,7 @@ function AboutPanel({ assignment: a, course }: { assignment: Assignment; course?
     <Panel title="Details">
       <Details
         items={[
-          ["Course", course ?? `${a.courseCode} ${a.courseName}`],
+          ["Subject", course ?? `${a.courseCode} ${a.courseName}`],
           ["Term", a.termName],
           [
             "Due",

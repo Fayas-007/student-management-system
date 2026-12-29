@@ -38,7 +38,7 @@ export default function AuthCard({
               height of the window, so the text stays below the lit tables. */}
           <div className="absolute inset-x-0 bottom-0 animate-rise px-[5cqw] pb-[4.2vh] text-white max-lg:hidden">
             <p className="text-[min(6.6cqw,6.6vh)] leading-[1.08] font-bold tracking-tight">
-              Your courses, deadlines
+              Your subjects, deadlines
               <br />
               and marks <span className="text-gold">in one place</span>
             </p>

@@ -49,7 +49,7 @@ function firstSteps(courses: number, students: number, assignments: Assignment[]
   const handedIn = sum(assignments, (a) => a.submissionCount ?? 0);
 
   return [
-    { title: "Get your first course", detail: "An administrator chooses the courses that you teach.", done: courses > 0 },
+    { title: "Get your first subject", detail: "An administrator chooses the subjects that you teach.", done: courses > 0 },
     { title: "Have students in it", detail: "An administrator enrolls them.", done: students > 0 },
     { title: "Create an assignment", detail: "With a due date, marks and files.", done: assignments.length > 0, href: "/dashboard/assignments" },
     {
@@ -80,7 +80,7 @@ export function TeacherHome() {
     <>
       <HomeHero photo="hall" name={teacher.data?.firstName} href={waiting ? "/dashboard/assignments" : undefined}>
         {waiting === undefined
-          ? "Your courses, and the work that waits for marks."
+          ? "Your subjects, and the work that waits for marks."
           : waiting > 0
             ? `${waiting === 1 ? "1 piece of work waits" : `${waiting} pieces of work wait`} for your marks.`
             : "Nothing waits for your marks."}
@@ -98,7 +98,7 @@ export function TeacherHome() {
                 value: work.data?.upcoming.filter((a) => isDueWithin(a, 7)).length,
                 href: "/dashboard/assignments?status=PUBLISHED",
               },
-              { label: "Open courses", value: offerings.data?.length, href: "/dashboard/offerings?status=OPEN" },
+              { label: "Open subjects", value: offerings.data?.length, href: "/dashboard/offerings?status=OPEN" },
               { label: "Your students", value: students.data, href: "/dashboard/enrollments" },
             ]}
           />
@@ -143,12 +143,12 @@ export function TeacherHome() {
             </HomePanel>
 
             <HomeSection
-              title="Your courses"
+              title="Your subjects"
               href="/dashboard/offerings"
               state={offerings}
               limit={4}
               rowKey={(o) => o.id}
-              empty={{ title: "No open course yet", text: "An administrator chooses the courses that you teach. They show up here." }}
+              empty={{ title: "No open subject yet", text: "An administrator chooses the subjects that you teach. They show up here." }}
             >
               {(o) => (
                 <CoverCard

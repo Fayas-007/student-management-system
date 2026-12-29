@@ -13,6 +13,7 @@ import { useLoad } from "@/hooks/useLoad";
 import { api, read } from "@/lib/api";
 import { errorMessage } from "@/lib/errors";
 import { count, fullName } from "@/lib/labels";
+import { currentPrograms } from "@/lib/studies";
 import type { Batch, Student } from "@/lib/types";
 
 const LIMIT = 100;
@@ -38,10 +39,24 @@ export function AddStudentsSheet({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
-  // Students without a batch first: they are the likely ones.
+  // What adding a student changes. Not possible with two other programs.
+  function change(s: Student) {
+    const now = currentPrograms(s);
+    const own = now.find((p) => p.programId !== null && p.programId === batch.programId);
+
+    if (own) return own.batchName ? `Moves from batch ${own.batchName}` : "Follows this program, without a batch";
+    if (now.length === 0) return "No program yet";
+    return now.length === 1 ? `Changes from ${now[0].programName ?? `batch ${now[0].batchName}`}` : undefined;
+  }
+
+  // Students of this program first, then the ones without a program.
+  const place = (s: Student) => {
+    const now = currentPrograms(s);
+    return now.some((p) => p.programId === batch.programId) ? 0 : now.length === 0 ? 1 : 2;
+  };
   const found = (students.data ?? [])
-    .filter((s) => s.batchId !== batch.id && matches(`${fullName(s)} ${s.email}`, search.trim()))
-    .sort((a, b) => Number(a.batchId !== null) - Number(b.batchId !== null) || fullName(a).localeCompare(fullName(b)));
+    .filter((s) => !s.programs.some((p) => p.batchId === batch.id) && change(s) && matches(`${fullName(s)} ${s.email}`, search.trim()))
+    .sort((a, b) => place(a) - place(b) || fullName(a).localeCompare(fullName(b)));
 
   function toggle(id: number, on: boolean) {
     const next = new Set(picked);
@@ -93,7 +108,7 @@ export function AddStudentsSheet({
       {!students.data && !students.error && <Skeleton className="h-40 w-full" />}
       {students.data && found.length === 0 && (
         <p className="text-sm text-muted">
-          {search ? "Nobody matches." : "Every student is already in this batch. Add new students on the Users page first."}
+          {search ? "Nobody matches." : "Nobody can be added. Add new students on the Users page first."}
         </p>
       )}
       <ul className="divide-y divide-line">
@@ -103,7 +118,7 @@ export function AddStudentsSheet({
               <span className="min-w-0">
                 <span className="block font-medium">{fullName(s)}</span>
                 <span className="block text-ui break-words text-muted">
-                  {s.batchName ? `Moves from batch ${s.batchName}` : s.email}
+                  {change(s)}
                 </span>
               </span>
             </Checkbox>

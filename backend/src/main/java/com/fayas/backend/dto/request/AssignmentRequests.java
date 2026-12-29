@@ -19,7 +19,7 @@ public final class AssignmentRequests {
     }
 
     public record AssignmentCreate(
-            @NotNull(message = "Choose a course") Long offeringId,
+            @NotNull(message = "Choose a subject") Long offeringId,
             @NotBlank(message = "Enter a title") @Size(max = 200, message = "Title must be at most 200 characters")
             @Pattern(regexp = Rules.TITLE, message = "Title" + Rules.TITLE_MESSAGE) String title,
             @Size(max = 10000, message = "Instructions must be at most 10000 characters") String description,

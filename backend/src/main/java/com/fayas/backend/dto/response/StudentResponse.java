@@ -2,6 +2,10 @@ package com.fayas.backend.dto.response;
 
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.List;
+
+import com.fayas.backend.dto.response.StudyResponses.PastStudyResponse;
+import com.fayas.backend.dto.response.StudyResponses.StudentProgramResponse;
 
 public class StudentResponse {
 
@@ -15,6 +19,11 @@ public class StudentResponse {
     private OffsetDateTime createdAt;
     private Long batchId;
     private String batchName;
+
+    // What the student studies: the first program comes first.
+    private List<StudentProgramResponse> programs;
+    // Only with one student, not in lists.
+    private List<PastStudyResponse> pastStudies;
 
     public Long getId() {
         return id;
@@ -94,6 +103,22 @@ public class StudentResponse {
 
     public void setBatchName(String batchName) {
         this.batchName = batchName;
+    }
+
+    public List<StudentProgramResponse> getPrograms() {
+        return programs;
+    }
+
+    public void setPrograms(List<StudentProgramResponse> programs) {
+        this.programs = programs;
+    }
+
+    public List<PastStudyResponse> getPastStudies() {
+        return pastStudies;
+    }
+
+    public void setPastStudies(List<PastStudyResponse> pastStudies) {
+        this.pastStudies = pastStudies;
     }
 
 }

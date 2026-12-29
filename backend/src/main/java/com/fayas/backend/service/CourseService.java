@@ -80,7 +80,7 @@ public class CourseService {
 
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course not found"));
+                        HttpStatus.NOT_FOUND, "Subject not found"));
 
         return toResponse(course);
     }
@@ -89,7 +89,7 @@ public class CourseService {
 
         if (!courseRepository.existsById(courseId)) {
             throw new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "Course not found");
+                    HttpStatus.NOT_FOUND, "Subject not found");
         }
 
         return enrollmentRepository.countByCourseId(courseId);
@@ -101,7 +101,7 @@ public class CourseService {
 
         if (courseRepository.findByCode(code).isPresent()) {
             throw new ResponseStatusException(
-                    HttpStatus.CONFLICT, "Course code already exists");
+                    HttpStatus.CONFLICT, "Subject code already exists");
         }
 
         Department department = departmentRepository
@@ -127,7 +127,7 @@ public class CourseService {
 
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course not found"));
+                        HttpStatus.NOT_FOUND, "Subject not found"));
 
         String code = request.code().trim().toUpperCase();
 
@@ -135,7 +135,7 @@ public class CourseService {
 
             if (courseRepository.findByCode(code).isPresent()) {
                 throw new ResponseStatusException(
-                        HttpStatus.CONFLICT, "Course code already exists");
+                        HttpStatus.CONFLICT, "Subject code already exists");
             }
 
             course.setCode(code);
@@ -162,29 +162,29 @@ public class CourseService {
 
         Course course = courseRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course not found"));
+                        HttpStatus.NOT_FOUND, "Subject not found"));
 
         // Deleting the offerings would also delete the students' work.
         if (submissionRepository.existsByAssignmentOfferingCourseId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Students have submitted work in this course, so it cannot be deleted.");
+                    "Students have submitted work in this subject, so it cannot be deleted.");
         }
 
         if (programCourseRepository.existsByCourseId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "This course is in the curriculum of a program. Remove it there first.");
+                    "This subject is in the curriculum of a program. Remove it there first.");
         }
 
         if (assessmentMarkRepository.existsByAssessmentOfferingCourseId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Students have exam marks in this course, so it cannot be deleted.");
+                    "Students have exam marks in this subject, so it cannot be deleted.");
         }
 
         // Deleting the enrollments would also delete these grades.
         if (enrollmentRepository.existsGradeInCourse(id)
                 || finalResultRepository.existsByEnrollmentOfferingCourseId(id)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Students have grades in this course, so it cannot be deleted.");
+                    "Students have grades in this subject, so it cannot be deleted.");
         }
 
         // Delete all enrollments belonging to this course first

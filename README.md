@@ -5,7 +5,7 @@
 
 # NEXORA – Student Management System
 
-NEXORA is a full-stack Student Management System developed as part of an onboarding project. It provides one place for an institute to manage people, programs and courses, and for teachers and students to work with assignments, exams and results.
+NEXORA is a full-stack Student Management System developed as part of an onboarding project. It provides one place for an institute to manage people, programs and subjects, and for teachers and students to work with assignments, exams and results.
 
 The application follows a frontend-backend architecture, with a Next.js frontend communicating with a Spring Boot REST API and a PostgreSQL database hosted on Supabase.
 
@@ -15,11 +15,12 @@ The application follows a frontend-backend architecture, with a Next.js frontend
 - **User Management:** Manage users and assign roles according to system permissions.
 - **Student Management:** Manage student profiles and access student information.
 - **Department Management:** Create, view, update, and manage academic departments.
-- **Course Management:** Manage courses and their associated departments.
-- **Programs and Curriculum:** Define programs with a duration, and the courses of each semester.
+- **Subject Management:** Manage subjects and their associated departments.
+- **Programs and Curriculum:** Define programs with a title (from a certificate to a doctorate) and a duration, and the subjects of each semester.
 - **Batches and Terms:** Group students into batches and organize teaching by term.
-- **Course Offerings:** Offer a course in a term, with an optional teacher, batch and capacity, one by one or for a whole semester from the curriculum.
-- **Enrollment Management:** Enroll one student or a whole batch in a course offering. A student can retake a course in another term.
+- **Studies of a Student:** Each student follows one program, or two at the same time, and can have past studies at other institutes.
+- **Subject Offerings:** Offer a subject in a term, with an optional teacher, batch and capacity, one by one or for a whole semester from the curriculum.
+- **Enrollment Management:** Enroll one student or a whole batch in a subject offering. A student can retake a subject in another term.
 - **Assignments and Files:** Teachers write drafts, attach files and publish. Students hand in text and files, and can hand in late only if the teacher allows it.
 - **Marking:** Teachers see who has handed in, download the files, and give marks and feedback.
 - **Exams, Results and GPA:** Enter exam and quiz marks, publish weighted final results, and let students see their grades and GPA.
@@ -80,9 +81,9 @@ PostgreSQL Database
 
 | Role | Access |
 |---|---|
-| ADMIN | Manage users, students, teachers, departments, courses, programs, terms, batches, offerings and enrollments. Can also do everything a teacher can, for every offering. |
-| TEACHER | For the offerings they teach: create and mark assignments, enter exam marks, publish results, post announcements and see enrollments. Can view students and courses. |
-| STUDENT | See their own courses, assignments, marks, published results, GPA, announcements and notifications. Hand in work. View the course catalog and their profile. |
+| ADMIN | Manage users, students, teachers, departments, subjects, programs, terms, batches, offerings and enrollments. Can also do everything a teacher can, for every offering. |
+| TEACHER | For the offerings they teach: create and mark assignments, enter exam marks, publish results, post announcements and see enrollments. Can view students and subjects. |
+| STUDENT | See their own subjects, assignments, marks, published results, GPA, announcements and notifications. Hand in work. View the subject catalog and their profile. |
 
 ## API Modules
 
@@ -94,8 +95,8 @@ The backend exposes REST API endpoints organized into the following modules:
 | User Management | `/api/users` |
 | Student Management | `/api/students` |
 | Department Management | `/api/departments` |
-| Course Management | `/api/courses` |
-| Course Offerings | `/api/offerings` |
+| Subject Management (a subject is called `course` in the code) | `/api/courses` |
+| Subject Offerings | `/api/offerings` |
 | Programs and Curriculum | `/api/programs` |
 | Assignments | `/api/assignments` |
 | Submissions and Marking | `/api/submissions` |
@@ -264,7 +265,7 @@ The backend runs at `http://localhost:8080`.
 
 > **Warning: starting the backend changes the database in `DB_URL`.**
 >
-> - **Tables:** Flyway runs every migration that the database does not have yet. An empty database gets all the tables. A database from before this version gets V8 (allows retakes), V9 (programs and curriculum), V10 (credits on published results) and V11 (approval of new accounts, all existing accounts are approved). Export your data first: the free Supabase plan has no backups. In the Table Editor, export at least `users`, `students`, `courses`, `enrollments` and `departments` as CSV.
+> - **Tables:** Flyway runs every migration that the database does not have yet. An empty database gets all the tables. A database from before this version gets V8 (allows retakes), V9 (programs and curriculum), V10 (credits on published results), V11 (approval of new accounts, all existing accounts are approved) and V12 (the programs of a student and past studies: two new tables, and students in a batch get the program of that batch). Export your data first: the free Supabase plan has no backups. In the Table Editor, export at least `users`, `students`, `courses`, `enrollments` and `departments` as CSV.
 > - **Notifications:** 2 minutes after each start, and every day at 7:00 (Asia/Colombo), the backend creates "due soon" notifications. Every student who has not handed in work that is due in the next 48 hours gets one for that work. Real students will see them. No email is sent.
 >
 > This also happens with Docker Compose. To try things out, use a separate test database.
@@ -300,15 +301,15 @@ There is no sign-up page, and a new database has no admin. To create the first o
 
 After that, the admin adds all other users on the Users page, each with a first password.
 
-### 7. Set Up Course Offerings
+### 7. Set Up Subject Offerings
 
-Students enroll in a course offering, not directly in a course. An offering is one course taught in one term. It can also have a teacher, a batch and a capacity. As an admin, create things in this order:
+Students enroll in a subject offering, not directly in a subject. An offering is one subject taught in one term. It can also have a teacher, a batch and a capacity. As an admin, create things in this order:
 
 1. Departments
-2. Courses
+2. Subjects
 3. Programs with their curriculum, then batches, if you use them. Every batch belongs to a program.
 4. Terms
-5. Teachers, as users with the TEACHER role on the Users page
+5. Teachers and students on the Users page. Every new student gets a program, and a batch if there is one.
 6. Offerings, one by one or for a whole semester of a batch from the curriculum
 7. Enrollments, for one student or for a whole batch
 

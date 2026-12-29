@@ -129,7 +129,7 @@ class StudentWorkProtectionIntegrationTests extends HttpTestSupport {
 
         long other = createCourse("B");
 
-        refused(updateOffering(offeringId, other, termId), "course cannot change");
+        refused(updateOffering(offeringId, other, termId), "subject cannot change");
         assertStatus(updateOffering(offeringId, courseId, termId), 200);
 
         assertStatus(send(admin, "DELETE", "/api/enrollments/" + enrollmentId, null), 200);
@@ -145,7 +145,7 @@ class StudentWorkProtectionIntegrationTests extends HttpTestSupport {
 
         // Another batch, because the same course, term and batch is refused anyway.
         long programId = created(send(admin, "POST", "/api/programs", """
-                {"departmentId":%d,"code":"P%s","name":"Program","durationMonths":12}
+                {"departmentId":%d,"code":"P%s","name":"Program","level":"HND","durationMonths":12}
                 """.formatted(departmentId, key)));
         long batchId = created(send(admin, "POST", "/api/batches",
                 "{\"programId\":" + programId + ",\"name\":\"B\"}"));

@@ -203,7 +203,7 @@ public class AssessmentService {
 
         CourseOffering offering = offeringRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course offering not found"));
+                        HttpStatus.NOT_FOUND, "Subject offering not found"));
 
         access.checkManages(offering, access.currentUser(authentication));
         return offering;

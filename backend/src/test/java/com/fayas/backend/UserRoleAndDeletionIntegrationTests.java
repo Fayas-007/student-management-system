@@ -273,7 +273,7 @@ class UserRoleAndDeletionIntegrationTests {
 
         Course course = new Course();
         course.setCode("C-" + key);
-        course.setName("Course " + key);
+        course.setName("Subject " + key);
         course.setCredits(3);
         course.setDepartment(department);
         course = courseRepository.save(course);

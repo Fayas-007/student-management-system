@@ -45,14 +45,18 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
 
     @PlainRead
     @Query("""
-            select s.batch.id as id, count(s) as total from Student s
-            where s.batch.id in :batchIds group by s.batch.id
+            select sp.batch.id as id, count(sp) as total from StudentProgram sp
+            where sp.batch.id in :batchIds group by sp.batch.id
             """)
     List<IdCount> countByBatches(@Param("batchIds") Collection<Long> batchIds);
 
     @PlainRead
     @EntityGraph(attributePaths = {"batch"})
-    List<Student> findByBatchId(Long batchId);
+    @Query("""
+            select s from Student s
+            where s.id in (select sp.student.id from StudentProgram sp where sp.batch.id = :batchId)
+            """)
+    List<Student> findByBatchId(@Param("batchId") Long batchId);
 
     @PlainRead
     @EntityGraph(attributePaths = {"batch"})
@@ -61,9 +65,14 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
             left join s.batch b
             left join s.user u
             where (u.id is null or u.approved = true)
-              and (:batchId is null or b.id = :batchId)
-              and (:programId is null or b.program.id = :programId)
-              and (:noBatch = false or b.id is null)
+              and (:batchId is null or s.id in (
+                select sp.student.id from StudentProgram sp where sp.batch.id = :batchId))
+              and (:programId is null or s.id in (
+                select sp.student.id from StudentProgram sp where sp.program.id = :programId))
+              and (:noBatch = false or s.id not in (
+                select sp.student.id from StudentProgram sp where sp.batch.id is not null))
+              and (:noProgram = false or s.id not in (
+                select sp.student.id from StudentProgram sp where sp.program.id is not null))
               and (lower(concat(s.firstName, ' ', s.lastName)) like :pattern escape '!'
                 or lower(s.email) like :pattern escape '!'
                 or s.phone like :pattern escape '!')
@@ -73,5 +82,6 @@ public interface StudentRepository extends JpaRepository<Student, Long> {
             @Param("batchId") Long batchId,
             @Param("programId") Long programId,
             @Param("noBatch") boolean noBatch,
+            @Param("noProgram") boolean noProgram,
             Pageable pageable);
 }

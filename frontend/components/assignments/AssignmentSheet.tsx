@@ -54,7 +54,7 @@ export function AssignmentSheet({
       status: assignment?.status ?? ("DRAFT" as Assignment["status"]),
     },
     (v) => ({
-      offeringId: required(v.offeringId, "Choose a course."),
+      offeringId: required(v.offeringId, "Choose a subject."),
       title: titleProblem(v.title, "Enter a title."),
       day: due && v.day === due.day && v.clock === due.clock ? undefined : dueProblem(v.day, v.clock, !assignment),
       clock: required(v.clock, "Enter a time."),
@@ -85,14 +85,14 @@ export function AssignmentSheet({
       }}
     >
       {!assignment && !offeringId && (
-        <Field label="Course" error={form.errors.offeringId}>
+        <Field label="Subject" error={form.errors.offeringId}>
           <Combobox
             options={offerings.map((o) => ({ value: String(o.id), label: offeringLabel(o), detail: offeringDetail(o) }))}
             value={form.values.offeringId}
             onChange={(id) => form.set("offeringId", id)}
             onBlur={() => form.visit("offeringId")}
             placeholder="Search code or name"
-            emptyText="No such course is offered"
+            emptyText="No such subject is offered"
           />
         </Field>
       )}

@@ -62,14 +62,14 @@ export function MyResults() {
                     {data.gpa === null
                       ? "Your GPA appears when your first result is published."
                       : `From ${count(data.results.length, "result")} and ${count(data.gpaCredits, "credit")}.`}
-                    {data.results.some((r) => !r.countsInGpa) && " A repeated course counts once, with your best result."}
+                    {data.results.some((r) => !r.countsInGpa) && " A repeated subject counts once, with your best result."}
                   </p>
                 </div>
               </div>
             </Depth>
-            <Panel title="Your courses compared">
+            <Panel title="Your subjects compared">
               {data.results.length === 0 ? (
-                <p className="p-5 text-sm text-muted">Each course gets a bar here when its result is published.</p>
+                <p className="p-5 text-sm text-muted">Each subject gets a bar here when its result is published.</p>
               ) : (
                 <ul className="space-y-2 p-4 text-ui">
                   {data.results.map((r) => (
@@ -99,7 +99,7 @@ export function MyResults() {
               columns={[
                 {
                   key: "course",
-                  header: "Course",
+                  header: "Subject",
                   sort: (r) => r.courseCode,
                   cell: (r) => (
                     <CourseCell
@@ -122,7 +122,7 @@ export function MyResults() {
               ]}
               empty={
                 <EmptyState title="No results yet">
-                  You get a notification when a teacher publishes the results of a course.
+                  You get a notification when a teacher publishes the results of a subject.
                 </EmptyState>
               }
             />
@@ -146,7 +146,7 @@ export function MyResults() {
                       <CourseCell code={e.courseCode} name={e.title} detail={examKinds[e.kind]} />
                     ),
                   },
-                  { key: "course", header: "Course", sort: (e) => e.courseCode, cell: (e) => e.courseName },
+                  { key: "course", header: "Subject", sort: (e) => e.courseCode, cell: (e) => e.courseName },
                   {
                     key: "date",
                     header: "Date",

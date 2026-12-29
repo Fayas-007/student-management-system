@@ -7,8 +7,33 @@ export type Student = {
   dateOfBirth: string | null;
   address: string | null;
   createdAt: string;
+  // The batch of the first program
   batchId: number | null;
   batchName: string | null;
+  programs: StudentProgram[];
+  // Only when one student is loaded, not in lists
+  pastStudies: PastStudy[] | null;
+};
+
+// A program that a student follows. finished: its batch has graduated.
+export type StudentProgram = {
+  // null: a batch from before programs existed
+  programId: number | null;
+  programCode: string | null;
+  programName: string | null;
+  title: string | null;
+  batchId: number | null;
+  batchName: string | null;
+  finished: boolean;
+};
+
+// A degree, diploma or exam from before, at any institute
+export type PastStudy = {
+  id: number;
+  title: string;
+  name: string;
+  institute: string | null;
+  finishedYear: number | null;
 };
 
 export type Course = {
@@ -71,6 +96,7 @@ export type Program = {
   departmentName: string;
   code: string;
   name: string;
+  // The title, such as "HND". See lib/titles.ts.
   level: string | null;
   durationMonths: number;
   description: string | null;
@@ -187,6 +213,7 @@ export type InstituteStats = {
   teachers: number;
   admins: number;
   studentsWithoutBatch: number;
+  studentsWithoutProgram: number;
   enrollments: number;
   departments: number;
   programs: number;

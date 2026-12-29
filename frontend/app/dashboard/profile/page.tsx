@@ -4,6 +4,7 @@ import { KeyRound } from "lucide-react";
 import Link from "next/link";
 import { useCallback } from "react";
 import { ChangePasswordSheet } from "@/components/shell/ChangePasswordSheet";
+import { StudyList } from "@/components/students/StudyList";
 import { Avatar } from "@/components/ui/Avatar";
 import { Button } from "@/components/ui/Button";
 import { DetailPage } from "@/components/ui/DetailPage";
@@ -19,6 +20,7 @@ import { read } from "@/lib/api";
 import { formatDate } from "@/lib/format";
 import { fullName, roleLabels } from "@/lib/labels";
 import { subjectPhoto } from "@/lib/photos";
+import { currentPrograms } from "@/lib/studies";
 import type { MyCourse, MyResults, Offering, Student, Teacher } from "@/lib/types";
 
 type Profile = {
@@ -29,6 +31,8 @@ type Profile = {
   facts: [string, string | null][];
   numbers: [string, string | number][];
   courses: Offering[];
+  // Only a student has studies
+  student?: Student;
 };
 
 const newestFirst = (a: Offering, b: Offering) => (b.startDate ?? "").localeCompare(a.startDate ?? "");
@@ -52,8 +56,8 @@ async function loadProfile(teacher: boolean): Promise<Profile> {
         ["Job title", t.jobTitle],
       ],
       numbers: [
-        ["Open courses", open.length],
-        ["Courses in all", offerings.length],
+        ["Open subjects", open.length],
+        ["Subjects in all", offerings.length],
       ],
       courses: offerings.toSorted(newestFirst),
     };
@@ -68,21 +72,21 @@ async function loadProfile(teacher: boolean): Promise<Profile> {
   return {
     name: fullName(s),
     email: s.email,
-    about: s.batchName ? `Batch ${s.batchName}` : "",
+    about: currentPrograms(s).flatMap((p) => p.programName ?? []).join(" and "),
     facts: [
       ["Email", s.email],
       ["Phone", s.phone],
       ["Date of birth", s.dateOfBirth && formatDate(s.dateOfBirth)],
       ["Address", s.address],
-      ["Batch", s.batchName],
       ["Joined", formatDate(s.createdAt)],
     ],
     numbers: [
       ["GPA", results.gpa === null ? "Not yet" : results.gpa.toFixed(2)],
-      ["Courses", mine.length],
+      ["Subjects", mine.length],
       ["Credits with a grade", results.gpaCredits],
     ],
     courses: mine.map((c) => c.offering).sort(newestFirst),
+    student: s,
   };
 }
 
@@ -115,6 +119,11 @@ export default function ProfilePage() {
 
           <div className="grid items-start gap-6 @4xl:grid-cols-[minmax(0,1fr)_20rem]">
             <div className="min-w-0 space-y-6">
+              {p.student && (
+                <Panel title="My studies">
+                  <StudyList student={p.student} className="p-5 max-md:p-4" />
+                </Panel>
+              )}
               <Panel title="About me">
                 <dl className="grid gap-x-8 gap-y-5 p-5 text-sm max-md:p-4 @xl:grid-cols-2">
                   {p.facts.map(([label, value]) => (
@@ -162,14 +171,14 @@ export default function ProfilePage() {
 }
 
 function Courses({ courses, teacher }: { courses: Offering[]; teacher: boolean }) {
-  const list = teacher ? "/dashboard/offerings" : "/dashboard/my-courses";
+  const list = teacher ? "/dashboard/offerings" : "/dashboard/my-subjects";
   const { visible, more } = useShowMore(courses);
 
   return (
-    <Panel title={teacher ? "Courses I teach" : "My courses"} action={<MoreLink href={list}>See all</MoreLink>}>
+    <Panel title={teacher ? "Subjects I teach" : "My subjects"} action={<MoreLink href={list}>See all</MoreLink>}>
       {courses.length === 0 && (
         <p className="p-5 text-sm text-muted">
-          {teacher ? "An administrator chooses the courses that you teach." : "You are not in a course yet."}
+          {teacher ? "An administrator chooses the subjects that you teach." : "You are not in a subject yet."}
         </p>
       )}
       <ul className="divide-y divide-line">

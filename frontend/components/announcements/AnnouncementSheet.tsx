@@ -76,7 +76,7 @@ export function AnnouncementSheet({
             <option value="">Choose</option>
             {audiences.everyone && <option value="everyone">Everyone</option>}
             {audiences.offerings.length > 0 && (
-              <optgroup label="Course offerings">
+              <optgroup label="Subject offerings">
                 {audiences.offerings.map((o) => (
                   <option key={o.id} value={`offering:${o.id}`}>
                     {o.courseCode} {o.courseName} ({o.termName}

@@ -48,21 +48,21 @@ export const navigation: { label?: string; items: NavItem[] }[] = [
   {
     label: "Teaching",
     items: [
-      { href: "/dashboard/offerings", label: "Course offerings", icon: Presentation, tone: "teal", photo: "hall", roles: ["TEACHER"], keywords: "classes" },
+      { href: "/dashboard/offerings", label: "Subject offerings", icon: Presentation, tone: "teal", photo: "hall", roles: ["TEACHER"], keywords: "classes" },
       { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", photo: "writing", roles: ["TEACHER"], keywords: "submissions marking" },
       { href: "/dashboard/results", label: "Exams and results", icon: Award, tone: "violet", photo: "cap", roles: ["TEACHER"], keywords: "quizzes marks grades publish" },
       { href: "/dashboard/students", label: "Students", icon: GraduationCap, tone: "blue", photo: "teamwork", roles: ["TEACHER"] },
       { href: "/dashboard/enrollments", label: "Enrollments", icon: ClipboardList, tone: "blue", photo: "meeting", roles: ["TEACHER"] },
-      { href: "/dashboard/courses", label: "Courses", icon: BookOpen, tone: "teal", photo: "books", roles: ["TEACHER"], keywords: "subjects" },
+      { href: "/dashboard/subjects", label: "Subjects", icon: BookOpen, tone: "teal", photo: "books", roles: ["TEACHER"], keywords: "courses modules" },
     ],
   },
   {
     label: "Learning",
     items: [
-      { href: "/dashboard/my-courses", label: "My courses", icon: BookOpen, tone: "teal", photo: "books", roles: ["STUDENT"], tab: "Courses" },
+      { href: "/dashboard/my-subjects", label: "My subjects", icon: BookOpen, tone: "teal", photo: "books", roles: ["STUDENT"], tab: "Subjects" },
       { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", photo: "writing", roles: ["STUDENT"], tab: "Assignments", keywords: "submissions homework" },
       { href: "/dashboard/results", label: "Results", icon: Award, tone: "violet", photo: "cap", roles: ["STUDENT"], tab: "Results", keywords: "grades gpa exams marks" },
-      { href: "/dashboard/course-catalog", label: "Course catalog", icon: Library, tone: "teal", photo: "shelves", roles: ["STUDENT"], keywords: "subjects" },
+      { href: "/dashboard/subject-catalog", label: "Subject catalog", icon: Library, tone: "teal", photo: "shelves", roles: ["STUDENT"], keywords: "courses modules" },
     ],
   },
   {
@@ -74,10 +74,10 @@ export const navigation: { label?: string; items: NavItem[] }[] = [
     ],
   },
   {
-    label: "Courses",
+    label: "Subjects",
     items: [
-      { href: "/dashboard/courses", label: "Courses", icon: BookOpen, tone: "teal", photo: "books", roles: ["ADMIN"], keywords: "subjects" },
-      { href: "/dashboard/offerings", label: "Course offerings", icon: Presentation, tone: "teal", photo: "hall", roles: ["ADMIN"], keywords: "classes" },
+      { href: "/dashboard/subjects", label: "Subjects", icon: BookOpen, tone: "teal", photo: "books", roles: ["ADMIN"], keywords: "courses modules" },
+      { href: "/dashboard/offerings", label: "Subject offerings", icon: Presentation, tone: "teal", photo: "hall", roles: ["ADMIN"], keywords: "classes" },
       { href: "/dashboard/assignments", label: "Assignments", icon: FileText, tone: "orange", photo: "writing", roles: ["ADMIN"], keywords: "submissions" },
       { href: "/dashboard/results", label: "Exams and results", icon: Award, tone: "violet", photo: "cap", roles: ["ADMIN"], keywords: "quizzes marks grades publish" },
     ],
@@ -86,7 +86,7 @@ export const navigation: { label?: string; items: NavItem[] }[] = [
     label: "Institute",
     items: [
       { href: "/dashboard/departments", label: "Departments", icon: Building2, tone: "slate", photo: "readingRoom", roles: ["ADMIN"] },
-      { href: "/dashboard/programs", label: "Programs", icon: Library, tone: "slate", photo: "ideas", roles: ["ADMIN"], keywords: "curriculum semesters" },
+      { href: "/dashboard/programs", label: "Programs", icon: Library, tone: "slate", photo: "ideas", roles: ["ADMIN"], keywords: "degrees diplomas curriculum semesters" },
       { href: "/dashboard/batches", label: "Batches", icon: Layers, tone: "slate", photo: "management", roles: ["ADMIN"] },
       { href: "/dashboard/terms", label: "Terms", icon: CalendarDays, tone: "slate", photo: "planning", roles: ["ADMIN"], keywords: "semesters" },
     ],

@@ -30,7 +30,7 @@ export function MoveToBatchSheet({
       open={open}
       onClose={onClose}
       title={`Move ${students} to a batch`}
-      description="They leave the batch they are in now. Their courses and marks stay."
+      description="Students of another program change to the program of the batch. Their subjects and marks stay."
       submitLabel={`Move ${students}`}
       saved={`${students} moved`}
       check={form.check}

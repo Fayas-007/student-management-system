@@ -31,10 +31,10 @@ export function ResultCourses() {
     <>
       <PageHeader
         title="Exams and results"
-        description="Open a course to add exams, enter marks and publish the final results."
+        description="Open a subject to add exams, enter marks and publish the final results."
       />
       <Toolbar>
-        <SearchField label="Search course or teacher" value={search} onChange={setSearch} />
+        <SearchField label="Search subject or teacher" value={search} onChange={setSearch} />
         <FilterChip
           label="Term"
           options={terms.map((name) => ({ value: name, label: name }))}
@@ -43,7 +43,7 @@ export function ResultCourses() {
         />
       </Toolbar>
       <DataTable
-        label="Courses"
+        label="Subjects"
         rows={shown}
         error={error}
         onRetry={reload}
@@ -53,7 +53,7 @@ export function ResultCourses() {
         columns={[
           {
             key: "course",
-            header: "Course",
+            header: "Subject",
             sort: offeringLabel,
             cell: (o) => <CourseCell code={o.courseCode} name={o.courseName} href={`/dashboard/results/${o.id}`} />,
           },
@@ -70,9 +70,9 @@ export function ResultCourses() {
         ]}
         empty={
           data?.length ? (
-            <EmptyState title="No courses match">Try another word, or clear the term filter.</EmptyState>
+            <EmptyState title="No subjects match">Try another word, or clear the term filter.</EmptyState>
           ) : (
-            <EmptyState title="No courses yet">A course shows up here when it is offered in a term.</EmptyState>
+            <EmptyState title="No subjects yet">A subject shows up here when it is offered in a term.</EmptyState>
           )
         }
       />

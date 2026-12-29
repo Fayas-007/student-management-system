@@ -35,9 +35,10 @@ public class StudentController {
             PageParams params,
             @RequestParam(required = false) Long batchId,
             @RequestParam(required = false) Long programId,
-            @RequestParam(defaultValue = "false") boolean noBatch) {
+            @RequestParam(defaultValue = "false") boolean noBatch,
+            @RequestParam(defaultValue = "false") boolean noProgram) {
 
-        return studentService.getStudents(params, batchId, programId, noBatch);
+        return studentService.getStudents(params, batchId, programId, noBatch, noProgram);
     }
 
     // Get logged-in student's profile

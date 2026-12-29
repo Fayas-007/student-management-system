@@ -50,8 +50,8 @@ public interface AnnouncementRepository extends JpaRepository<Announcement, Long
     @Query("select e.offering.id from Enrollment e where e.student.user.id = :userId")
     List<Long> offeringIdsOfStudent(@Param("userId") Long userId);
 
-    @Query("select b.id from Student s join s.batch b where s.user.id = :userId")
-    List<Long> batchIdOfStudent(@Param("userId") Long userId);
+    @Query("select sp.batch.id from StudentProgram sp where sp.student.user.id = :userId and sp.batch.id is not null")
+    List<Long> batchIdsOfStudent(@Param("userId") Long userId);
 
     @Query("select t from Teacher t join fetch t.user where t.user.id in :userIds")
     List<Teacher> teachersByUserId(@Param("userIds") Collection<Long> userIds);

@@ -100,6 +100,7 @@ const subjects: [RegExp, ...PhotoName[]][] = [
   [/data|sql|cloud|network|server/i, "data"],
   [/programming|\bcod(e|ing)\b/i, "computing"],
   [/math|algebra|calculus|geometry/i, "maths"],
+  [/business and (it|information|tech)/i, "business"],
   [/comput|software|java|python|cyber|security|artificial|machine learning|information (tech|sys)|\b(it|ict)\b/i, "computing", "software", "objects", "testing"],
   [/engineer|mechan|electr|civil|construct|robot/i, "engineering", "circuits"],
   [/business|financ|market|manage|econom|commerc|trade|law/i, "business", "meeting"],

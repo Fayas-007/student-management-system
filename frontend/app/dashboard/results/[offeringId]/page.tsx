@@ -27,14 +27,14 @@ export default function OfferingResultsPage() {
   );
 
   return (
-    <DetailPage what="course" state={state} name={(d) => d.results.courseCode}>
+    <DetailPage what="subject" state={state} name={(d) => d.results.courseCode}>
       {({ exams, results }) => (
         <>
           <PageHeader
             photo={subjectPhoto(results.courseName)}
             title={`${results.courseCode} ${results.courseName}`}
             description={`Exams and results, ${results.termName}${results.batchName ? `, batch ${results.batchName}` : ""}`}
-            actions={<ButtonLink href={`/dashboard/offerings/${results.offeringId}`}>Open the course</ButtonLink>}
+            actions={<ButtonLink href={`/dashboard/offerings/${results.offeringId}`}>Open the subject</ButtonLink>}
           />
           <Tabs
             label="Exams and results"

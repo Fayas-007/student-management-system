@@ -3,6 +3,7 @@ package com.fayas.backend.service;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
+import com.fayas.backend.repository.StudentProgramRepository;
 import com.fayas.backend.dto.response.PageResponse;
 import com.fayas.backend.dto.request.PageParams;
 import com.fayas.backend.entity.Teacher;
@@ -39,6 +40,7 @@ public class EnrollmentService {
         private final CourseOfferingRepository offeringRepository;
         private final FinalResultRepository finalResultRepository;
         private final GradeScaleRepository gradeScaleRepository;
+        private final StudentProgramRepository studentProgramRepository;
 
         public EnrollmentService(
                         EnrollmentRepository enrollmentRepository,
@@ -46,7 +48,8 @@ public class EnrollmentService {
                         UserRepository userRepository,
                         CourseOfferingRepository offeringRepository,
                         FinalResultRepository finalResultRepository,
-                        GradeScaleRepository gradeScaleRepository) {
+                        GradeScaleRepository gradeScaleRepository,
+                        StudentProgramRepository studentProgramRepository) {
 
                 this.enrollmentRepository = enrollmentRepository;
                 this.studentRepository = studentRepository;
@@ -54,6 +57,7 @@ public class EnrollmentService {
                 this.offeringRepository = offeringRepository;
                 this.finalResultRepository = finalResultRepository;
                 this.gradeScaleRepository = gradeScaleRepository;
+                this.studentProgramRepository = studentProgramRepository;
         }
 
         public List<EnrollmentResponse> getAllEnrollments() {
@@ -160,7 +164,7 @@ public class EnrollmentService {
 
                         if (teacher == null || !teacher.getUser().getId().equals(user.getId())) {
                                 throw new ResponseStatusException(
-                                                HttpStatus.FORBIDDEN, "This is not your course offering");
+                                                HttpStatus.FORBIDDEN, "This is not your subject offering");
                         }
 
                         return toResponse(enrollment);
@@ -274,7 +278,7 @@ public class EnrollmentService {
 
                 return offeringRepository.findById(offeringId)
                                 .orElseThrow(() -> new ResponseStatusException(
-                                                HttpStatus.NOT_FOUND, "Course offering not found"));
+                                                HttpStatus.NOT_FOUND, "Subject offering not found"));
         }
 
         // A student can retake a course in another term, but cannot be in the
@@ -289,7 +293,7 @@ public class EnrollmentService {
 
                         throw new ResponseStatusException(
                                         HttpStatus.CONFLICT,
-                                        "Student is already enrolled in this course for "
+                                        "Student is already enrolled in this subject for "
                                                         + offering.getTerm().getName());
                 }
         }
@@ -298,25 +302,25 @@ public class EnrollmentService {
 
                 if ("CLOSED".equals(offering.getStatus())) {
                         throw new ResponseStatusException(
-                                        HttpStatus.CONFLICT, "This course offering is closed");
+                                        HttpStatus.CONFLICT, "This subject offering is closed");
                 }
 
                 Batch required = offering.getBatch();
 
                 if (required != null
-                                && (student.getBatch() == null
-                                                || !student.getBatch().getId().equals(required.getId()))) {
+                                && !studentProgramRepository.existsByStudentIdAndBatchId(
+                                                student.getId(), required.getId())) {
 
                         throw new ResponseStatusException(
                                         HttpStatus.BAD_REQUEST,
-                                        "This course is only for batch " + required.getName());
+                                        "This subject is only for batch " + required.getName());
                 }
 
                 if (offering.getCapacity() != null
                                 && enrollmentRepository.countByOfferingId(offering.getId()) >= offering.getCapacity()) {
 
                         throw new ResponseStatusException(
-                                        HttpStatus.CONFLICT, "This course is full");
+                                        HttpStatus.CONFLICT, "This subject is full");
                 }
         }
 

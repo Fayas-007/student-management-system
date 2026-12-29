@@ -39,7 +39,7 @@ export function AssignmentTable({
 
   const course: Column<Assignment> = {
     key: "course",
-    header: "Course",
+    header: "Subject",
     sort: (a) => a.courseCode,
     cell: (a) => (
       <span className="block py-1">

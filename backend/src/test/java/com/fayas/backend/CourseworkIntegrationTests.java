@@ -100,7 +100,7 @@ class CourseworkIntegrationTests {
 
         Course course = new Course();
         course.setCode("C-" + key);
-        course.setName("Course " + key);
+        course.setName("Subject " + key);
 
         Term term = new Term();
         term.setName("Term " + key);

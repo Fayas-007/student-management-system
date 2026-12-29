@@ -69,7 +69,7 @@ public final class StructureRequests {
         }
 
         public record OfferingRequest(
-                        @NotNull(message = "Choose a course") Long courseId,
+                        @NotNull(message = "Choose a subject") Long courseId,
                         @NotNull(message = "Choose a term") Long termId,
                         Long teacherId,
                         Long batchId,

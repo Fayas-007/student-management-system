@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.fayas.backend.repository.StudentProgramRepository;
 import com.fayas.backend.dto.request.EnrollmentRequest;
 import com.fayas.backend.dto.response.EnrollmentResponse;
 import com.fayas.backend.entity.Batch;
@@ -42,10 +43,13 @@ class EnrollmentServiceTest {
 
     private final GradeScaleRepository gradeScale = mock(GradeScaleRepository.class);
 
+    private final StudentProgramRepository studentPrograms = mock(StudentProgramRepository.class);
+
     private final EnrollmentService service = new EnrollmentService(
             enrollments, students, mock(UserRepository.class), offerings,
             mock(FinalResultRepository.class),
-            gradeScale);
+            gradeScale,
+            studentPrograms);
 
     private Student student;
     private CourseOffering first;
@@ -117,6 +121,10 @@ class EnrollmentServiceTest {
         first.setBatch(batch);
 
         assertRefused(HttpStatus.BAD_REQUEST, () -> service.createEnrollment(request(10L, null)));
+
+        // It can be the batch of the second program too.
+        when(studentPrograms.existsByStudentIdAndBatchId(1L, 7L)).thenReturn(true);
+        assertThat(service.createEnrollment(request(10L, null)).getOfferingId()).isEqualTo(10L);
     }
 
     @Test

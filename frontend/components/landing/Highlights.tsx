@@ -169,15 +169,15 @@ function FinalResult() {
 }
 
 const found = [
-  { code: "CS205", name: "Database Systems", text: "Course" },
-  { code: "CS201", name: "Data Structures and Algorithms", text: "Course" },
+  { code: "CS205", name: "Database Systems", text: "Subject" },
+  { code: "CS201", name: "Data Structures and Algorithms", text: "Subject" },
 ];
 
 function Find() {
   const { ref, play, round, replay } = useReplay();
 
   return (
-    <Card icon={Search} tone="teal" onEnter={replay} title="Find anything with Ctrl K" text="Pages, users, courses and batches, from every page." className="md:max-lg:col-span-2">
+    <Card icon={Search} tone="teal" onEnter={replay} title="Find anything with Ctrl K" text="Pages, users, subjects and batches, from every page." className="md:max-lg:col-span-2">
       <div key={round} ref={ref} data-play={play} aria-hidden className="mb-6 rounded-panel border border-line bg-surface text-sm shadow-lift">
         <div className="flex h-11 items-center gap-2.5 border-b border-line px-4">
           <Search className="size-4 text-muted" />

@@ -23,18 +23,18 @@ The photos in `frontend/public/photos/` are from Unsplash, under the [Unsplash L
 | `graduation.webp`, `cap.webp` | start page, shared link, student results | RUT MIIT | https://unsplash.com/photos/person-holding-black-academic-hat-oTglG1D4hRA |
 | `library-hall.webp` | sign-in pages | Zoshua Colah | https://unsplash.com/photos/students-study-in-a-beautiful-old-library-JcPr4irSk34 |
 | `windows.webp` | announcements | Vlad Kutepov | https://unsplash.com/photos/gray-concrete-building-near-trees-qnt0fP8Uphw |
-| `writing.webp` | my courses page | lilartsy | https://unsplash.com/photos/person-holding-on-red-pen-while-writing-on-book-333oj7zFsdg |
-| `shelves.webp` | course catalog | Shunya Koide | https://unsplash.com/photos/brown-wooden-book-shelves-in-library-1emWndlDHs0 |
+| `writing.webp` | my subjects page | lilartsy | https://unsplash.com/photos/person-holding-on-red-pen-while-writing-on-book-333oj7zFsdg |
+| `shelves.webp` | subject catalog | Shunya Koide | https://unsplash.com/photos/brown-wooden-book-shelves-in-library-1emWndlDHs0 |
 | `books.webp` | student home, other subjects | Priscilla Du Preez | https://unsplash.com/photos/shallow-focus-photography-of-bookshelfs-ggeZ9oyI-PE |
 | `hall.webp` | teacher home | Changbok Ko | https://unsplash.com/photos/empty-university-lecture-hall-desks-F8t2VGnI47I |
 | `reading-room.webp` | administrator home | Drahomír Hugo Posteby-Mach | https://unsplash.com/photos/library-interior-with-bookshelves-and-tables-n4y3eiQSIoc |
-| `computing.webp` | computing courses | James Harrison | https://unsplash.com/photos/black-laptop-computer-turned-on-on-table-vpOeXr5wmR4 |
-| `web.webp` | web and app courses | AltumCode | https://unsplash.com/photos/macbook-pro-on-white-table-FoTs3ntRoIs |
-| `data.webp` | data and network courses | Taylor Vick | https://unsplash.com/photos/cable-network-M5tzZtFCOfs |
-| `business.webp` | business courses | Jakub Żerdzicki | https://unsplash.com/photos/a-person-sitting-at-a-desk-with-a-calculator-and-a-notebook-LNnmSumlwO4 |
-| `engineering.webp` | engineering courses | Nicolas Thomas | https://unsplash.com/photos/electronic-circuit-boards-near-tester-3GZi6OpSDcY |
-| `maths.webp` | maths courses | Thomas T | https://unsplash.com/photos/a-blackboard-with-a-lot-of-writing-on-it-OPpCbAAKWv8 |
-| `science.webp` | science courses | Hans Reniers | https://unsplash.com/photos/three-clear-beakers-placed-on-tabletop-lQGJCMY5qcM |
+| `computing.webp` | computing subjects | James Harrison | https://unsplash.com/photos/black-laptop-computer-turned-on-on-table-vpOeXr5wmR4 |
+| `web.webp` | web and app subjects | AltumCode | https://unsplash.com/photos/macbook-pro-on-white-table-FoTs3ntRoIs |
+| `data.webp` | data and network subjects | Taylor Vick | https://unsplash.com/photos/cable-network-M5tzZtFCOfs |
+| `business.webp` | business subjects | Jakub Żerdzicki | https://unsplash.com/photos/a-person-sitting-at-a-desk-with-a-calculator-and-a-notebook-LNnmSumlwO4 |
+| `engineering.webp` | engineering subjects | Nicolas Thomas | https://unsplash.com/photos/electronic-circuit-boards-near-tester-3GZi6OpSDcY |
+| `maths.webp` | maths subjects | Thomas T | https://unsplash.com/photos/a-blackboard-with-a-lot-of-writing-on-it-OPpCbAAKWv8 |
+| `science.webp` | science subjects | Hans Reniers | https://unsplash.com/photos/three-clear-beakers-placed-on-tabletop-lQGJCMY5qcM |
 | `courses/management.webp` | management | Dylan Gillis | https://unsplash.com/photos/people-sitting-on-chair-in-front-of-table-while-holding-pens-during-daytime-KdeqA3aTnBY |
 | `courses/marketing.webp` | marketing | Campaign Creators | https://unsplash.com/photos/white-printing-paper-with-marketing-strategy-text-yktK2qaiVHI |
 | `courses/communication.webp` | business communication | Headway | https://unsplash.com/photos/person-gesturing-during-meeting-with-laptop-5QgIuuBxKwM |
@@ -55,9 +55,9 @@ The photos in `frontend/public/photos/` are from Unsplash, under the [Unsplash L
 | `courses/meeting.webp` | business management | Scott Graham | https://unsplash.com/photos/person-holding-pencil-near-laptop-computer-5fNmWej4tAA |
 | `courses/essay.webp` | English and writing | lilartsy | https://unsplash.com/photos/person-holding-on-red-pen-while-writing-on-book-333oj7zFsdg |
 
-- `frontend/lib/photos.ts` has the words in a course name that choose its photo. Each course should have a photo of its own: for a new subject, add a photo and a line there. A subject without a line shares a general photo.
+- `frontend/lib/photos.ts` has the words in a subject name that choose its photo. Each subject should have a photo of its own: for a new subject, add a photo and a line there. A subject without a line shares a general photo.
 - Show photos with `<Photo>`, clear and without a fade, gradient or colour over them. Text stands next to the photo or below it, never on it. The one exception is the sign-in photo, where the white headline stands on the dark floor of the room.
-- Photos belong on the start page, sign-in, home pages, courses, and pages to read. Lists and empty pages keep icons and line drawings.
+- Photos belong on the start page, sign-in, home pages, subjects, and pages to read. Lists and empty pages keep icons and line drawings.
 - A new photo needs a free licence, a line in this table, and a small WebP file (about 50 KB, or 200 KB for a large one).
 
 ## Pictures of the app

@@ -20,7 +20,7 @@ const questions = [
   },
   {
     q: "Who can see my marks?",
-    a: "You, the teacher of the course and the administrators. Other students can't.",
+    a: "You, the teacher of the subject and the administrators. Other students can't.",
   },
 ];
 

@@ -3,6 +3,7 @@
 import {
   CalendarClock,
   CircleCheck,
+  GraduationCap,
   Layers,
   UserPlus,
   Users,
@@ -43,6 +44,7 @@ async function loadHome() {
     students: stats.approvedStudents,
     waiting: stats.waitingAccounts,
     noBatch: stats.studentsWithoutBatch,
+    noProgram: stats.studentsWithoutProgram,
     terms,
     batches,
     offerings,
@@ -56,11 +58,11 @@ function setupSteps(d: Data): Step[] {
   return [
     { title: "Add your departments", detail: "For example Computing or Business.", done: d.departments > 0, href: "/dashboard/departments" },
     { title: "Add a program", detail: "What students study for, such as an HND.", done: d.programs > 0, href: "/dashboard/programs" },
-    { title: "Set the current term", detail: "New course offerings start with it.", done: d.terms.some((t) => t.current && t.endDate >= today()), href: "/dashboard/terms" },
-    { title: "Add your courses", detail: "The subjects, with their credits.", done: d.courses > 0, href: "/dashboard/courses" },
+    { title: "Set the current term", detail: "New subject offerings start with it.", done: d.terms.some((t) => t.current && t.endDate >= today()), href: "/dashboard/terms" },
+    { title: "Add your subjects", detail: "The subjects, with their credits.", done: d.courses > 0, href: "/dashboard/subjects" },
     { title: "Add a teacher", detail: "Teachers set work and give marks.", done: d.teachers > 0, href: "/dashboard/people?role=TEACHER" },
     { title: "Make a batch", detail: "Students who start a program together.", done: d.batches.length > 0, href: "/dashboard/batches" },
-    { title: "Offer a course", detail: "Choose the term, the teacher and the batch.", done: d.offerings.length > 0, href: "/dashboard/offerings" },
+    { title: "Offer a subject", detail: "Choose the term, the teacher and the batch.", done: d.offerings.length > 0, href: "/dashboard/offerings" },
     { title: "Enroll students", detail: "One by one, or a whole batch at once.", done: d.enrollments > 0, href: "/dashboard/enrollments" },
   ];
 }
@@ -95,7 +97,21 @@ function todos(d: Data): Todo[] {
       action: "Choose a teacher",
       href: `/dashboard/offerings/${o.id}`,
     })),
-    ...(d.noBatch > 0
+    ...(d.noProgram > 0
+      ? [
+          {
+            key: "program",
+            tone: "warn" as const,
+            icon: GraduationCap,
+            title: `${count(d.noProgram, "student follows", "students follow")} no program`,
+            detail: "Every student studies for something. Choose it in the account.",
+            action: "Show students",
+            href: "/dashboard/students?program=none",
+          },
+        ]
+      : []),
+    // Without a program there is no batch either.
+    ...(d.noBatch > d.noProgram
       ? [
           {
             key: "batch",
@@ -160,7 +176,7 @@ export function AdminHome() {
             items={[
               { label: "Students", value: data?.students, href: "/dashboard/students" },
               { label: "Teachers", value: data?.teachers, href: "/dashboard/people?role=TEACHER" },
-              { label: "Open courses", value: numbers?.open, href: "/dashboard/offerings?status=OPEN" },
+              { label: "Open subjects", value: numbers?.open, href: "/dashboard/offerings?status=OPEN" },
               { label: "Enrollments", value: data?.enrollments, href: "/dashboard/enrollments" },
             ]}
           />
@@ -178,7 +194,7 @@ export function AdminHome() {
               empty={
                 <span className="flex items-center gap-3">
                   <CircleCheck aria-hidden className="size-5 shrink-0 text-ok" />
-                  Everything is in order. Problems show up here, such as a course with no teacher.
+                  Everything is in order. Problems show up here, such as a subject with no teacher.
                 </span>
               }
             >
@@ -198,12 +214,12 @@ export function AdminHome() {
             </HomePanel>
 
             <HomePanel
-              title="Open courses"
+              title="Open subjects"
               action={<MoreLink href="/dashboard/offerings?status=OPEN">See all</MoreLink>}
               state={{ ...state, data: data?.offerings.filter((o) => o.status === "OPEN") ?? null }}
               limit={5}
               rowKey={(o) => o.id}
-              empty="No course runs at the moment. Offer one, and its students and places show up here."
+              empty="No subject runs at the moment. Offer one, and its students and places show up here."
             >
               {(o) => (
                 <HomeRow

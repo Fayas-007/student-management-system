@@ -54,7 +54,7 @@ export default function ProgramPage() {
       toast(`${item.courseCode} removed from this program`);
       void state.reload();
     } catch (e) {
-      toast(errorMessage(e, "Could not remove the course."), "danger");
+      toast(errorMessage(e, "Could not remove the subject."), "danger");
     }
   }
 
@@ -82,7 +82,7 @@ export default function ProgramPage() {
                   items={[
                     ["Code", program.code],
                     ["Department", program.departmentName],
-                    ["Level", program.level],
+                    ["Title", program.level],
                     ["Length", duration(program.durationMonths)],
                     ["Credits", items.reduce((sum, i) => sum + (i.credits ?? 0), 0)],
                   ]}
@@ -95,7 +95,7 @@ export default function ProgramPage() {
               value={tab}
               onChange={setTab}
               tabs={[
-                { key: "courses", label: "Courses", count: items.length },
+                { key: "courses", label: "Subjects", count: items.length },
                 { key: "batches", label: "Batches", count: batches.length },
               ]}
             >
@@ -107,16 +107,16 @@ export default function ProgramPage() {
                     </p>
                     <Button variant="primary" onClick={() => courseEditor.show()}>
                       <Plus aria-hidden className="size-4" />
-                      Add course
+                      Add subject
                     </Button>
                   </div>
                   <DataTable
-                    label="Courses"
+                    label="Subjects"
                     rows={items}
                     rowKey={(i) => i.courseId}
                     rowName={(i) => i.courseName}
                     columns={[
-                      { key: "name", header: "Course", sort: (i) => i.courseCode, cell: (i) => <CourseCell code={i.courseCode} name={i.courseName} /> },
+                      { key: "name", header: "Subject", sort: (i) => i.courseCode, cell: (i) => <CourseCell code={i.courseCode} name={i.courseName} /> },
                       { key: "semester", header: "Semester", number: true, sort: (i) => i.semester, cell: (i) => i.semester },
                       { key: "type", header: "Type", sort: (i) => (i.core ? 0 : 1), cell: (i) => <Badge tone={i.core ? "teal" : "orange"}>{i.core ? "Core" : "Elective"}</Badge> },
                       { key: "credits", header: "Credits", number: true, sort: (i) => i.credits, cell: (i) => i.credits },
@@ -126,8 +126,8 @@ export default function ProgramPage() {
                       { label: "Remove from program", icon: Trash2, danger: true, onSelect: () => removeCourse(i) },
                     ]}
                     empty={
-                      <EmptyState title="No courses in this program yet">
-                        Add the courses that students take, with the semester of each.
+                      <EmptyState title="No subjects in this program yet">
+                        Add the subjects that students take, with the semester of each.
                       </EmptyState>
                     }
                   />

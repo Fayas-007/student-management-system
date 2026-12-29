@@ -112,7 +112,7 @@ class ProgramsIntegrationTests extends HttpTestSupport {
 
         for (int months : new int[] { 0, 121 }) {
             assertStatus(send(admin, "POST", "/api/programs", """
-                    {"departmentId":%d,"code":"X-%s","name":"X","durationMonths":%d}
+                    {"departmentId":%d,"code":"X-%s","name":"X","level":"HND","durationMonths":%d}
                     """.formatted(departmentId, key, months)), 400);
         }
 

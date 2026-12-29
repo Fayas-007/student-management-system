@@ -1,6 +1,7 @@
 package com.fayas.backend.service;
 
 import org.springframework.data.domain.Page;
+import com.fayas.backend.repository.StudentProgramRepository;
 import com.fayas.backend.repository.IdCount;
 
 import java.util.Map;
@@ -45,6 +46,7 @@ public class StructureService {
     private final StudentRepository studentRepository;
     private final ProgramRepository programRepository;
     private final UserRepository userRepository;
+    private final StudentProgramRepository studentProgramRepository;
 
     public StructureService(
             TeacherRepository teacherRepository,
@@ -53,7 +55,8 @@ public class StructureService {
             DepartmentRepository departmentRepository,
             StudentRepository studentRepository,
             ProgramRepository programRepository,
-            UserRepository userRepository) {
+            UserRepository userRepository,
+            StudentProgramRepository studentProgramRepository) {
 
         this.teacherRepository = teacherRepository;
         this.batchRepository = batchRepository;
@@ -62,6 +65,7 @@ public class StructureService {
         this.studentRepository = studentRepository;
         this.programRepository = programRepository;
         this.userRepository = userRepository;
+        this.studentProgramRepository = studentProgramRepository;
     }
 
     // ===================== TEACHERS =====================
@@ -134,17 +138,32 @@ public class StructureService {
         return toResponse(batchRepository.save(b));
     }
 
+    // The students of the batch follow its program.
+    @Transactional
     public BatchResponse updateBatch(Long id, BatchRequest r) {
         Batch b = batchRepository.findById(id)
                 .orElseThrow(() -> notFound("Batch not found"));
+        Long before = b.getProgram() == null ? null : b.getProgram().getId();
         applyBatch(b, r);
-        return toResponse(batchRepository.save(b));
+        BatchResponse response = toResponse(batchRepository.save(b));
+
+        if (!b.getProgram().getId().equals(before)) {
+
+            if (studentProgramRepository.countAlreadyIn(id, b.getProgram().getId()) > 0) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT,
+                        "A student of this batch already follows that program too, so the batch cannot change to it.");
+            }
+            studentProgramRepository.changeProgramOfBatch(id, b.getProgram());
+        }
+        return response;
     }
 
+    @Transactional
     public void deleteBatch(Long id) {
         if (!batchRepository.existsById(id)) {
             throw notFound("Batch not found");
         }
+        studentProgramRepository.deleteWithoutProgram(id);
         batchRepository.deleteById(id);
     }
 

@@ -42,8 +42,8 @@ export function CourseSheet({
     <FormSheet
       open={open}
       onClose={onClose}
-      title={course ? `Edit ${course.code}` : "Add course"}
-      submitLabel={course ? "Save" : "Add course"}
+      title={course ? `Edit ${course.code}` : "Add subject"}
+      submitLabel={course ? "Save" : "Add subject"}
       saved={`${form.values.name.trim()} was ${course ? "saved" : "added"}`}
       check={form.check}
       changed={form.changed}
@@ -80,7 +80,7 @@ export function CourseSheet({
       <Field label="Name" error={form.errors.name}>
         <Input maxLength={150} placeholder="Database Systems" {...form.text("name")} />
       </Field>
-      <Field label="Description" optional hint="Students see this in the course catalog.">
+      <Field label="Description" optional hint="Students see this in the subject catalog.">
         <Textarea rows={5} maxLength={5000} {...form.text("description")} />
       </Field>
     </FormSheet>

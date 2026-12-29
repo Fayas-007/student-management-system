@@ -43,7 +43,7 @@ export default function DepartmentsPage() {
 
   return (
     <>
-      <PageHeader title="Departments" count={data?.length} description="Every program, course and teacher belongs to one." actions={addButton} />
+      <PageHeader title="Departments" count={data?.length} description="Every program, subject and teacher belongs to one." actions={addButton} />
 
       <Cards
         label="Departments"
@@ -54,7 +54,7 @@ export default function DepartmentsPage() {
         rowKey={(d) => d.id}
         empty={
           <EmptyState title="No departments yet">
-            Add the first one. Programs, courses and teachers belong to a department.
+            Add the first one. Programs, subjects and teachers belong to a department.
           </EmptyState>
         }
       >
@@ -69,7 +69,7 @@ export default function DepartmentsPage() {
               title={d.name}
               detail={d.description}
               // Nothing instead of a wrong 0 when the numbers could not be loaded
-              facts={use.data ? [number("programs", "program"), number("courses", "course"), number("teachers", "teacher")] : use.error ? [] : undefined}
+              facts={use.data ? [number("programs", "program"), number("courses", "subject"), number("teachers", "teacher")] : use.error ? [] : undefined}
               menu={[
                 { label: "Edit", icon: Pencil, onSelect: () => editor.show(d) },
                 "separator",
@@ -99,7 +99,7 @@ export default function DepartmentsPage() {
           void reload();
         }}
       >
-        This works only when no program, course or batch uses it. This can&apos;t be undone.
+        This works only when no program, subject or batch uses it. This can&apos;t be undone.
       </ConfirmDialog>
     </>
   );

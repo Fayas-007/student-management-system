@@ -1,6 +1,7 @@
 package com.fayas.backend.service;
 
 import java.util.Map;
+import com.fayas.backend.dto.response.StudyResponses.StudentProgramResponse;
 import com.fayas.backend.dto.response.PageResponse;
 import com.fayas.backend.dto.request.PageParams;
 import java.util.Comparator;
@@ -8,6 +9,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -35,19 +37,22 @@ public class StudentService {
         private final EnrollmentRepository enrollmentRepository;
         private final BatchRepository batchRepository;
         private final StudentWorkGuard workGuard;
+        private final StudyService studyService;
 
         public StudentService(
                         StudentRepository studentRepository,
                         UserRepository userRepository,
                         EnrollmentRepository enrollmentRepository,
                         BatchRepository batchRepository,
-                        StudentWorkGuard workGuard) {
+                        StudentWorkGuard workGuard,
+                        StudyService studyService) {
 
                 this.studentRepository = studentRepository;
                 this.userRepository = userRepository;
                 this.enrollmentRepository = enrollmentRepository;
                 this.batchRepository = batchRepository;
                 this.workGuard = workGuard;
+                this.studyService = studyService;
         }
 
         // ============================================================
@@ -56,10 +61,7 @@ public class StudentService {
 
         public List<StudentResponse> getAllStudents() {
 
-                return studentRepository.findAllApproved()
-                                .stream()
-                                .map(this::toResponse)
-                                .toList();
+                return toResponses(studentRepository.findAllApproved());
         }
 
         // ============================================================
@@ -73,12 +75,14 @@ public class StudentService {
                         "createdAt", List.of("s.createdAt"));
 
         public PageResponse<StudentResponse> getStudents(
-                        PageParams params, Long batchId, Long programId, boolean noBatch) {
+                        PageParams params, Long batchId, Long programId, boolean noBatch, boolean noProgram) {
 
-                return PageResponse.of(
-                                studentRepository.search(params.pattern(), batchId, programId, noBatch,
-                                                params.toPageable(SORT_COLUMNS, "name", "s.id")),
-                                this::toResponse);
+                Page<Student> page = studentRepository.search(
+                                params.pattern(), batchId, programId, noBatch, noProgram,
+                                params.toPageable(SORT_COLUMNS, "name", "s.id"));
+
+                return new PageResponse<>(toResponses(page.getContent()),
+                                page.getNumber(), page.getSize(), page.getTotalElements(), page.getTotalPages());
         }
 
         // ============================================================
@@ -123,7 +127,7 @@ public class StudentService {
                                         Course course = enrollment.getCourse();
 
                                         if (course == null) {
-                                                throw new IllegalStateException("Enrollment has no associated course");
+                                                throw new IllegalStateException("Enrollment has no associated subject");
                                         }
 
                                         return course;
@@ -194,18 +198,20 @@ public class StudentService {
         // SET STUDENT BATCH
         // ============================================================
 
+        @Transactional
         public StudentResponse setBatch(Long studentId, Long batchId) {
 
                 Student student = studentRepository.findById(studentId)
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND, "Student not found"));
 
-                student.setBatch(batchId == null ? null
-                                : batchRepository.findById(batchId)
-                                                .orElseThrow(() -> new ResponseStatusException(
-                                                                HttpStatus.NOT_FOUND, "Batch not found")));
+                if (batchId != null) {
+                        studyService.moveToBatch(List.of(student), findBatch(batchId));
+                } else if (student.getBatch() != null) {
+                        studyService.leaveBatch(student, student.getBatch().getId());
+                }
 
-                return toResponse(studentRepository.save(student));
+                return toResponse(studentRepository.saveAndFlush(student));
         }
         // ============================================================
         // STUDENTS OF ONE BATCH
@@ -215,13 +221,12 @@ public class StudentService {
 
                 findBatch(batchId);
 
-                return studentRepository.findByBatchId(batchId)
+                return toResponses(studentRepository.findByBatchId(batchId)
                                 .stream()
                                 .sorted(Comparator.comparing(
                                                 s -> s.getFirstName() + " " + s.getLastName(),
                                                 String.CASE_INSENSITIVE_ORDER))
-                                .map(this::toResponse)
-                                .toList();
+                                .toList());
         }
 
         // Adds the students to the batch, and moves the ones who are in
@@ -240,21 +245,20 @@ public class StudentService {
                                         "One or more students were not found. Nothing was changed.");
                 }
 
-                students.forEach(s -> s.setBatch(batch));
+                studyService.moveToBatch(students, batch);
                 studentRepository.saveAllAndFlush(students);
 
                 return getBatchStudents(batchId);
         }
 
+        @Transactional
         public void removeFromBatch(Long batchId, Long studentId) {
 
                 Student student = studentRepository.findById(studentId)
-                                .filter(s -> s.getBatch() != null
-                                                && s.getBatch().getId().equals(batchId))
+                                .filter(s -> studyService.leaveBatch(s, batchId))
                                 .orElseThrow(() -> new ResponseStatusException(
                                                 HttpStatus.NOT_FOUND, "This student is not in this batch"));
 
-                student.setBatch(null);
                 studentRepository.save(student);
         }
 
@@ -273,8 +277,27 @@ public class StudentService {
         // STUDENT → STUDENT RESPONSE
         // ============================================================
 
-        private StudentResponse toResponse(
-                        Student student) {
+        // The programs of all these students in one query, not one by one.
+        private List<StudentResponse> toResponses(List<Student> students) {
+
+                Map<Long, List<StudentProgramResponse>> programs = studyService.programsOf(
+                                students.stream().map(Student::getId).toList());
+
+                return students.stream()
+                                .map(s -> toResponse(s, programs.getOrDefault(s.getId(), List.of())))
+                                .toList();
+        }
+
+        // One student, with the past studies.
+        private StudentResponse toResponse(Student student) {
+
+                StudentResponse response = toResponses(List.of(student)).get(0);
+                response.setPastStudies(studyService.pastStudiesOf(student.getId()));
+                return response;
+        }
+
+        private static StudentResponse toResponse(
+                        Student student, List<StudentProgramResponse> programs) {
 
                 StudentResponse response = new StudentResponse();
 
@@ -290,6 +313,7 @@ public class StudentService {
                         response.setBatchId(student.getBatch().getId());
                         response.setBatchName(student.getBatch().getName());
                 }
+                response.setPrograms(programs);
                 return response;
         }
 

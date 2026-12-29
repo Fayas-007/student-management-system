@@ -26,7 +26,7 @@ export default function MyCoursePage() {
         read<MyResults>("/api/results/mine"),
       ]);
       const mine = courses.find((c) => c.offering.id === Number(offeringId));
-      if (!mine) throw new Error("You are not in this course.");
+      if (!mine) throw new Error("You are not in this subject.");
       const { offering } = mine;
       const course = await read<Course>(`/api/courses/${offering.courseId}`);
 
@@ -42,7 +42,7 @@ export default function MyCoursePage() {
   );
 
   return (
-    <DetailPage what="course" state={state} name={(d) => d.offering.courseCode}>
+    <DetailPage what="subject" state={state} name={(d) => d.offering.courseCode}>
       {({ offering: o, course, grade, result, assignments, exams }) => (
         <>
           <PageHeader
@@ -75,7 +75,7 @@ export default function MyCoursePage() {
           >
             <div className="space-y-6">
               {course.description && (
-                <Panel title="About this course">
+                <Panel title="About this subject">
                   <p className="p-4 text-sm leading-6 whitespace-pre-wrap break-words">{course.description}</p>
                 </Panel>
               )}
@@ -84,7 +84,7 @@ export default function MyCoursePage() {
                 state={{ data: assignments, error: "", reload: state.reload }}
                 limit={50}
                 rowKey={(a) => a.id}
-                empty="No assignments in this course yet."
+                empty="No assignments in this subject yet."
               >
                 {(a) => {
                   const work = workState(a);
@@ -104,7 +104,7 @@ export default function MyCoursePage() {
                 state={{ data: exams, error: "", reload: state.reload }}
                 limit={50}
                 rowKey={(e) => e.id}
-                empty="No exams in this course yet."
+                empty="No exams in this subject yet."
               >
                 {(e) => (
                   <HomeRow

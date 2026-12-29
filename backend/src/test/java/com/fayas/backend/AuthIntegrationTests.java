@@ -28,10 +28,12 @@ class AuthIntegrationTests extends HttpTestSupport {
     private final String key = UUID.randomUUID().toString().substring(0, 8);
     private final String email = "auth-" + key + "@test.local";
     private String admin;
+    private long programId;
 
     @BeforeEach
-    void createAdmin() {
+    void createAdmin() throws Exception {
         admin = token(saveUser("admin-" + key + "@test.local", "ADMIN"));
+        programId = newProgram(admin, key);
     }
 
     @Test
@@ -109,8 +111,9 @@ class AuthIntegrationTests extends HttpTestSupport {
 
     private String person(String password) {
         return """
-                {"firstName":"Nimal","lastName":"Perera","email":"%s","password":"%s","role":"STUDENT"}
-                """.formatted(email, password);
+                {"firstName":"Nimal","lastName":"Perera","email":"%s","password":"%s","role":"STUDENT",
+                 "programs":[{"programId":%d}]}
+                """.formatted(email, password, programId);
     }
 
     private HttpResponse<String> login(String password) throws Exception {

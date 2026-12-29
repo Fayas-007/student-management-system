@@ -106,7 +106,7 @@ public class AnnouncementService {
 
         if (request.offeringId() != null && request.batchId() != null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST, "Choose a course offering or a batch, not both");
+                    HttpStatus.BAD_REQUEST, "Choose a subject offering or a batch, not both");
         }
 
         Viewer viewer = viewer(authentication);
@@ -119,7 +119,7 @@ public class AnnouncementService {
         if (request.offeringId() != null) {
             announcement.setOffering(offerings.findById(request.offeringId())
                     .orElseThrow(() -> new ResponseStatusException(
-                            HttpStatus.NOT_FOUND, "Course offering not found")));
+                            HttpStatus.NOT_FOUND, "Subject offering not found")));
         }
 
         if (request.batchId() != null) {
@@ -130,7 +130,7 @@ public class AnnouncementService {
 
         if (!viewer.canPostTo(announcement)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN,
-                    announcement.getOffering() != null ? "You do not teach this course offering"
+                    announcement.getOffering() != null ? "You do not teach this subject offering"
                             : announcement.getBatch() != null ? "You do not teach this batch"
                             : "Only an admin can post to everyone");
         }
@@ -215,7 +215,7 @@ public class AnnouncementService {
             }
         } else if ("STUDENT".equals(user.getRole())) {
             offeringIds.addAll(announcements.offeringIdsOfStudent(user.getId()));
-            batchIds.addAll(announcements.batchIdOfStudent(user.getId()));
+            batchIds.addAll(announcements.batchIdsOfStudent(user.getId()));
         }
 
         return new Viewer(user, offeringIds, batchIds);

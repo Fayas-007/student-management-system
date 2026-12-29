@@ -44,7 +44,7 @@ function firstSteps(student: Student, courses: MyCourse[], assignments: Assignme
   return [
     { title: "Get your account", detail: "", done: true },
     { title: "Get a batch", detail: "The office puts you in the group that you study with.", done: student.batchId !== null },
-    { title: "Join your first course", detail: "The office enrolls you. You can see all courses now.", done: courses.length > 0, href: "/dashboard/course-catalog" },
+    { title: "Join your first subject", detail: "The office enrolls you. You can see all subjects now.", done: courses.length > 0, href: "/dashboard/subject-catalog" },
     { title: "Hand in your first work", detail: "Write a description, add links or files.", done: mine.length > 0, href: "/dashboard/assignments" },
     { title: "Get your first marks", detail: "You get a notification when a teacher marks your work.", done: mine.some((a) => a.mySubmission?.status === "GRADED") },
     { title: "See your first final result", detail: "Then your GPA shows up here too.", done: results.results.length > 0, href: "/dashboard/results" },
@@ -73,7 +73,7 @@ export function StudentHome() {
     <>
       <HomeHero photo="books" name={student.data?.firstName} href={due?.length ? "/dashboard/assignments" : undefined}>
         {!due
-          ? "Your deadlines, courses and marks."
+          ? "Your deadlines, subjects and marks."
           : due.length === 0
             ? `Nothing to hand in during the next ${DAYS} days.`
             : `${due.length === 1 ? "1 assignment is" : `${due.length} assignments are`} due in the next ${DAYS} days.`}
@@ -86,7 +86,7 @@ export function StudentHome() {
             failed={Boolean(assignments.error || courses.error || results.error)}
             items={[
               { label: "To hand in", value: toDo?.length, href: "/dashboard/assignments" },
-              { label: "Courses now", value: current?.length, href: "/dashboard/my-courses" },
+              { label: "Subjects now", value: current?.length, href: "/dashboard/my-subjects" },
               { label: "Work with marks", value: marked?.length, href: "/dashboard/assignments" },
               {
                 label: "GPA",
@@ -142,12 +142,12 @@ export function StudentHome() {
             </HomePanel>
 
             <HomeSection
-              title="Your courses"
-              href="/dashboard/my-courses"
+              title="Your subjects"
+              href="/dashboard/my-subjects"
               state={{ ...courses, data: current }}
               limit={6}
               rowKey={(c) => c.offering.id}
-              empty={{ title: "No course at the moment", text: "The office enrolls you in your courses. Until then you can look at all courses.", href: "/dashboard/course-catalog", link: "Open the course catalog", icon: Library }}
+              empty={{ title: "No subject at the moment", text: "The office enrolls you in your subjects. Until then you can look at all subjects.", href: "/dashboard/subject-catalog", link: "Open the subject catalog", icon: Library }}
             >
               {(c) => <CourseCard course={c} assignments={all ?? []} />}
             </HomeSection>

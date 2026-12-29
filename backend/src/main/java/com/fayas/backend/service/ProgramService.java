@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
 
+import com.fayas.backend.repository.StudentProgramRepository;
+import com.fayas.backend.validation.Titles;
 import com.fayas.backend.dto.request.ProgramRequests.AddCourseRequest;
 import com.fayas.backend.dto.request.ProgramRequests.ProgramRequest;
 import com.fayas.backend.dto.request.ProgramRequests.UpdateCourseRequest;
@@ -30,19 +32,22 @@ public class ProgramService {
     private final BatchRepository batchRepository;
     private final DepartmentRepository departmentRepository;
     private final CourseRepository courseRepository;
+    private final StudentProgramRepository studentProgramRepository;
 
     public ProgramService(
             ProgramRepository programRepository,
             ProgramCourseRepository programCourseRepository,
             BatchRepository batchRepository,
             DepartmentRepository departmentRepository,
-            CourseRepository courseRepository) {
+            CourseRepository courseRepository,
+            StudentProgramRepository studentProgramRepository) {
 
         this.programRepository = programRepository;
         this.programCourseRepository = programCourseRepository;
         this.batchRepository = batchRepository;
         this.departmentRepository = departmentRepository;
         this.courseRepository = courseRepository;
+        this.studentProgramRepository = studentProgramRepository;
     }
 
     // ===================== PROGRAMS =====================
@@ -80,6 +85,11 @@ public class ProgramService {
                     + "Archive it instead.");
         }
 
+        if (studentProgramRepository.existsByProgramId(id)) {
+            throw conflict("Students follow this program, so it cannot be deleted. "
+                    + "Archive it instead.");
+        }
+
         programRepository.delete(program);
     }
 
@@ -106,7 +116,14 @@ public class ProgramService {
         program.setDepartment(department);
         program.setCode(code);
         program.setName(request.name().trim());
-        program.setLevel(blankToNull(request.level()));
+        // A program from before the list of titles can keep its own title.
+        String title = request.level().trim();
+
+        if (!Titles.PROGRAM.contains(title) && !title.equals(program.getLevel())) {
+            throw badRequest("Choose a title from the list");
+        }
+
+        program.setLevel(title);
         program.setDurationMonths(request.durationMonths());
         program.setDescription(blankToNull(request.description()));
         program.setStatus(request.status() == null ? "ACTIVE" : request.status());
@@ -129,7 +146,7 @@ public class ProgramService {
         Program program = findProgram(programId);
 
         Course course = courseRepository.findById(request.courseId())
-                .orElseThrow(() -> badRequest("Course not found"));
+                .orElseThrow(() -> badRequest("Subject not found"));
 
         programCourseRepository.findByProgramIdAndCourseId(programId, course.getId())
                 .ifPresent(other -> {
@@ -172,7 +189,7 @@ public class ProgramService {
     private ProgramCourse findItem(Long programId, Long courseId) {
         return programCourseRepository.findByProgramIdAndCourseId(programId, courseId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "This course is not in this program"));
+                        HttpStatus.NOT_FOUND, "This subject is not in this program"));
     }
 
     private ResponseStatusException badRequest(String message) {

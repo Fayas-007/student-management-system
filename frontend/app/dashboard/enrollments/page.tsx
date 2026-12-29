@@ -54,8 +54,8 @@ export default function EnrollmentsPage() {
         count={enrollments.total}
         description={
           admin
-            ? "Who takes which course. To enroll a whole batch, open the course offering."
-            : "The students in the courses that you teach."
+            ? "Who takes which subject. To enroll a whole batch, open the subject offering."
+            : "The students in the subjects that you teach."
         }
         actions={
           admin && (
@@ -71,7 +71,7 @@ export default function EnrollmentsPage() {
 
       <Toolbar>
         <SearchField
-          label="Search student or course"
+          label="Search student or subject"
           value={filters.search}
           onChange={(search) => setFilters({ search })}
         />
@@ -99,7 +99,7 @@ export default function EnrollmentsPage() {
           },
           {
             key: "course",
-            header: "Course",
+            header: "Subject",
             sort: true,
             cell: (e) => (
               <CourseCell code={e.courseCode} name={e.courseName} href={`/dashboard/offerings/${e.offeringId}`} />
@@ -114,18 +114,18 @@ export default function EnrollmentsPage() {
             ? (e) => [
                 { label: "Edit", icon: Pencil, onSelect: () => editor.show(e) },
                 "separator",
-                { label: "Remove from course", icon: UserMinus, danger: true, onSelect: () => remover.show(e) },
+                { label: "Remove from subject", icon: UserMinus, danger: true, onSelect: () => remover.show(e) },
               ]
             : undefined
         }
         empty={
           enrollments.filtered ? (
-            <EmptyState title="Nothing matches">Try another name or course, or clear the term filter.</EmptyState>
+            <EmptyState title="Nothing matches">Try another name or subject, or clear the term filter.</EmptyState>
           ) : (
             <EmptyState title="No enrollments yet">
               {admin
-                ? "Enroll one student here, or a whole batch on the page of a course offering."
-                : "You see students here when an administrator enrolls them in your courses."}
+                ? "Enroll one student here, or a whole batch on the page of a subject offering."
+                : "You see students here when an administrator enrolls them in your subjects."}
             </EmptyState>
           )
         }

@@ -578,7 +578,7 @@ class ResultsIntegrationTests {
     private Course course(String code, int credits) {
         Course course = new Course();
         course.setCode(code + "-" + key);
-        course.setName("Course " + code);
+        course.setName("Subject " + code);
         course.setCredits(credits);
         return courses.save(course);
     }

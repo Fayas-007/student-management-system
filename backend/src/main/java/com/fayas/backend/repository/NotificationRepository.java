@@ -105,7 +105,7 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     @Query("select o.teacher.user.id from CourseOffering o where o.id = :offeringId")
     List<Long> teacherOfOffering(@Param("offeringId") Long offeringId);
 
-    @Query("select s.user.id from Student s where s.batch.id = :batchId")
+    @Query("select sp.student.user.id from StudentProgram sp where sp.batch.id = :batchId")
     List<Long> studentsOfBatch(@Param("batchId") Long batchId);
 
     @Query("select o.teacher.user.id from CourseOffering o where o.batch.id = :batchId")

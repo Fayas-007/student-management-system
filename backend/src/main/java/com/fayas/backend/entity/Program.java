@@ -23,7 +23,7 @@ public class Program {
     @Column(nullable = false, length = 150)
     private String name;
 
-    // For example "HND" or "Degree".
+    // The title: one of validation/Titles, for example "HND". Old programs can have another text.
     @Column(length = 50)
     private String level;
 

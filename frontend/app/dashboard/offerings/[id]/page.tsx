@@ -47,7 +47,7 @@ export default function OfferingPage() {
         read<Assignment[]>("/api/assignments"),
       ]);
       const offering = offerings.find((o) => o.id === Number(id));
-      if (!offering) throw new Error("There is no such course offering, or it is not one of yours.");
+      if (!offering) throw new Error("There is no such subject offering, or it is not one of yours.");
 
       return { offering, assignments: assignments.filter((a) => a.offeringId === offering.id) };
     }, [id])
@@ -66,7 +66,7 @@ export default function OfferingPage() {
   }
 
   return (
-    <DetailPage what="course offering" state={state} name={(d) => d.offering.courseCode}>
+    <DetailPage what="subject offering" state={state} name={(d) => d.offering.courseCode}>
       {({ offering: o, assignments }) => (
         <>
           <PageHeader
@@ -133,7 +133,7 @@ export default function OfferingPage() {
             }
           >
             <Tabs
-              label="Course offering"
+              label="Subject offering"
               value={tab}
               onChange={setTab}
               tabs={[
@@ -276,7 +276,7 @@ function StudentList({
         actions={
           admin
             ? (e) => [
-                { label: "Remove from course", icon: UserMinus, danger: true, onSelect: () => remover.show(e) },
+                { label: "Remove from subject", icon: UserMinus, danger: true, onSelect: () => remover.show(e) },
               ]
             : undefined
         }

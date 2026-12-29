@@ -17,6 +17,8 @@ import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
+import com.fayas.backend.entity.StudentProgram;
+import com.fayas.backend.repository.StudentProgramRepository;
 import com.fayas.backend.entity.Batch;
 import com.fayas.backend.entity.Course;
 import com.fayas.backend.entity.CourseOffering;
@@ -48,6 +50,8 @@ import com.fayas.backend.service.NotificationService;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 class NotificationIntegrationTests extends HttpTestSupport {
 
+    @Autowired
+    private StudentProgramRepository studentPrograms;
     @Autowired NotificationService notificationService;
     @Autowired TeacherRepository teachers;
     @Autowired CourseRepository courses;
@@ -85,7 +89,7 @@ class NotificationIntegrationTests extends HttpTestSupport {
 
         Course course = new Course();
         course.setCode("C-" + key);
-        course.setName("Course " + key);
+        course.setName("Subject " + key);
 
         Term term = new Term();
         term.setName("Term " + key);
@@ -101,8 +105,11 @@ class NotificationIntegrationTests extends HttpTestSupport {
         teacher("other");
 
         Student inBatch = student("student");
-        inBatch.setBatch(batch);
-        enroll(studentRepository.save(inBatch));
+        StudentProgram studies = new StudentProgram();
+        studies.setStudent(inBatch);
+        studies.setBatch(batch);
+        studentPrograms.save(studies);
+        enroll(inBatch);
         enroll(student("classmate"));
         student("outsider");
         user("admin", "ADMIN");

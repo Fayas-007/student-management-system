@@ -6,7 +6,7 @@ import { type AreaTone, solid } from "@/lib/tones";
 
 const steps: { title: string; text: string; icon: LucideIcon; tone: AreaTone; photo: PhotoName }[] = [
   {
-    title: "A course is offered",
+    title: "A subject is offered",
     text: "An administrator chooses the term, the teacher and the batch.",
     icon: BookOpen,
     tone: "teal",

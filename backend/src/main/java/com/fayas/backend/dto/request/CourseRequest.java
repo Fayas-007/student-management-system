@@ -12,13 +12,13 @@ import com.fayas.backend.validation.Rules;
 public record CourseRequest(
         @NotNull(message = "Department is required") Long departmentId,
 
-        @NotBlank(message = "Course code is required")
-        @Size(max = 20, message = "Course code must be at most 20 characters")
-        @Pattern(regexp = Rules.CODE, message = "Course code" + Rules.CODE_MESSAGE) String code,
+        @NotBlank(message = "Subject code is required")
+        @Size(max = 20, message = "Subject code must be at most 20 characters")
+        @Pattern(regexp = Rules.CODE, message = "Subject code" + Rules.CODE_MESSAGE) String code,
 
-        @NotBlank(message = "Course name is required")
-        @Size(max = 150, message = "Course name must be at most 150 characters")
-        @Pattern(regexp = Rules.TITLE, message = "Course name" + Rules.TITLE_MESSAGE) String name,
+        @NotBlank(message = "Subject name is required")
+        @Size(max = 150, message = "Subject name must be at most 150 characters")
+        @Pattern(regexp = Rules.TITLE, message = "Subject name" + Rules.TITLE_MESSAGE) String name,
 
         @Size(max = 5000, message = "Description must be at most 5000 characters") String description,
 

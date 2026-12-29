@@ -450,6 +450,6 @@ public class ResultService {
     }
 
     private static ResponseStatusException offeringNotFound() {
-        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Course offering not found");
+        return new ResponseStatusException(HttpStatus.NOT_FOUND, "Subject offering not found");
     }
 }

@@ -85,7 +85,9 @@ public class GlobalExceptionHandler {
 
         String words = field.substring(field.lastIndexOf('.') + 1)
                 .replaceAll("([a-z])([A-Z])", "$1 $2")
-                .toLowerCase();
+                .toLowerCase()
+                // The website calls a course a subject.
+                .replace("course", "subject");
 
         return Character.toUpperCase(words.charAt(0)) + words.substring(1);
     }

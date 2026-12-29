@@ -65,7 +65,7 @@ function LoginForm() {
   return (
     <AuthCard
       title="Welcome back"
-      subtitle="Sign in to see your courses, assignments and results."
+      subtitle="Sign in to see your subjects, assignments and results."
       footer={
         <>
           No account? The office of your institute adds you and gives you a first password.

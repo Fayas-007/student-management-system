@@ -66,7 +66,7 @@ export function OfferingSheet({
       status: offering?.status ?? "OPEN",
     },
     (v) => ({
-      courseId: required(v.courseId, "Choose a course."),
+      courseId: required(v.courseId, "Choose a subject."),
       termId: required(v.termId, "Choose a term."),
       capacity: placesProblem(v.capacity),
       startDate: dateProblem(v.startDate, v),
@@ -88,8 +88,8 @@ export function OfferingSheet({
     <FormSheet
       open={open}
       onClose={onClose}
-      title={offering ? `Edit ${offering.courseCode}` : "Offer a course"}
-      description={offering ? offering.courseName : "A course that runs in a term, with a teacher."}
+      title={offering ? `Edit ${offering.courseCode}` : "Offer a subject"}
+      description={offering ? offering.courseName : "A subject that runs in a term, with a teacher."}
       submitLabel={offering ? "Save" : "Add offering"}
       saved={`${courses.find((c) => String(c.id) === form.values.courseId)?.name ?? "The offering"} was ${offering ? "saved" : "added"}`}
       check={form.check}
@@ -110,7 +110,7 @@ export function OfferingSheet({
         );
       }}
     >
-      <Field label="Course" error={form.errors.courseId}>
+      <Field label="Subject" error={form.errors.courseId}>
         <Combobox
           options={courses.map((c) => ({ value: String(c.id), label: `${c.code} ${c.name}` }))}
           value={form.values.courseId}

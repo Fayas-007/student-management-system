@@ -5,6 +5,7 @@ import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select, Textarea } from "@/components/ui/Input";
 import { useForm } from "@/hooks/useForm";
 import { save } from "@/lib/save";
+import { longTitle, programTitles } from "@/lib/titles";
 import type { Department, Program } from "@/lib/types";
 import { required, shortCodeProblem, titleProblem, wholeNumber } from "@/lib/validate";
 
@@ -21,6 +22,10 @@ export function ProgramSheet({
   onClose: () => void;
   onSaved: (program: Program) => void;
 }) {
+  // A program from before the list of titles keeps its own until somebody changes it.
+  const own = program?.level;
+  const titles = own && !programTitles.includes(own) ? [own, ...programTitles] : programTitles;
+
   const form = useForm(
     {
       name: program?.name ?? "",
@@ -35,6 +40,7 @@ export function ProgramSheet({
       name: titleProblem(v.name, "Enter a name."),
       code: shortCodeProblem(v.code),
       departmentId: required(v.departmentId, "Choose a department."),
+      level: required(v.level, "Choose a title."),
       durationMonths: wholeNumber(v.durationMonths, 1, 120),
     })
   );
@@ -66,8 +72,15 @@ export function ProgramSheet({
         <Field label="Code" error={form.errors.code}>
           <Input maxLength={20} placeholder="HNDC" {...form.text("code")} />
         </Field>
-        <Field label="Level" optional>
-          <Input maxLength={30} placeholder="HND" {...form.text("level")} />
+        <Field label="Title" error={form.errors.level}>
+          <Select {...form.text("level")}>
+            <option value="">Choose a title</option>
+            {titles.map((title) => (
+              <option key={title} value={title}>
+                {longTitle(title)}
+              </option>
+            ))}
+          </Select>
         </Field>
       </div>
       <Field label="Department" error={form.errors.departmentId}>

@@ -28,6 +28,7 @@ class ValidationIntegrationTests extends HttpTestSupport {
     private String key;
     private String admin;
     private long departmentId;
+    private long programId;
     private long termId;
     private long courseId;
 
@@ -37,6 +38,7 @@ class ValidationIntegrationTests extends HttpTestSupport {
         key = UUID.randomUUID().toString().substring(0, 8);
         admin = token(saveUser("admin-" + key + "@test.local", "ADMIN"));
         departmentId = created(send(admin, "POST", "/api/departments", "{\"name\":\"Dep " + key + "\"}"));
+        programId = newProgram(admin, key);
         termId = created(term("One", "2026-07-01", "2026-12-31"));
         courseId = created(send(admin, "POST", "/api/courses", """
                 {"departmentId":%d,"code":"V-%s","name":"Course","credits":3}
@@ -84,8 +86,9 @@ class ValidationIntegrationTests extends HttpTestSupport {
         String email = "clear-" + key + "@test.local";
         long id = created(send(admin, "POST", "/api/users", """
                 {"role":"STUDENT","email":"%s","password":"Test-pass-123","firstName":"Nila","lastName":"Perera",
-                 "phone":"0771234567","dateOfBirth":"2004-01-09","address":"Kandy"}
-                """.formatted(email)));
+                 "phone":"0771234567","dateOfBirth":"2004-01-09","address":"Kandy",
+                 "programs":[{"programId":%d}]}
+                """.formatted(email, programId)));
 
         // Not sent: everything stays.
         HttpResponse<String> kept = send(admin, "PUT", "/api/users/" + id,
@@ -158,8 +161,8 @@ class ValidationIntegrationTests extends HttpTestSupport {
 
         String json = """
                 {"role":"STUDENT","email":"%s@test.local","password":"Test-pass-123",
-                 "firstName":"Nila","lastName":"Perera"}
-                """.formatted(UUID.randomUUID().toString().substring(0, 8));
+                 "firstName":"Nila","lastName":"Perera","programs":[{"programId":%d}]}
+                """.formatted(UUID.randomUUID().toString().substring(0, 8), programId);
 
         String line = "\"" + field + "\":" + value;
         String replaced = json.replaceFirst("\"" + field + "\":\"[^\"]*\"",

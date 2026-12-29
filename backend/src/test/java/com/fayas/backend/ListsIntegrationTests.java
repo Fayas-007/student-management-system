@@ -61,7 +61,7 @@ class ListsIntegrationTests extends HttpTestSupport {
         otherTeacher = token(userRepository.findByEmail("second-" + key + "@test.local").orElseThrow());
 
         long programId = created(send(admin, "POST", "/api/programs", """
-                {"departmentId":%d,"code":"P%s","name":"Program","durationMonths":12}
+                {"departmentId":%d,"code":"P%s","name":"Program","level":"Diploma","durationMonths":12}
                 """.formatted(departmentId, key)));
         batchId = created(send(admin, "POST", "/api/batches",
                 "{\"programId\":" + programId + ",\"name\":\"B-" + key + "\"}"));
@@ -248,7 +248,7 @@ class ListsIntegrationTests extends HttpTestSupport {
                 {"departmentId":%d,"code":"C","name":"C","credits":11}
                 """.formatted(departmentId), "Credits must be between 1 and 10");
         assertRefused("PUT", "/api/courses/" + courseA, courseJson("x".repeat(21), "C"),
-                "Course code must be at most 20 characters");
+                "Subject code must be at most 20 characters");
         assertRefused("POST", "/api/departments", "{\"name\":\" \"}", "Department name is required");
         assertRefused("POST", "/api/students",
                 "{\"firstName\":\"A\",\"lastName\":\"B\",\"email\":\"nope\"}",

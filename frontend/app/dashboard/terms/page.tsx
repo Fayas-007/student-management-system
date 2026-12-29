@@ -86,7 +86,7 @@ export default function TermsPage() {
           void reload();
         }}
       >
-        This works only when no course is offered in it. This can&apos;t be undone.
+        This works only when no subject is offered in it. This can&apos;t be undone.
       </ConfirmDialog>
     </>
   );

@@ -1,34 +1,62 @@
 "use client";
 
+import { useCallback, useState } from "react";
 import { Alert } from "@/components/ui/Alert";
+import { PastStudyFields, pastBody, pastProblem, pastValues } from "./PastStudyFields";
+import { ProgramFields, type ProgramValues, programBody, programProblems, programValues } from "./ProgramFields";
 import { DatePicker } from "@/components/ui/DatePicker";
 import { Field } from "@/components/ui/Field";
 import { FormSheet } from "@/components/ui/FormSheet";
 import { Input, Select, Textarea } from "@/components/ui/Input";
+import { Skeleton } from "@/components/ui/States";
 import { useForm } from "@/hooks/useForm";
+import { useLoad } from "@/hooks/useLoad";
 import { setStoredValue } from "@/hooks/useStoredValue";
+import { api, read } from "@/lib/api";
 import { today } from "@/lib/format";
 import { fullName, roleLabels } from "@/lib/labels";
 import { makePassword } from "@/lib/password";
 import { save } from "@/lib/save";
-import type { Department, User } from "@/lib/types";
+import { currentPrograms } from "@/lib/studies";
+import type { Batch, Department, Program, Student, User } from "@/lib/types";
 import { emailProblem, nameProblem, newPasswordProblem, phoneProblem } from "@/lib/validate";
 import { birthDateProblem, yearsLater } from "@/lib/validateDates";
 
-export function PersonSheet({
-  open,
-  person,
-  departments,
-  onClose,
-  onSaved,
-}: {
+type Props = {
   open: boolean;
   // null adds a new person
   person: User | null;
   departments: Department[];
   onClose: () => void;
   onSaved: () => void;
-}) {
+};
+
+type Choices = { programs: Program[]; batches: Batch[]; student: Student | null };
+
+// Adds or changes an account. A student also has programs and past studies, which are
+// loaded when the form opens.
+export function PersonSheet(props: Props) {
+  const [opened] = useState(props.open);
+  const studentId = props.person?.studentId;
+  const choices = useLoad(
+    useCallback(async (): Promise<Choices | null> => {
+      if (!opened) return null;
+      const [programs, batches, student] = await Promise.all([
+        read<Program[]>("/api/programs"),
+        read<Batch[]>("/api/batches"),
+        studentId ? api<Student>(`/api/students/${studentId}`) : null,
+      ]);
+      return { programs, batches, student };
+    }, [opened, studentId])
+  );
+
+  // A new form once the programs of the student are there.
+  return <PersonForm key={choices.data ? "ready" : "loading"} {...props} choices={choices.data} error={choices.error} />;
+}
+
+function PersonForm({ open, person, departments, onClose, onSaved, choices, error }: Props & { choices: Choices | null; error: string }) {
+  const student = choices?.student;
+  const finished = student?.programs.filter((p) => p.finished) ?? [];
   const form = useForm(
     {
       role: person?.role ?? ("STUDENT" as User["role"]),
@@ -41,6 +69,8 @@ export function PersonSheet({
       address: person?.address ?? "",
       departmentId: String(person?.departmentId ?? ""),
       jobTitle: person?.jobTitle ?? "",
+      ...programValues(student ? currentPrograms(student) : []),
+      past: pastValues(student?.pastStudies ?? []),
     },
     (v) => ({
       firstName: v.role === "ADMIN" ? undefined : nameProblem(v.firstName, "Enter the first name."),
@@ -51,6 +81,10 @@ export function PersonSheet({
       phone: v.role === "ADMIN" ? undefined : phoneProblem(v.phone),
       dateOfBirth:
         v.role === "STUDENT" && v.dateOfBirth ? birthDateProblem(v.dateOfBirth) : undefined,
+      ...(v.role === "STUDENT" && {
+        ...programProblems(v, finished.length > 0),
+        past: pastProblem(v.past),
+      }),
     })
   );
   const { role } = form.values;
@@ -70,6 +104,8 @@ export function PersonSheet({
         phone: v.phone.trim(),
         dateOfBirth: v.dateOfBirth || null,
         address: v.address.trim(),
+        programs: programBody(v),
+        pastStudies: pastBody(v.past),
       }),
       ...(role === "TEACHER" && {
         phone: v.phone.trim(),
@@ -94,10 +130,19 @@ export function PersonSheet({
       title={person ? `Edit ${fullName(person) || person.email}` : "Add user"}
       submitLabel={person ? "Save" : "Add user"}
       saved={`${fullName(form.values) || form.values.email.trim()} was ${person ? "saved" : "added"}`}
-      check={form.check}
+      check={(element) => choices !== null && form.check(element)}
       changed={form.changed}
       save={submit}
     >
+      {error && <Alert>{error}</Alert>}
+      {!choices && !error && <Skeleton className="h-80 w-full" />}
+      {choices && fields(choices)}
+    </FormSheet>
+  );
+
+  function fields({ programs, batches }: Choices) {
+    return (
+      <>
       <Field
         label="Role"
         hint={person?.role === "ADMIN" ? "The role of an administrator can't change." : undefined}
@@ -193,8 +238,28 @@ export function PersonSheet({
           <Field label="Address" optional>
             <Textarea rows={3} maxLength={1000} {...form.text("address")} />
           </Field>
+
+          <h3 className="border-t border-line pt-5 text-base font-semibold">Studies now</h3>
+          {finished.length > 0 && (
+            <p className="text-sm text-muted">Finished here: {finished.map((p) => p.programName).join(", ")}.</p>
+          )}
+          <ProgramFields
+            values={form.values}
+            errors={form.errors}
+            programs={programs}
+            batches={batches}
+            onChange={(changes) => {
+              for (const [key, value] of Object.entries(changes)) form.set(key as keyof ProgramValues, value);
+            }}
+          />
+
+          <h3 className="border-t border-line pt-5 text-base font-semibold">
+            Past studies <span className="text-ui font-normal text-muted">(optional)</span>
+          </h3>
+          <PastStudyFields list={form.values.past} showErrors={Boolean(form.errors.past)} onChange={(past) => form.set("past", past)} />
         </>
       )}
-    </FormSheet>
-  );
+      </>
+    );
+  }
 }

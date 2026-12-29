@@ -22,7 +22,7 @@ public final class AssessmentRequests {
     }
 
     public record AssessmentCreate(
-            @NotNull(message = "Choose a course") Long offeringId,
+            @NotNull(message = "Choose a subject") Long offeringId,
             @NotNull @Valid AssessmentDetails details) {
     }
 

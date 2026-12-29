@@ -20,6 +20,7 @@ import { count, duration } from "@/lib/labels";
 import { subjectPhoto } from "@/lib/photos";
 import { remove } from "@/lib/save";
 import { sum } from "@/lib/stats";
+import { byTitle } from "@/lib/titles";
 import type { Batch, Department, Program } from "@/lib/types";
 
 const loadPrograms = () => read<Program[]>("/api/programs");
@@ -30,7 +31,7 @@ const loadBatches = () => read<Batch[]>("/api/batches");
 export default function ProgramsPage() {
   const router = useRouter();
   const toast = useToast();
-  const [filters, setFilters] = useUrlFilters({ department: "", status: "" });
+  const [filters, setFilters] = useUrlFilters({ title: "", department: "", status: "" });
   const programs = useLoad(loadPrograms);
   const departments = useLoad(loadDepartments);
   const batches = useLoad(loadBatches);
@@ -40,6 +41,7 @@ export default function ProgramsPage() {
   const shown =
     programs.data?.filter(
       (p) =>
+        (!filters.title || p.level === filters.title) &&
         (!filters.department || String(p.departmentId) === filters.department) &&
         (!filters.status || p.status === filters.status)
     ) ?? null;
@@ -49,7 +51,7 @@ export default function ProgramsPage() {
       <PageHeader
         title="Programs"
         count={shown?.length}
-        description="What students study for, such as an HND or a degree."
+        description="What students study for, from a certificate to a doctorate."
         actions={
           <Button variant="primary" onClick={() => editor.show()}>
             <Plus aria-hidden className="size-4" />
@@ -59,6 +61,12 @@ export default function ProgramsPage() {
       />
 
       <Toolbar>
+        <FilterChip
+          label="Title"
+          options={[...new Set(programs.data?.flatMap((p) => p.level ?? []))].sort(byTitle).map((t) => ({ value: t, label: t }))}
+          value={filters.title}
+          onChange={(title) => setFilters({ title })}
+        />
         <FilterChip
           label="Department"
           options={(departments.data ?? []).map((d) => ({ value: String(d.id), label: d.name }))}
@@ -144,7 +152,7 @@ export default function ProgramsPage() {
           void programs.reload();
         }}
       >
-        Its list of courses is removed too. The courses themselves stay. This can&apos;t be undone.
+        Its list of subjects is removed too. The subjects themselves stay. This can&apos;t be undone.
       </ConfirmDialog>
     </>
   );

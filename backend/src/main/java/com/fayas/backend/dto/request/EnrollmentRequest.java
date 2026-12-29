@@ -9,7 +9,7 @@ public class EnrollmentRequest {
     @NotNull(message = "Choose a student")
     private Long studentId;
 
-    @NotNull(message = "Choose when the course runs")
+    @NotNull(message = "Choose when the subject runs")
     private Long offeringId;
 
     @Size(max = 5, message = "Grade must be at most 5 characters")

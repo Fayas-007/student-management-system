@@ -33,14 +33,14 @@ export function CourseRow() {
         <div>
           <span aria-hidden className="mb-5 block h-1 w-14 rounded-full bg-gold" />
           <h2 id="courses-title" className="text-4xl font-semibold tracking-tight text-balance max-sm:text-3xl">
-            A picture for every course
+            A picture for every subject
           </h2>
           <p className="mt-3 text-lg text-muted max-sm:text-base">Students find their way back at a glance.</p>
         </div>
         <button
           type="button"
           onClick={() => setPaused(!paused)}
-          aria-label={paused ? "Move the courses" : "Stop the courses"}
+          aria-label={paused ? "Move the subjects" : "Stop the subjects"}
           className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-muted transition-[color,border-color,scale] hover:scale-105 hover:border-accent hover:text-accent motion-reduce:hidden"
         >
           {paused ? <Play aria-hidden className="size-5" /> : <Pause aria-hidden className="size-5" />}

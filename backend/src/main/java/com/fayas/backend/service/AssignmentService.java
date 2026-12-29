@@ -125,7 +125,7 @@ public class AssignmentService {
 
         CourseOffering offering = offeringRepository.findById(request.offeringId())
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND, "Course offering not found"));
+                        HttpStatus.NOT_FOUND, "Subject offering not found"));
 
         access.checkManages(offering, user);
 

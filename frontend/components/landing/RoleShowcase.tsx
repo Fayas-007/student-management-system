@@ -29,7 +29,7 @@ const roles: {
     light: studentLight,
     dark: studentDark,
     can: [
-      "See your courses, with the term and the teacher",
+      "See your subjects, with the term and the teacher",
       "Hand in assignments as text or files",
       "Read your marks and the teacher's feedback",
     ],
@@ -54,8 +54,8 @@ const roles: {
     dark: adminDark,
     can: [
       "Add users, programs, batches and terms",
-      "Offer courses and choose their teachers",
-      "Enroll a whole batch in a course at once",
+      "Offer subjects and choose their teachers",
+      "Enroll a whole batch in a subject at once",
     ],
   },
 ];

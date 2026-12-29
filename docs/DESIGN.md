@@ -4,9 +4,9 @@
 
 The owner chose a more colourful look after using the first version. Where this section and the rest of the document differ, this section wins.
 
-- **Colour per area:** teal for courses, blue for people, orange for assignments, violet for results, rose for announcements, slate for the structure of the institute. The menu, page headers, number tiles and icons all use it. A course, department or person also has a colour that comes from its name. The maps are in `frontend/lib/tones.ts`.
+- **Colour per area:** teal for subjects, blue for people, orange for assignments, violet for results, rose for announcements, slate for the structure of the institute. The menu, page headers, number tiles and icons all use it. A subject, department or person also has a colour that comes from its name. The maps are in `frontend/lib/tones.ts`.
 - **Menu:** light, with coloured icons, numbers for waiting work, the current term and the user at the bottom.
-- **Green area with small drawings:** the welcome part of the home pages, with a photo next to it. Page headers have the drawings in the colour of their area, or a clear photo on the right half (above the text on small windows). A page about one course has the colour and the photo of the course.
+- **Green area with small drawings:** the welcome part of the home pages, with a photo next to it. Page headers have the drawings in the colour of their area, or a clear photo on the right half (above the text on small windows). A page about one subject has the colour and the photo of the subject.
 - **Dark theme:** black page, neutral grey panels, teal as the only accent. Areas have no colour of their own; amber, red and green only carry a meaning.
 - **Animation:** short and once: the parts of a page come up one after the other when it opens (`data-page`, `data-cascade`), never again when data loads anew. The start page also moves while you scroll (`reveal`, `glide`). Without support for this, or when the device asks for reduced motion, everything is simply there.
 - **Empty lists:** a small picture, what is missing, and what to do next. The home pages show first steps that tick themselves. Never show invented numbers.
@@ -56,13 +56,13 @@ Dark theme (add after light is done; check every pair for WCAG AA contrast befor
 ## 4. App shell (all roles)
 
 - **Sidebar:** 240px, light, grouped with quiet sentence-case labels. Collapses to a 64px icon rail (remember the choice). The active item has a soft tint and medium weight. Role decides the items (see section 6).
-- **Top bar:** breadcrumbs on the left, a search field that opens a **command palette** (Ctrl+K: jump to a page, a person, a batch, a course), the **notifications bell** with an unread count, and the avatar menu (profile, theme, log out).
-- **Phones:** the sidebar becomes a drawer. For **students** add a bottom tab bar (Home, Courses, Assignments, Results) because that is where they live.
+- **Top bar:** breadcrumbs on the left, a search field that opens a **command palette** (Ctrl+K: jump to a page, a person, a batch, a subject), the **notifications bell** with an unread count, and the avatar menu (profile, theme, log out).
+- **Phones:** the sidebar becomes a drawer. For **students** add a bottom tab bar (Home, Subjects, Assignments, Results) because that is where they live.
 - The content area has a max width of about 1200px for forms and detail pages. Tables may use the full width.
 
 ## 5. Page patterns
 
-**List page (people, batches, courses, offerings, submissions):**
+**List page (people, batches, subjects, offerings, submissions):**
 title and count on the left, one primary button on the right. Under it: a search field and **filter chips** (role, program, term, status). The table has a sticky header, a light header row (sentence case, 12px muted, no dark band), roomy 44px rows, hover tint, a row action menu (three dots) and checkboxes for bulk actions. Pagination at the bottom (the backend must paginate). Phones: the table becomes stacked rows or scrolls horizontally with the first column fixed.
 
 **Create and edit:** a **side sheet** (slides in from the right) for short forms, a full page for long ones. Validation inline under the field, on blur and on submit. Destructive actions use a confirm dialog that names the thing being deleted.
@@ -75,7 +75,7 @@ title and count on the left, one primary button on the right. Under it: a search
 
 - **Admin:** at most four plain number tiles (students, active batches, open offerings, unassigned teachers), then "Needs attention" lists: batches ending within 60 days, offerings with no teacher, students with no batch. Quick links to the common create actions.
 - **Teacher:** a **"To mark" queue** (submissions waiting, oldest first), upcoming deadlines for their offerings, and their offerings as a compact list with student counts.
-- **Student:** a **"Due soon" timeline** (next 7 days, with time left), current courses with the next deadline on each, latest marks and feedback, announcements. A Results page with one row per subject, grade, and the GPA at the top.
+- **Student:** a **"Due soon" timeline** (next 7 days, with time left), current subjects with the next deadline on each, latest marks and feedback, announcements. A Results page with one row per subject, grade, and the GPA at the top.
 
 ## 7. Components to build first (shared, in `components/ui/`)
 
@@ -83,7 +83,7 @@ Button, IconButton, Input, Textarea, Select, Combobox, DatePicker, Checkbox, Tab
 
 ## 8. Public and sign-in pages
 
-- **Home (`/`):** what Nexora is with a photo, the three roles with pictures of the app, the main functions, how a course runs, how to start, and questions. Only things the app really does: no invented numbers, reviews or customers.
+- **Home (`/`):** what Nexora is with a photo, the three roles with pictures of the app, the main functions, how a subject runs, how to start, and questions. Only things the app really does: no invented numbers, reviews or customers.
 - **Sign in, register, verify, forgot, reset:** the centered narrow form already prepared (wordmark, title, one panel). Keep them as is, then polish spacing and error states.
 
 ## 9. Content and accessibility
@@ -96,7 +96,7 @@ Button, IconButton, Input, Textarea, Select, Combobox, DatePicker, Checkbox, Tab
 
 1. Tokens, font, and the app shell (sidebar, top bar, command palette skeleton).
 2. The shared components in section 7.
-3. Admin pages (People, Departments, Programs, Batches, Terms, Courses, Offerings, Enrollments), one at a time, replacing the old giant pages instead of patching them.
+3. Admin pages (People, Departments, Programs, Batches, Terms, Subjects, Offerings, Enrollments), one at a time, replacing the old giant pages instead of patching them.
 4. Teacher pages, then student pages.
 5. Home and sign-in polish, dark mode, final accessibility pass.
 

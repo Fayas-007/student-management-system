@@ -1,12 +1,17 @@
 package com.fayas.backend.dto.request;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import jakarta.validation.constraints.NotBlank;
 
+import com.fayas.backend.dto.request.StudyRequests.PastStudyRequest;
+import com.fayas.backend.dto.request.StudyRequests.ProgramChoice;
 import com.fayas.backend.validation.BirthDate;
 import com.fayas.backend.validation.Rules;
 
@@ -48,6 +53,14 @@ public class UserRequest {
     // Teacher profile only. Not sent = keep it, sent empty = clear it.
     @Size(max = 100, message = "Job title must be at most 100 characters")
     private String jobTitle;
+
+    // Student only: the programs that the student follows now. Not sent = keep them.
+    @Size(max = 2, message = "A student can follow at most two programs at the same time")
+    private List<@NotNull @Valid ProgramChoice> programs;
+
+    // Student only: degrees and diplomas from before. Not sent = keep them.
+    @Size(max = 10, message = "Enter at most 10 past studies")
+    private List<@NotNull @Valid PastStudyRequest> pastStudies;
 
     // First Name
     public String getFirstName() {
@@ -137,5 +150,23 @@ public class UserRequest {
 
     public void setJobTitle(String jobTitle) {
         this.jobTitle = jobTitle;
+    }
+
+    // Programs (student)
+    public List<ProgramChoice> getPrograms() {
+        return programs;
+    }
+
+    public void setPrograms(List<ProgramChoice> programs) {
+        this.programs = programs;
+    }
+
+    // Past studies (student)
+    public List<PastStudyRequest> getPastStudies() {
+        return pastStudies;
+    }
+
+    public void setPastStudies(List<PastStudyRequest> pastStudies) {
+        this.pastStudies = pastStudies;
     }
 }

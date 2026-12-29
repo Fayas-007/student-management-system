@@ -56,7 +56,7 @@ export function StaffAssignments() {
       {published && <NextDays assignments={published} />}
       <Toolbar>
         <SearchField
-          label="Search title or course"
+          label="Search title or subject"
           value={filters.search}
           onChange={(search) => setFilters({ search })}
         />
@@ -90,7 +90,7 @@ export function StaffAssignments() {
           ) : (
             <EmptyState title="No assignments yet">
               {offerings.data?.length === 0
-                ? "You need a course offering first."
+                ? "You need a subject offering first."
                 : "Create the first one. Students see it when you publish it."}
             </EmptyState>
           )
