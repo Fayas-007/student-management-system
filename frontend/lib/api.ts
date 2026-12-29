@@ -140,7 +140,10 @@ async function request(path: string, options: RequestInit): Promise<Response> {
                     message = data.error;
                 }
             } catch {
-                message = text;
+                // Our server answers with JSON. A page of the host means that it is not running.
+                message = res.status >= 500
+                    ? "The server is not ready yet. Please wait a minute and try again."
+                    : text;
             }
         }
 
